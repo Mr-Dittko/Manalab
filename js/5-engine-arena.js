@@ -15,6 +15,12 @@ Object.assign(GameEngine, {
     return Math.round((A.POWER_BASE + Math.pow(def.arenaProd || def.prod, A.POWER_EXP)) * (chromatic ? A.CHROMA_MULT : 1) * this.starsMult('power', stars));
   },
 
+  // Vitesse et défense : rareté + type + étoiles (cf. CONFIG.ARENA.SPEED / DEFENSE)
+  arenaSpeed(def, stars = 1) { const S = CONFIG.ARENA.SPEED; return S.RARITY[def.rarity] + S.TYPE[def.type] + (stars - 1) * S.STAR; },
+  arenaDefense(def, stars = 1) { const D = CONFIG.ARENA.DEFENSE; return D.RARITY[def.rarity] + D.TYPE[def.type] + (stars - 1) * D.STAR; },
+  // Part des dégâts qui passe malgré la défense (1 si pas de défense : boss)
+  defenseFactor(def) { return 100 / (100 + (def.defense || 0)); },
+
   arenaFighter(speciesId, chromatic, scale = 1, uid = null, starsOverride = null) {
     const def = SPECIES[speciesId], sp = uid && state.specimens[uid];
     const energy = sp ? Math.round(this.specimenEnergy(sp)) : 100; // la fatigue réduit la puissance de tes créatures
@@ -22,7 +28,7 @@ Object.assign(GameEngine, {
     const power = Math.max(1, Math.round(this.arenaPower(def, chromatic, stars) * scale * this.energyFactor(energy)));
     const hpMax = power * CONFIG.ARENA.HP_MULT;
     const companion = !!uid && this.isCompanion(uid);
-    return { uid, speciesId, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion, foe: !uid && starsOverride !== null };
+    return { uid, speciesId, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, speed: this.arenaSpeed(def, stars), defense: this.arenaDefense(def, stars), hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion, foe: !uid && starsOverride !== null };
   },
 
   // Tous les spécimens possédés, du plus puissant au plus faible
@@ -163,7 +169,7 @@ Object.assign(GameEngine, {
   arenaAttackInfo(att, def, attackId, opts = {}) {
     const A = CONFIG.ARENA, at = A.ATTACKS[attackId];
     const hit = Math.min(1, Math.max(0.05, at.hit + (opts.boost ? A.BOOST_ACC : 0)));
-    const dmg = Math.max(1, Math.round(att.power * (1 + (opts.bonus || 0)) * at.mult * this.arenaTypeMult(att.type, def.type)));
+    const dmg = Math.max(1, Math.round(att.power * (1 + (opts.bonus || 0)) * at.mult * this.arenaTypeMult(att.type, def.type) * this.defenseFactor(def)));
     const crit = opts.crit || 0;
     return { hit, dmg, crit, expected: hit * dmg * (1 + crit * (A.CRIT_MULT - 1)) };
   },
@@ -242,6 +248,14 @@ Object.assign(GameEngine, {
       state.market.potions--; t.hp += heal;
       ev.push({ t: 'heal', side: 'me', name: t.name, amount: heal, idx: fight.front, hpBefore: t.hp - heal, hpAfter: t.hp, hpMax: t.hpMax });
     } else {
+      // Le plus rapide frappe en premier (égalité : toi). S'il met ta créature K.O., tu ne frappes pas ce tour-ci.
+      if (this.arenaFoeFirst(fight)) {
+        const mine = fight.team[fight.front];
+        this._arenaStrike(fight, 'foe', this._arenaFoeChoice(fight), ev);
+        if (!fight.over && fight.team[fight.front] === mine) this._arenaStrike(fight, 'me', action.id, ev);
+        if (fight.over) this._arenaFinish(fight);
+        return ev;
+      }
       this._arenaStrike(fight, 'me', action.id, ev);
     }
     if (!fight.over && fight.boss) this._bossCheckRage(fight, ev);
@@ -249,6 +263,13 @@ Object.assign(GameEngine, {
     if (!fight.over && fight.foes[fight.foeFront].hp > 0) this._arenaStrike(fight, 'foe', this._arenaFoeChoice(fight), ev);
     if (fight.over) this._arenaFinish(fight);
     return ev;
+  },
+
+  // L'ennemi du devant frappe-t-il avant ta créature ? (combats normaux seulement ; le boss garde son rythme)
+  arenaFoeFirst(fight) {
+    if (fight.boss) return false;
+    const me = fight.team[fight.front], foe = fight.foes[fight.foeFront];
+    return !!(me && foe && foe.hp > 0 && (foe.speed || 0) > (me.speed || 0));
   },
 
   // Note qui a combattu (ces créatures seront fatiguées en fin de combat)
