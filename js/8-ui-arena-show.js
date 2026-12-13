@@ -45,7 +45,7 @@ Object.assign(UI, {
       el.className = 'as-intro';
       el.innerHTML = `<div class="ai-side me"><div class="ai-fig">${Art.species(me.speciesId, me.chromatic)}</div><strong>${me.name}${this.unitStars(me)}</strong></div>
         <div class="ai-vs">VS</div>
-        <div class="ai-side foe"><div class="ai-fig">${this._unitArt(foe)}</div><strong>${foe.name}</strong></div>
+        <div class="ai-side foe"><div class="ai-fig">${this._unitArt(foe)}</div><strong>${foe.name}${this.unitStars(foe)}</strong></div>
         <div class="ai-diff">${f.boss ? `Boss · ${this._bossBiome(f.biome).short}` : `${ARENA_DATA.DIFF_LABEL[f.diff]} · ${BIOMES[f.biome].short} · ${n} ennemi${n > 1 ? 's' : ''}`}</div>`;
       sc.appendChild(el);
       AudioFX.play('fx_vs');

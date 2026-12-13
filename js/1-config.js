@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 221, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 222, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -138,6 +138,7 @@ const CONFIG = {
     CRIT: { lagoon: 0, forest: 0.2, plain: 0.25 }, CRIT_MULT: 2, // coup critique : 2e probabilité, dès la Forêt
     BOOST_ACC: 0.2, BOOST_PER_FIGHT: 2, // Concentration (flash-quiz facultatif) : +20 points de précision
     ENEMY_SCALE: { easy: 0.7, medium: 1, hard: 1.25 },
+    ENEMY_STARS: { easy: { 1: 85, 2: 15 }, medium: { 1: 55, 2: 40, 3: 5 }, hard: { 1: 15, 2: 55, 3: 30 } }, // étoiles des ennemis (même effet que les tiennes : puissance ×1,2 / ×1,45)
     ENEMY_COUNT: { easy: 2, medium: 2, hard: 3 },
     ENEMY_RARITY: { easy: { common: 80, rare: 20 }, medium: { common: 35, rare: 55, epic: 10 }, hard: { rare: 35, epic: 55, legendary: 10 } },
     ENEMY_AI: { easy: { sure: 50, std: 35, risky: 15 }, medium: { sure: 30, std: 40, risky: 30 }, hard: { sure: 20, std: 40, risky: 40 } },

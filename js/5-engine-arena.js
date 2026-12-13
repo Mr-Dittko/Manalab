@@ -15,14 +15,14 @@ Object.assign(GameEngine, {
     return Math.round((A.POWER_BASE + Math.pow(def.arenaProd || def.prod, A.POWER_EXP)) * (chromatic ? A.CHROMA_MULT : 1) * this.starsMult('power', stars));
   },
 
-  arenaFighter(speciesId, chromatic, scale = 1, uid = null) {
+  arenaFighter(speciesId, chromatic, scale = 1, uid = null, starsOverride = null) {
     const def = SPECIES[speciesId], sp = uid && state.specimens[uid];
     const energy = sp ? Math.round(this.specimenEnergy(sp)) : 100; // la fatigue réduit la puissance de tes créatures
-    const stars = sp ? this.starsOf(sp) : 1;
+    const stars = sp ? this.starsOf(sp) : Math.min(CONFIG.STARS.MAX, Math.max(1, starsOverride || 1));
     const power = Math.max(1, Math.round(this.arenaPower(def, chromatic, stars) * scale * this.energyFactor(energy)));
     const hpMax = power * CONFIG.ARENA.HP_MULT;
     const companion = !!uid && this.isCompanion(uid);
-    return { uid, speciesId, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion };
+    return { uid, speciesId, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion, foe: !uid && starsOverride !== null };
   },
 
   // Tous les spécimens possédés, du plus puissant au plus faible
@@ -197,7 +197,7 @@ Object.assign(GameEngine, {
       const cands = pool.filter(s => s.rarity === rarity);
       const list = cands.length ? cands : pool;
       const sp = list[Math.floor(this._arenaRng() * list.length)];
-      foes.push(this.arenaFighter(sp.id, false, A.ENEMY_SCALE[diff]));
+      foes.push(this.arenaFighter(sp.id, false, A.ENEMY_SCALE[diff], null, Number(this._arenaPick(A.ENEMY_STARS[diff]))));
     }
     return foes;
   },

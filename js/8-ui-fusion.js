@@ -13,7 +13,7 @@ Object.assign(UI, {
   },
 
   // Étoiles d'un combattant d'Arène : seulement pour tes créatures (les ennemis n'en ont pas)
-  unitStars(u) { return u && u.uid ? ` ${this.starsHtml(u.stars)}` : ''; },
+  unitStars(u) { return u && (u.uid || u.foe) ? ` ${this.starsHtml(u.stars)}` : ''; },
 
   // Ligne « chances » d'une fusion simple pour des créatures à `stars` étoiles :
   // moins de 3★ → même créature, 1 étoile de plus ; 3★ → rareté supérieure (forme finale : explication + recyclage, % d'un œuf à calculer)

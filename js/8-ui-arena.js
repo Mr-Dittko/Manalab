@@ -71,7 +71,7 @@ Object.assign(UI, {
         <strong>${ARENA_DATA.DIFF_LABEL[d]}</strong><small>${A.ENEMY_COUNT[d]} ennemi${A.ENEMY_COUNT[d] > 1 ? 's' : ''}</small>
         <small>−${Utils.formatNum(GameEngine.arenaCost(ar.biome, d))} / +${Utils.formatNum(GameEngine.arenaReward(ar.biome, d))} ✦</small></button>`).join('');
     const foes = ar.foes.map(f => `<div class="arena-foe-mini"><div class="afm-fig">${art(f)}</div>
-      <strong>${f.name}</strong><small>${ARENA_DATA.TYPE_ICON[f.type] || ''} ${f.type}</small><small>⚔️ ${f.power}</small></div>`).join('');
+      <strong>${f.name}</strong><small>${this.starsHtml(f.stars)}</small><small>${ARENA_DATA.TYPE_ICON[f.type] || ''} ${f.type}</small><small>⚔️ ${f.power}</small></div>`).join('');
     const { slots, cards } = this._arenaTeamHtml(roster, team);
     // Accueil en scène (js/8-ui-arena-hub.js) + 3 sous-pages courtes : terrain/adversaires, équipe, plan de bataille
     const parts = {
