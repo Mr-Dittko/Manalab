@@ -7,6 +7,12 @@
    - Fusion croisée : 2 espèces d'une recette (FUSION_RECIPES) => un hybride précis.
    ========================================================================== */
 Object.assign(GameEngine, {
+  // --- Étoiles ★ (1 à 3) : champ `stars` du spécimen (absent = 1 : anciennes sauvegardes sans migration) ---
+  starsOf(sp) { return Math.min(CONFIG.STARS.MAX, Math.max(1, (sp && sp.stars | 0) || 1)); },
+  // Étoile tirée à l'éclosion : 1★ très probable, 2★ plus rare, jamais 3★ d'emblée (CONFIG.STARS.HATCH, somme 100)
+  rollHatchStars() { return Number(Utils.rollWeighted(CONFIG.STARS.HATCH)); },
+  starsMult(kind, stars) { return CONFIG.STARS[kind === 'power' ? 'POWER_MULT' : 'PROD_MULT'][Math.min(CONFIG.STARS.MAX, Math.max(1, stars | 0 || 1)) - 1]; },
+
   // Tous les résultats possibles (sans tenir compte des biomes fermés) : { targetRarity, pool } ; targetRarity null = forme finale
   fusionTargets(srcDef) {
     const order = CONFIG.RARITY_ORDER, i = order.indexOf(srcDef.rarity);
@@ -65,7 +71,7 @@ Object.assign(GameEngine, {
     const def = SPECIES[speciesId];
     if (!def || !this.isFinalForm(def)) return { ok: false, msg: 'Cette espèce peut encore fusionner.' };
     if (this.recyclableCount(speciesId) < 1) return { ok: false, msg: 'Garde au moins un exemplaire (et jamais un Chromatique).' };
-    const victim = this.fusionReserve().filter(s => s.speciesId === speciesId && !s.chromatic)[0];
+    const victim = this.fusionReserve().filter(s => s.speciesId === speciesId && !s.chromatic).sort((a, b) => this.starsOf(a) - this.starsOf(b))[0];   // le moins étoilé d'abord
     delete state.specimens[victim.uid];
     const base = this.recycleInfo(def).gain, gain = bonus ? Math.round(base * (100 + this.recycleBonusPct()) / 100) : base;
     state.shards += gain;
@@ -105,7 +111,7 @@ Object.assign(GameEngine, {
     if (!r) return { ok: false, msg: 'Recette inconnue.' };
     const need = mode === 'safe' ? CONFIG.FUSION_CROSS_SAFE_COUNT : CONFIG.FUSION_CROSS_RISKY_COUNT;
     const reserve = this.fusionReserve();
-    const byChroma = (a, b) => Number(a.chromatic) - Number(b.chromatic);   // non-chromatiques d'abord
+    const byChroma = (a, b) => Number(a.chromatic) - Number(b.chromatic) || this.starsOf(a) - this.starsOf(b);   // non-chromatiques, puis les moins étoilés d'abord
     const poolA = reserve.filter(s => s.speciesId === r.a).sort(byChroma);
     const poolB = reserve.filter(s => s.speciesId === r.b).sort(byChroma);
     if (!poolA.length || !poolB.length || poolA.length + poolB.length < need) return { ok: false, msg: 'Spécimens insuffisants en réserve.' };

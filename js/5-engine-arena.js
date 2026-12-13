@@ -10,18 +10,19 @@ Object.assign(GameEngine, {
   arenaOpen() { return state.teacherMode || !!state.unlocked.arena; },
 
   // --- Combattants ---
-  arenaPower(def, chromatic) {
+  arenaPower(def, chromatic, stars = 1) {
     const A = CONFIG.ARENA;
-    return Math.round((A.POWER_BASE + Math.pow(def.arenaProd || def.prod, A.POWER_EXP)) * (chromatic ? A.CHROMA_MULT : 1));
+    return Math.round((A.POWER_BASE + Math.pow(def.arenaProd || def.prod, A.POWER_EXP)) * (chromatic ? A.CHROMA_MULT : 1) * this.starsMult('power', stars));
   },
 
   arenaFighter(speciesId, chromatic, scale = 1, uid = null) {
     const def = SPECIES[speciesId], sp = uid && state.specimens[uid];
     const energy = sp ? Math.round(this.specimenEnergy(sp)) : 100; // la fatigue réduit la puissance de tes créatures
-    const power = Math.max(1, Math.round(this.arenaPower(def, chromatic) * scale * this.energyFactor(energy)));
+    const stars = sp ? this.starsOf(sp) : 1;
+    const power = Math.max(1, Math.round(this.arenaPower(def, chromatic, stars) * scale * this.energyFactor(energy)));
     const hpMax = power * CONFIG.ARENA.HP_MULT;
     const companion = !!uid && this.isCompanion(uid);
-    return { uid, speciesId, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, hp: hpMax, hpMax, chromatic: !!chromatic, energy, companion };
+    return { uid, speciesId, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion };
   },
 
   // Tous les spécimens possédés, du plus puissant au plus faible

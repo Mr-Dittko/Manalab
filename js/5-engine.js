@@ -114,17 +114,18 @@ const GameEngine = {
   },
 
   // --- Spécimens & ManaDex ---
-  createSpecimen(speciesId, chromatic) {
+  createSpecimen(speciesId, chromatic, stars = 1) {
     const uid = 'sp_' + state.nextSpecimenUid++;
-    const sp = { uid, speciesId, chromatic: !!chromatic, enclosureId: null, born: Date.now() };
+    const sp = { uid, speciesId, chromatic: !!chromatic, stars: Math.min(CONFIG.STARS.MAX, Math.max(1, stars | 0 || 1)), enclosureId: null, born: Date.now() };
     state.specimens[uid] = sp;
     if (SPECIES[speciesId].companionOnly || SPECIES[speciesId].ritualOnly) return sp; // compagnons et pieuvre du rituel : hors ManaDex
     if (!state.manadex[speciesId]) {
-      state.manadex[speciesId] = { discovered: true, chromatic: !!chromatic, count: 1 };
+      state.manadex[speciesId] = { discovered: true, chromatic: !!chromatic, count: 1, stars: sp.stars };
     } else {
       state.manadex[speciesId].discovered = true;
       state.manadex[speciesId].count += 1;
       if (chromatic) state.manadex[speciesId].chromatic = true;
+      state.manadex[speciesId].stars = Math.max(state.manadex[speciesId].stars || 1, sp.stars);   // meilleure étoile obtenue
     }
     return sp;
   },
@@ -156,7 +157,7 @@ const GameEngine = {
     let chromaCount = 0;
     for (const c of creatures) {
       const def = SPECIES[c.speciesId];
-      baseProd += Utils.specimenRate(def, c.chromatic);
+      baseProd += Utils.specimenRate(def, c.chromatic, c.stars);
       if (c.chromatic) chromaCount++;
     }
     const synBonus = activeSynergy ? activeSynergy.bonus : 0;
@@ -308,24 +309,31 @@ const GameEngine = {
     const reserve = this.fusionReserve();
     const groups = {};
     for (const sp of reserve) {
-      const def = SPECIES[sp.speciesId];
-      if (!groups[sp.speciesId]) groups[sp.speciesId] = [];
-      groups[sp.speciesId].push(sp);
+      const key = sp.speciesId + ':' + this.starsOf(sp);   // « identiques » = même espèce ET même nombre d'étoiles
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(sp);
     }
     return Object.entries(groups)
       .filter(([, list]) => list.length >= 2)
-      .map(([speciesId, list]) => ({ speciesDef: SPECIES[speciesId], list }));
+      .map(([key, list]) => ({ key, speciesDef: SPECIES[list[0].speciesId], stars: this.starsOf(list[0]), list }));
   },
 
-  executeFusion(speciesId, mode) {
+  // Fusion simple de créatures identiques (même espèce, même nombre d'étoiles `stars`) :
+  // - moins de 3★ : la MÊME créature gagne 1 étoile (3 identiques = sûr, 2 = risqué 65 %) ;
+  // - 3★ : ancienne fusion de rareté (type et famille conservés), le résultat repart à 1★.
+  executeFusion(speciesId, mode, stars = 1) {
     const countNeeded = mode === 'safe' ? CONFIG.FUSION_SAFE_COUNT : CONFIG.FUSION_RISKY_COUNT;
-    const pool = this.fusionReserve().filter(s => s.speciesId === speciesId);
+    const pool = this.fusionReserve().filter(s => s.speciesId === speciesId && this.starsOf(s) === stars);
     if (pool.length < countNeeded) return { ok: false, msg: 'Spécimens insuffisants en réserve.' };
 
-    const srcDef = SPECIES[speciesId];
-    const { targetRarity, pool: outcomes } = this.fusionPool(srcDef);   // type conservé (5-engine-fusion.js)
-    if (!targetRarity) return { ok: false, msg: 'Forme finale : pas de fusion simple (tu peux la recycler).' };
-    if (!outcomes.length) return { ok: false, msg: 'Le résultat est dans une zone encore fermée.' };
+    const srcDef = SPECIES[speciesId], starUp = stars < CONFIG.STARS.MAX;
+    let targetRarity = srcDef.rarity, outcomes = [srcDef];
+    if (!starUp) {
+      const fp = this.fusionPool(srcDef);   // type conservé (5-engine-fusion.js)
+      targetRarity = fp.targetRarity; outcomes = fp.pool;
+      if (!targetRarity) return { ok: false, msg: 'Forme finale : pas de fusion de rareté (tu peux la recycler).' };
+      if (!outcomes.length) return { ok: false, msg: 'Le résultat est dans une zone encore fermée.' };
+    }
 
     const success = mode === 'safe' ? true : (Math.random() < CONFIG.FUSION_RISKY_CHANCE);
     // Privilégier la consommation des non-chromatiques en premier
@@ -337,23 +345,23 @@ const GameEngine = {
       for (const c of consumed) delete state.specimens[c.uid];
 
       const chromatic = hadChromatic || (Math.random() < ProbaEngine.getChromaticChance());
-      const newDef = Utils.randomOf(outcomes);
+      const newDef = starUp ? srcDef : Utils.randomOf(outcomes), newStars = starUp ? stars + 1 : 1;
       const isNewDiscovery = !state.manadex[newDef.id]?.discovered;
-      const created = this.createSpecimen(newDef.id, chromatic);
+      const created = this.createSpecimen(newDef.id, chromatic, newStars);
       state.stats.fusionsWon++;
 
       AudioFX.play('hatch_' + targetRarity);
       if (chromatic) AudioFX.play('chromatic');
       this.emit('fx', { kind: 'burst', rarity: targetRarity, chromatic });
       this.emit('stateChanged', { areas: ['fusion', 'enclosures', 'manadex', 'hud', 'nav'] });
-      return { ok: true, success: true, created, newDef, targetRarity, chromatic, isNewDiscovery };
+      return { ok: true, success: true, created, newDef, targetRarity, chromatic, isNewDiscovery, stars: newStars, starUp };
     } else {
       // Échec de fusion risquée (35%) : 1 spécimen est perdu, l'autre survit
       const lost = pool[0];
       delete state.specimens[lost.uid];
       AudioFX.play('wrong');
       this.emit('stateChanged', { areas: ['fusion', 'enclosures', 'hud', 'nav'] });
-      return { ok: true, success: false, lostDef: srcDef };
+      return { ok: true, success: false, lostDef: srcDef, stars };
     }
   },
 

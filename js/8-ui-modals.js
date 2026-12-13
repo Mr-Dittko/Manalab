@@ -166,7 +166,7 @@ Object.assign(UI, {
 
   // --- MODALE DE RÉVÉLATION DE SPÉCIMEN (Éclosion ou Fusion) ---
   showSpecimenRevealModal(res, headerText) {
-    const { speciesDef, rarity, chromatic, isNewDiscovery, autoPlacedEnc, chance } = res;
+    const { speciesDef, rarity, chromatic, isNewDiscovery, autoPlacedEnc, chance } = res, stars = res.stars || 1;
     let whyHtml = '';
     if (typeof chance === 'number') {
       const verdict = res.pityTriggered ? 'la jauge de chance garantie a joué !'
@@ -180,7 +180,7 @@ Object.assign(UI, {
         <div style="font-size:0.84rem;font-weight:800;color:var(--accent-cyan);margin-bottom:6px;">${headerText}</div>
         ${isNewDiscovery ? '<div style="margin-bottom:8px;"><span class="biome-pill" style="background:rgba(250,204,21,0.2);border-color:#facc15;color:#fef08a;">★ NOUVELLE ESPÈCE AU MANADEX !</span></div>' : ''}
         <div class="creature-svg-lg reveal-shell">${Art.egg(false, 'coquille')}${Art.species(speciesDef.id, chromatic)}</div>
-        <h2 style="margin:8px 0 6px;">${speciesDef.name}</h2>
+        <h2 style="margin:8px 0 6px;">${speciesDef.name} ${this.starsHtml(stars)}</h2>
         <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
           <span class="rarity-pill rar-${rarity}">${CONFIG.RARITY_LABELS[rarity]}</span>
           <span class="type-pill">${speciesDef.type}</span>
@@ -189,7 +189,7 @@ Object.assign(UI, {
         <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:10px;">${speciesDef.desc}</p>
         ${whyHtml}
         <div style="font-size:0.95rem;font-weight:800;color:#2ef2e0;margin-bottom:14px;">
-          Production : +${Utils.formatRate(Utils.specimenRate(speciesDef, chromatic))} Éclats/s
+          Production : +${Utils.formatRate(Utils.specimenRate(speciesDef, chromatic, stars))} Éclats/s
         </div>
         <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:16px;">
           ${res.evolved ? '💞 Il garde sa place, son surnom et ses statistiques.' : autoPlacedEnc ? `🏝️ Placé automatiquement dans <strong>${autoPlacedEnc}</strong>.` : '📦 Envoyé dans ta <strong>Réserve</strong> (enclos pleins).'}
@@ -204,14 +204,14 @@ Object.assign(UI, {
   },
 
   // --- MODALE DE SUSPENSE DE FUSION ---
-  openFusionSuspenseModal(speciesId, mode) {
+  openFusionSuspenseModal(speciesId, mode, stars = CONFIG.STARS.MAX) {
     const def = SPECIES[speciesId];
     const chanceText = mode === 'safe' ? '100% (Sécurisée)' : '65% de réussite / 35% de perte';
     AudioFX.play('fuse_charge');
     this.openModal(`
       <div style="text-align:center;">
         <h2 style="margin-bottom:6px;">🧬 Fusion en cours...</h2>
-        <p style="font-size:0.85rem;color:var(--text-muted);">Combinaison de ${def.name} • Probabilité : <strong>${chanceText}</strong></p>
+        <p style="font-size:0.85rem;color:var(--text-muted);">Combinaison de ${def.name} ${this.starsHtml(stars)} • Probabilité : <strong>${chanceText}</strong></p>
         <div class="creature-svg-lg">${Art.species(def.id, false)}</div>
         <div class="fusion-spinner-bar"><div id="fusion-fill" class="fusion-spinner-fill"></div></div>
         <div style="font-size:0.8rem;color:var(--accent-cyan);">Stabilisation moléculaire...</div>
@@ -222,7 +222,7 @@ Object.assign(UI, {
       if (fill) fill.style.width = '100%';
     });
     setTimeout(() => {
-      const res = GameEngine.executeFusion(speciesId, mode);
+      const res = GameEngine.executeFusion(speciesId, mode, stars);
       if (!res.ok) {
         this.closeModal();
         this.showToast(res.msg, 'danger');
@@ -230,8 +230,8 @@ Object.assign(UI, {
       }
       if (res.success) {
         this.showSpecimenRevealModal(
-          { speciesDef: res.newDef, rarity: res.targetRarity, chromatic: res.chromatic, isNewDiscovery: res.isNewDiscovery, autoPlacedEnc: null },
-          '🧬 FUSION RÉUSSIE !'
+          { speciesDef: res.newDef, rarity: res.targetRarity, chromatic: res.chromatic, stars: res.stars, isNewDiscovery: res.isNewDiscovery, autoPlacedEnc: null },
+          res.starUp ? '🌟 ÉTOILE GAGNÉE !' : '🧬 FUSION RÉUSSIE !'
         );
       } else {
         this.openModal(`

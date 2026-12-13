@@ -25,14 +25,14 @@ Object.assign(UI, {
 
   _fuData() {
     const groups = GameEngine.getFusableGroups(), cross = GameEngine.getCrossFusions();
-    const ready = groups.filter(g => !this.fusionBlocked(g.speciesDef));
+    const ready = groups.filter(g => !this.fusionBlocked(g.speciesDef, g.stars));
     return { groups, cross, ready, crossReady: cross.filter(c => c.canSafe || c.canRisky) };
   },
 
   renderFusion() {
     const container = document.getElementById('tab-fusion'), D = this._fuData(), F = this._fu;
     const back = (title, to) => `<div class="panel-header inc-head"><button class="btn btn-sm btn-ghost ah-back" data-action="fu-page" data-page="${to}">← ${to === 'hub' ? 'Labo' : 'Fusions'}</button><div class="panel-title">${title}</div></div>`;
-    const sheetGroup = D.groups.find(g => g.speciesDef.id === F.species);
+    const sheetGroup = D.groups.find(g => g.key === F.species);
     if (F.page === 'sheet' && !sheetGroup) F.page = 'simple';   // l'espèce n'a plus de doublon (fusion faite, recyclage…)
     if (F.page === 'cross' && !D.cross.length) F.page = 'hub';
     if (F.page === 'simple') container.innerHTML = `<div class="panel">${back('🧬 Fusion simple ' + this.tipBtn('fusion'), 'hub')}${this._fuGridHtml(D)}</div>`;
@@ -45,10 +45,10 @@ Object.assign(UI, {
 
   // Vignette d'une espèce (créature, ×N, rareté → rareté suivante)
   _fuTileHtml(g) {
-    const def = g.speciesDef, next = GameEngine.fusionPool(def).targetRarity, ok = !this.fusionBlocked(def);
-    return `<button type="button" class="dex-tile res-tile rar-b-${def.rarity} ${ok ? '' : 'fu-final'}" data-action="fu-page" data-page="sheet" data-species="${def.id}" aria-label="${def.name} ×${g.list.length}">
+    const def = g.speciesDef, up = g.stars < CONFIG.STARS.MAX, next = GameEngine.fusionPool(def).targetRarity, ok = !this.fusionBlocked(def, g.stars);
+    return `<button type="button" class="dex-tile res-tile rar-b-${def.rarity} ${ok ? '' : 'fu-final'}" data-action="fu-page" data-page="sheet" data-species="${g.key}" aria-label="${def.name} ${g.stars} étoile${g.stars > 1 ? 's' : ''} ×${g.list.length}">
       <span class="dex-tile-art">${Art.species(def.id, false)}</span><span class="dex-tile-name">${def.name}</span>
-      <span class="res-tile-rate">${ok ? (next ? '→ ' + CONFIG.RARITY_LABELS[next] : '') : '⭐ ♻️ recycler'}</span><span class="res-count">×${g.list.length}</span></button>`;
+      <span class="res-tile-rate">${up ? this.starsHtml(g.stars + 1).replace('class="stars', 'class="stars next') : ok ? (next ? '→ ' + CONFIG.RARITY_LABELS[next] : '') : '⭐ ♻️ recycler'}</span><span class="res-count">×${g.list.length}</span><span class="res-stars">${this.starsHtml(g.stars)}</span></button>`;
   },
 
   _fuGridHtml(D) {
@@ -57,17 +57,17 @@ Object.assign(UI, {
 
   // Fiche d'une espèce : chances, Fusion Sûre / Risquée, recyclage des formes finales
   _fuSheetHtml(g) {
-    const def = g.speciesDef, fp = GameEngine.fusionPool(def), blocked = this.fusionBlocked(def);
+    const def = g.speciesDef, fp = GameEngine.fusionPool(def), blocked = this.fusionBlocked(def, g.stars), up = g.stars < CONFIG.STARS.MAX;
     const canSafe = !blocked && g.list.length >= CONFIG.FUSION_SAFE_COUNT;
     return `<div class="fu-sheet">
       <div class="fu-head"><div class="creature-svg-md">${Art.species(def.id, false)}</div><div>
         <div style="font-size:0.82rem;color:var(--text-muted);">En réserve : <strong style="color:#fff;">×${g.list.length}</strong></div>
-        <div style="margin-top:4px;display:flex;align-items:center;gap:6px;"><span class="rarity-pill rar-${def.rarity}">${CONFIG.RARITY_LABELS[def.rarity]}</span>
-          ${fp.targetRarity ? `<span>→</span><span class="rarity-pill rar-${fp.targetRarity}">${CONFIG.RARITY_LABELS[fp.targetRarity]}</span>` : ''}</div></div></div>
-      ${this.fusionOddsHtml(def)}
-      ${fp.final ? '' : `<div class="fu-btns">
-        <button class="btn btn-primary" data-action="fuse" data-species="${def.id}" data-mode="safe" ${canSafe ? '' : 'disabled'}>🛡️ Fusion Sûre : 3 doublons (100 %)</button>
-        <button class="btn btn-purple" data-action="fuse" data-species="${def.id}" data-mode="risky" ${blocked ? 'disabled' : ''}>🎲 Fusion Risquée : 2 doublons (65 % / 35 % de perte)</button></div>`}</div>`;
+        <div style="margin-top:4px;display:flex;align-items:center;gap:6px;">${this.starsHtml(g.stars)}<span class="rarity-pill rar-${def.rarity}">${CONFIG.RARITY_LABELS[def.rarity]}</span>
+          ${!up && fp.targetRarity ? `<span>→</span><span class="rarity-pill rar-${fp.targetRarity}">${CONFIG.RARITY_LABELS[fp.targetRarity]}</span>` : ''}</div></div></div>
+      ${this.fusionOddsHtml(def, g.stars)}
+      ${!up && fp.final ? '' : `<div class="fu-btns">
+        <button class="btn btn-primary" data-action="fuse" data-species="${def.id}" data-stars="${g.stars}" data-mode="safe" ${canSafe ? '' : 'disabled'}>🛡️ Fusion Sûre : 3 identiques (100 %)</button>
+        <button class="btn btn-purple" data-action="fuse" data-species="${def.id}" data-stars="${g.stars}" data-mode="risky" ${blocked ? 'disabled' : ''}>🎲 Fusion Risquée : 2 identiques (65 % / 35 % de perte)</button></div>`}</div>`;
   },
 
   // Une recette de croisement : A + B = hybride, avec ◀ ▶ pour changer de recette
@@ -89,9 +89,9 @@ Object.assign(UI, {
     const A = feat ? feat.speciesDef.id : cr ? cr.recipe.a : null, B = feat ? feat.speciesDef.id : cr ? cr.recipe.b : null;
     const vat = id => `<div class="fh-vat ${id ? 'on' : ''}">${id ? Art.species(id, false) : '<span class="fh-q">?</span>'}</div>`;
     const counts = {};
-    Object.values(state.specimens).forEach(sp => { counts[sp.speciesId] = (counts[sp.speciesId] || 0) + 1; });
-    const placed = Object.entries(counts).filter(([id, n]) => n >= 2 && !D.groups.some(g => g.speciesDef.id === id)).map(([id]) => SPECIES[id].name);
-    const msg = D.groups.length || D.cross.length ? '' : `Il te faut au moins <strong>2 doublons identiques en réserve</strong> pour fusionner.${placed.length ? `<br>💡 Tes doublons de <strong>${placed.join(', ')}</strong> sont en enclos : retire-les vers la réserve.` : ''}`;
+    Object.values(state.specimens).forEach(sp => { const k = sp.speciesId + ':' + GameEngine.starsOf(sp); counts[k] = (counts[k] || 0) + 1; });
+    const placed = [...new Set(Object.entries(counts).filter(([k, n]) => n >= 2 && !D.groups.some(g => g.key === k)).map(([k]) => SPECIES[k.split(':')[0]].name))];
+    const msg = D.groups.length || D.cross.length ? '' : `Il te faut au moins <strong>2 créatures identiques (même espèce, même nombre d’étoiles) en réserve</strong> pour fusionner.${placed.length ? `<br>💡 Tes doublons de <strong>${placed.join(', ')}</strong> sont en enclos : retire-les vers la réserve.` : ''}`;
     return `<div class="panel">
       <div class="panel-header"><div class="panel-title">🧬 Fusion ${this.tipBtn('fusion')}</div></div>
       <div class="ih-scene fh-scene">

@@ -6,15 +6,24 @@ Object.assign(UI, {
   // Étiquette « 🦀 Crabe · Faune » d'une espèce
   familyTag(def) { const f = FAMILIES[def.family]; return f ? `${f.icon} ${f.name} · ${def.type}` : def.type; },
 
-  // Ligne « chances » d'une fusion simple ; forme finale : explication + recyclage (% d'un œuf à calculer)
-  fusionOddsHtml(def) {
-    const fp = GameEngine.fusionPool(def);
+  // ★★☆ : étoiles d'une créature (1 à 3), lisible aussi par les lecteurs d'écran
+  starsHtml(n) {
+    const max = CONFIG.STARS.MAX, k = Math.min(max, Math.max(1, n | 0 || 1));
+    return `<span class="stars s${k}" aria-label="${k} étoile${k > 1 ? 's' : ''} sur ${max}">${'★'.repeat(k)}${'☆'.repeat(max - k)}</span>`;
+  },
+
+  // Ligne « chances » d'une fusion simple pour des créatures à `stars` étoiles :
+  // moins de 3★ → même créature, 1 étoile de plus ; 3★ → rareté supérieure (forme finale : explication + recyclage, % d'un œuf à calculer)
+  fusionOddsHtml(def, stars = CONFIG.STARS.MAX) {
+    const fp = GameEngine.fusionPool(def), M = CONFIG.STARS;
+    if (stars < M.MAX) {
+      const up = n => Math.round((GameEngine.starsMult('prod', n) - 1) * 100), upP = n => Math.round((GameEngine.starsMult('power', n) - 1) * 100);
+      const recycle = fp.final ? this._recycleHtml(def) : '';
+      return `<div class="fusion-odds">🌟 Résultat : le <strong>même ${def.name}</strong> avec une étoile de plus : ${this.starsHtml(stars)} → ${this.starsHtml(stars + 1)}<br>
+        <small>+${up(stars + 1)} % de production et +${upP(stars + 1)} % de puissance d’Arène par rapport à 1★.</small></div>${recycle}`;
+    }
     if (fp.final) {
-      const R = GameEngine.recycleInfo(def), n = GameEngine.recyclableCount(def.id);
-      return `<div class="fusion-odds blocked">⭐ <strong>Forme finale</strong> de sa famille (${this.familyTag(def)}) : pas de fusion simple.</div>
-        <div class="fusion-odds">♻️ Recyclage : <strong>${R.pct} %</strong> du prix d’un œuf de la zone (${R.eggCost} ✦). Calcule juste : <strong>+${CONFIG.RECYCLE.BONUS_PCT} %</strong> d’Éclats !</div>
-        <button class="btn btn-ghost" data-action="recycle" data-species="${def.id}" ${n ? '' : 'disabled'}>♻️ Recycler 1 doublon (calcul du %)</button>
-        ${n ? '' : '<small style="color:var(--text-muted);">Il faut un doublon non chromatique (le dernier exemplaire est gardé).</small>'}`;
+      return `<div class="fusion-odds blocked">⭐ <strong>Forme finale</strong> de sa famille (${this.familyTag(def)}) : pas de fusion de rareté.</div>${this._recycleHtml(def)}`;
     }
     if (!fp.pool.length) return `<div class="fusion-odds blocked">🔒 Le résultat se trouve dans une zone encore fermée.</div>`;
     const odds = GameEngine.fusionOdds(fp.pool);
@@ -22,8 +31,17 @@ Object.assign(UI, {
     return `<div class="fusion-odds">🎲 Résultat (${this.familyTag(def)}) : ${odds.map(o => `<strong>${dex(o.def.id) ? o.def.name : '???'}</strong> ${o.pct} %`).join(' • ')}</div>`;
   },
 
-  // Fusion simple impossible (forme finale ou zone fermée)
-  fusionBlocked(def) {
+  // Recyclage d'une forme finale : explication + bouton (le moins étoilé part en premier)
+  _recycleHtml(def) {
+    const R = GameEngine.recycleInfo(def), n = GameEngine.recyclableCount(def.id);
+    return `<div class="fusion-odds">♻️ Recyclage : <strong>${R.pct} %</strong> du prix d’un œuf de la zone (${R.eggCost} ✦). Calcule juste : <strong>+${CONFIG.RECYCLE.BONUS_PCT} %</strong> d’Éclats !</div>
+        <button class="btn btn-ghost" data-action="recycle" data-species="${def.id}" ${n ? '' : 'disabled'}>♻️ Recycler 1 doublon (calcul du %)</button>
+        ${n ? '' : '<small style="color:var(--text-muted);">Il faut un doublon non chromatique (le dernier exemplaire est gardé).</small>'}`;
+  },
+
+  // Fusion simple impossible pour un groupe (créatures identiques à `stars` étoiles) : jamais bloqué sous 3★ ; à 3★ forme finale ou zone fermée
+  fusionBlocked(def, stars = CONFIG.STARS.MAX) {
+    if (stars < CONFIG.STARS.MAX) return false;
     const fp = GameEngine.fusionPool(def);
     return fp.final || fp.pool.length === 0;
   },

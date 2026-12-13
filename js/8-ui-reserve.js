@@ -17,11 +17,11 @@ Object.assign(UI, {
       const def = SPECIES[sp.speciesId];
       if (!def || (F.type !== 'all' && def.type !== F.type) || (F.rar !== 'all' && def.rarity !== F.rar) || (F.chroma && !sp.chromatic)) return;
       const companion = GameEngine.isCompanionAny(sp.uid);
-      const key = companion || !F.group ? sp.uid : sp.speciesId + (sp.chromatic ? '*' : '');
-      if (!map.has(key)) map.set(key, { def, chromatic: !!sp.chromatic, companion, rate: Utils.specimenRate(def, sp.chromatic), uids: [] });
+      const stars = GameEngine.starsOf(sp), key = companion || !F.group ? sp.uid : sp.speciesId + (sp.chromatic ? '*' : '') + ':' + stars;
+      if (!map.has(key)) map.set(key, { def, chromatic: !!sp.chromatic, companion, stars, rate: Utils.specimenRate(def, sp.chromatic, stars), uids: [] });
       map.get(key).uids.push(sp.uid);
     });
-    const R = CONFIG.RARITY_ORDER, byRar = (a, b) => R.indexOf(b.def.rarity) - R.indexOf(a.def.rarity);
+    const R = CONFIG.RARITY_ORDER, byRar = (a, b) => R.indexOf(b.def.rarity) - R.indexOf(a.def.rarity) || b.stars - a.stars;
     const byRate = (a, b) => b.rate - a.rate, byName = (a, b) => a.def.name.localeCompare(b.def.name, 'fr') || (b.chromatic - a.chromatic);
     const cmp = {
       rarity: (a, b) => byRar(a, b) || byRate(a, b) || byName(a, b),
@@ -43,6 +43,7 @@ Object.assign(UI, {
       <span class="dex-tile-name">${it.def.name}</span>
       <span class="res-tile-rate">+${Utils.formatRate(it.rate)}/s</span>
       ${it.uids.length > 1 ? `<span class="res-count">×${it.uids.length}</span>` : ''}
+      ${it.stars > 1 ? `<span class="res-stars">${this.starsHtml(it.stars)}</span>` : ''}
       ${it.chromatic ? '<span class="dex-tile-chroma" aria-hidden="true">🌈</span>' : ''}
       ${it.companion ? '<span class="res-comp" aria-hidden="true">💞</span>' : ''}
     </button>`;
@@ -93,7 +94,7 @@ Object.assign(UI, {
     this.openModal(`<div class="res-modal">
       <div class="dex-card ${it.chromatic ? 'chromatic-card' : ''}">
         <div class="creature-svg-md">${Art.species(def.id, it.chromatic)}</div>
-        <div style="font-weight:800;font-size:0.98rem;">${def.name}${it.uids.length > 1 ? ` <span class="res-count-inline">×${it.uids.length}</span>` : ''}</div>
+        <div style="font-weight:800;font-size:0.98rem;">${def.name} ${this.starsHtml(it.stars)}${it.uids.length > 1 ? ` <span class="res-count-inline">×${it.uids.length}</span>` : ''}</div>
         <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
           <span class="rarity-pill rar-${def.rarity}">${CONFIG.RARITY_LABELS[def.rarity]}</span>
           <span class="type-pill">${def.type}</span>

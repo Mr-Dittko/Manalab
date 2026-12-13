@@ -65,7 +65,7 @@ const TIPS = {
   },
   fusion: {
     title: '🧬 La fusion',
-    text: 'Avec 3 doublons, la fusion réussit à coup sûr (100 %). Avec 2 doublons, tu as 65 % de chances de réussir, mais 35 % de perdre une créature. À toi de décider ! Tu peux aussi croiser deux espèces du même type : le résultat est un hybride précis.'
+    text: 'Fusionne des créatures identiques (même espèce, même nombre d’étoiles ★) pour gagner une étoile : jusqu’à 3 ★, plus de production et de puissance. Avec 3 identiques, la fusion réussit à coup sûr (100 %). Avec 2, tu as 65 % de chances de réussir, mais 35 % de perdre une créature. À toi de décider ! Une fois à 3 ★, des créatures identiques font monter la rareté. Tu peux aussi croiser deux espèces du même type : le résultat est un hybride précis.'
   },
   manadex: {
     title: '📘 Le ManaDex',

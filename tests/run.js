@@ -228,21 +228,21 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     const finals = ['moo_sables', 'puaa_herbe', 'tiare_volt', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'omamao_ombre', 'uru_colossal', 'puhi_rocailleux', 'puhi_millenaire', 'vi_lunaire', 'fara_astral', 'otaha_tempete', 'upe_frondaison', 'tiare_lanterne', 'maito_zephyr', 'moo_celeste', 'apetahi_aurore', 'moa_ariki', 'tupa_solaire'];
     check('Fusion simple : formes finales (sans rareté supérieure de leur famille)', finals.every(id => G.isFinalForm(T.SPECIES[id])) && !G.isFinalForm(T.SPECIES.tupa_corail) && !G.isFinalForm(T.SPECIES.tavake_comete));
     // exécution réelle : 3 Tupa de Lave → Tupa d'Or Solaire ; chaque fusion sûre garde type + famille
-    st0().bosses = { lagoon: true, forest: true, plain: true }; st0().travel.done = { forest: true, plain: true, volcano: true }; for (let i = 0; i < 3; i++) G.createSpecimen('tupa_lave', false);
-    const r = G.executeFusion('tupa_lave', 'safe');
-    check('Fusion simple : 3 Tupa de Lave donnent un Tupa Cristal (3 consommés, 1 créé)', r.ok && r.newDef.id === 'tupa_diamant' && Object.keys(T.state().specimens).length === 1);
-    st0().specimens = {}; for (let i = 0; i < 3; i++) G.createSpecimen('tupa_diamant', false);
-    const r2 = G.executeFusion('tupa_diamant', 'safe');
-    check('Fusion simple : 3 Tupa Cristal donnent un Tupa d’Or Solaire (3 consommés, 1 créé)', r2.ok && r2.newDef.id === 'tupa_solaire' && Object.keys(T.state().specimens).length === 1);
+    st0().bosses = { lagoon: true, forest: true, plain: true }; st0().travel.done = { forest: true, plain: true, volcano: true }; for (let i = 0; i < 3; i++) G.createSpecimen('tupa_lave', false, 3);
+    const r = G.executeFusion('tupa_lave', 'safe', 3);
+    check('Fusion simple (★★★) : 3 Tupa de Lave ★★★ donnent un Tupa Cristal (3 consommés, 1 créé)', r.ok && r.newDef.id === 'tupa_diamant' && Object.keys(T.state().specimens).length === 1);
+    st0().specimens = {}; for (let i = 0; i < 3; i++) G.createSpecimen('tupa_diamant', false, 3);
+    const r2 = G.executeFusion('tupa_diamant', 'safe', 3);
+    check('Fusion simple (★★★) : 3 Tupa Cristal ★★★ donnent un Tupa d’Or Solaire (3 consommés, 1 créé)', r2.ok && r2.newDef.id === 'tupa_solaire' && Object.keys(T.state().specimens).length === 1);
     st0().specimens = {};
     let aber = 0;
     for (const d of T.SPECIES_LIST.filter(x => !G.isFinalForm(x))) for (let k = 0; k < 20; k++) {
-      const stx = st0(); stx.bosses = { lagoon: true, forest: true, plain: true }; stx.travel.done = { forest: true, plain: true, volcano: true }; for (let i = 0; i < 3; i++) G.createSpecimen(d.id, false);
-      const rr = G.executeFusion(d.id, 'safe'); if (!rr.success || rr.newDef.type !== d.type || rr.newDef.family !== d.family) aber++;
+      const stx = st0(); stx.bosses = { lagoon: true, forest: true, plain: true }; stx.travel.done = { forest: true, plain: true, volcano: true }; for (let i = 0; i < 3; i++) G.createSpecimen(d.id, false, 3);
+      const rr = G.executeFusion(d.id, 'safe', 3); if (!rr.success || rr.newDef.type !== d.type || rr.newDef.family !== d.family) aber++;
     }
     check('Fusion simple : aucune fusion sûre ne change de type ni de famille (simulation)', aber === 0, String(aber));
-    const fin = st0(); for (let i = 0; i < 3; i++) G.createSpecimen('honu_cristal', false);
-    check('Fusion simple : une forme finale refuse la fusion', G.executeFusion('honu_cristal', 'safe').ok === false && Object.keys(fin.specimens).length === 3);
+    const fin = st0(); for (let i = 0; i < 3; i++) G.createSpecimen('honu_cristal', false, 3);
+    check('Fusion simple : une forme finale ★★★ refuse la fusion de rareté', G.executeFusion('honu_cristal', 'safe', 3).ok === false && Object.keys(fin.specimens).length === 3);
     // recyclage
     const rc = st0(); const sh0 = rc.shards; G.createSpecimen('puhi_plasma', false); G.createSpecimen('puhi_plasma', false);
     const info = G.recycleInfo(T.SPECIES.puhi_plasma), out = G.recycleSpecimen('puhi_plasma');
@@ -1918,6 +1918,41 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   const src = fs.readFileSync(path.join(root, 'js/8-ui-settings.js'), 'utf8'), body = src.slice(src.indexOf('async refreshGameCache'), src.indexOf('// --- Panneau enseignant'));
   check('Mise à jour : sans connexion rien n’est supprimé ; le cache HTTP est forcé à se rafraîchir avant le rechargement',
     typeof T.UI.refreshGameCache === 'function' && body.indexOf("fetch('index.html', { cache: 'reload' })") > -1 && body.indexOf('return;') < body.indexOf('unregister()') && body.indexOf("{ cache: 'reload' }).catch") > body.indexOf('caches.delete') && body.indexOf('location.reload') > body.indexOf("'sw.js'"));
+}
+
+// --- Étoiles ★ des créatures (1 à 3) ---
+{
+  const G = T.GameEngine, C = T.CONFIG, U = T.UI, mk = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; for (const k of Object.keys(st.specimens)) delete st.specimens[k]; return st; };
+  let st = mk(), n1 = 0, n2 = 0, n3 = 0;
+  for (let i = 0; i < 6000; i++) { const k = G.rollHatchStars(); if (k === 1) n1++; else if (k === 2) n2++; else n3++; }
+  check('Étoiles : à l’éclosion 1★ très probable, 2★ plus rare, jamais 3★ d’emblée', n3 === 0 && n1 > n2 * 3 && n2 > 6000 * 0.10 && n2 < 6000 * 0.20 && Object.values(C.STARS.HATCH).reduce((a, b) => a + b, 0) === 100, `${n1}/${n2}/${n3}`);
+  const old = { uid: 'sp_x', speciesId: 'tupa_corail' }, cs = G.createSpecimen('tupa_corail', false);
+  check('Étoiles : une ancienne créature (sans champ stars) vaut 1★ ; une nouvelle en a 1 ; le maximum est 3', G.starsOf(old) === 1 && cs.stars === 1 && G.starsOf({ stars: 9 }) === 3 && G.starsOf({ stars: 0 }) === 1 && G.createSpecimen('tupa_corail', false, 7).stars === 3);
+  const def = T.SPECIES.tupa_corail, r1 = T.Utils.specimenRate(def, false, 1);
+  check('Étoiles : la production et la puissance d’Arène montent avec les étoiles (×1 / ×1,25 / ×1,6 ; ×1 / ×1,2 / ×1,45)', T.Utils.specimenRate(def, false) === r1 && Math.abs(T.Utils.specimenRate(def, false, 2) / r1 - 1.25) < 1e-9 && Math.abs(T.Utils.specimenRate(def, false, 3) / r1 - 1.6) < 1e-9 && G.arenaPower(def, false, 3) > G.arenaPower(def, false, 2) && G.arenaPower(def, false, 2) > G.arenaPower(def, false, 1));
+  st = mk(); st.unlocked.enclosures = true; const a = G.createSpecimen('tupa_corail', false, 1), b = G.createSpecimen('tupa_corail', false, 3);
+  const fa = G.arenaFighter('tupa_corail', false, 1, a.uid), fb = G.arenaFighter('tupa_corail', false, 1, b.uid);
+  check('Étoiles : le combattant d’Arène porte ses étoiles et sa puissance', fa.stars === 1 && fb.stars === 3 && fb.power > fa.power);
+  st = mk(); for (let i = 0; i < 3; i++) G.createSpecimen('tupa_corail', false);
+  const g1 = G.getFusableGroups(), res = G.executeFusion('tupa_corail', 'safe', 1), rest = Object.values(T.state().specimens);
+  check('Fusion ★ : 3 identiques 1★ donnent la MÊME créature à 2★ (3 consommés, 1 créé, étoile gagnée)', g1.length === 1 && g1[0].stars === 1 && res.ok && res.success && res.starUp && res.newDef.id === 'tupa_corail' && res.stars === 2 && rest.length === 1 && rest[0].speciesId === 'tupa_corail' && rest[0].stars === 2);
+  st = mk(); G.createSpecimen('tupa_corail', false, 1); G.createSpecimen('tupa_corail', false, 1); G.createSpecimen('tupa_corail', false, 2); G.createSpecimen('tupa_corail', false, 2); G.createSpecimen('tupa_corail', false, 2);
+  const gs = G.getFusableGroups();
+  check('Fusion ★ : « identiques » = même espèce ET même nombre d’étoiles (groupes séparés, pas de mélange 1★ + 2★)', gs.length === 2 && gs.map(x => x.stars).sort().join() === '1,2' && G.executeFusion('tupa_corail', 'safe', 1).ok === false && G.executeFusion('tupa_corail', 'safe', 2).success === true && Object.values(T.state().specimens).filter(x => x.stars === 3).length === 1 && Object.values(T.state().specimens).filter(x => x.stars === 1).length === 2);
+  st = mk(); G.createSpecimen('tupa_corail', false); G.createSpecimen('tupa_corail', false); const m0 = Math.random; Math.random = () => 0.99;
+  const bad = G.executeFusion('tupa_corail', 'risky', 1); Math.random = () => 0.01; G.createSpecimen('tupa_corail', false); const good = G.executeFusion('tupa_corail', 'risky', 1); Math.random = m0;
+  check('Fusion ★ risquée : 2 identiques, 35 % de perte d’un exemplaire, 65 % d’étoile gagnée', bad.ok && !bad.success && good.ok && good.success && good.stars === 2);
+  st = mk(); for (let i = 0; i < 3; i++) G.createSpecimen('tupa_corail', false, 3);
+  const rr = G.executeFusion('tupa_corail', 'safe', 3);
+  check('Fusion de rareté : réservée aux ★★★, le résultat repart à 1★ (type et famille conservés)', rr.success && !rr.starUp && rr.stars === 1 && rr.newDef.rarity !== 'common' && Object.values(T.state().specimens).length === 1 && Object.values(T.state().specimens)[0].stars === 1);
+  st = mk(); G.createSpecimen('tupa_corail', false, 3); G.createSpecimen('tupa_corail', false, 3); G.createSpecimen('tupa_corail', false, 1);
+  check('Fusion de rareté : 2 ★★★ + 1 ★ ne suffisent pas pour la fusion sûre (il faut 3 ★★★)', G.executeFusion('tupa_corail', 'safe', 3).ok === false);
+  st = mk(); const lo = G.createSpecimen('honu_cristal', false, 1); G.createSpecimen('honu_cristal', false, 3); G.createSpecimen('honu_cristal', false, 2);
+  G.recycleSpecimen('honu_cristal');
+  check('Recyclage : le moins étoilé part en premier', !T.state().specimens[lo.uid] && Object.values(T.state().specimens).length === 2);
+  st = mk(); const h = G.createSpecimen('veri_braise', false, 2); st.manadex.tupa_corail = undefined; G.createSpecimen('tupa_corail', false, 1); G.createSpecimen('tupa_corail', false, 3); G.createSpecimen('tupa_corail', false, 2);
+  check('ManaDex : garde la meilleure étoile obtenue par espèce', st.manadex.tupa_corail.stars === 3 && st.manadex.tupa_corail.count === 3);
+  check('Étoiles : affichage ★★☆ (réserve, fusion, enclos, révélation) et aide de la fusion mise à jour', U.starsHtml(2).includes('★★☆') && U.starsHtml(1).includes('★☆☆') && U.starsHtml(3).includes('★★★') && /★/.test(fs.readFileSync(path.join(root, 'js/2-tips.js'), 'utf8').match(/fusion: \{[^}]*?text: '([^']*)/)[1]) && U.fusionOddsHtml(T.SPECIES.tupa_corail, 1).includes('même'));
 }
 
 // --- Œufs : couvoir en scène + sous-pages ---

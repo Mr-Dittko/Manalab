@@ -281,7 +281,7 @@ Object.assign(UI, {
         }
 
         case 'fuse':
-          this.openFusionSuspenseModal(el.dataset.species, el.dataset.mode);
+          this.openFusionSuspenseModal(el.dataset.species, el.dataset.mode, Number(el.dataset.stars) || 1);
           break;
 
         case 'meth-defer': {   // revoir une erreur gardée pendant le combat

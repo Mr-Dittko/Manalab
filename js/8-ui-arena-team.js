@@ -47,7 +47,7 @@ Object.assign(UI, {
     const m = `${it.adv ? `<span class="atp-m good">▲${nFoes > 1 ? it.adv : ''}</span>` : ''}${it.dis ? `<span class="atp-m bad">▼${nFoes > 1 ? it.dis : ''}</span>` : ''}`;
     return `<button type="button" class="dex-tile res-tile atp-tile rar-b-${it.rarity} ${k ? 'sel' : ''} ${it.chromatic ? 'chromatic-card' : ''}" data-atp-pick="${i}" aria-label="${it.name}, ${it.type}, puissance ${it.power}">
       <span class="dex-tile-art">${Art.species(it.speciesId, it.chromatic)}</span>
-      <span class="dex-tile-name">${it.name}</span>
+      <span class="dex-tile-name">${it.name}</span>${(it.stars | 0) > 1 ? `<span class="res-stars">${this.starsHtml(it.stars)}</span>` : ''}
       <span class="res-tile-rate">${I[it.type]} ⚔️ ${it.power}${it.energy < 100 ? ` ⚡${it.energy}%` : ''}</span>
       ${m ? `<span class="atp-ms">${m}</span>` : ''}
       ${it.uids.length > 1 ? `<span class="res-count">×${it.uids.length}</span>` : ''}

@@ -131,7 +131,7 @@ Object.assign(GameEngine, {
       state.pity = Math.min(CONFIG.PITY_THRESHOLD, state.pity + CONFIG.PITY_STEP);
     }
 
-    const specimen = this.createSpecimen(speciesDef.id, chromatic);
+    const stars = this.rollHatchStars(), specimen = this.createSpecimen(speciesDef.id, chromatic, stars);
     state.stats.eggsHatched++;
     this.recordHatch(odds, rarity);
     this.companionQuestHatch(odds);
@@ -155,6 +155,6 @@ Object.assign(GameEngine, {
     this.emit('fx', { kind: 'burst', rarity, chromatic });
     this.emit('stateChanged', { areas: ['incubator', 'enclosures', 'fusion', 'manadex', 'hud', 'nav'] });
 
-    return { specimen, speciesDef, rarity, chromatic, isNewDiscovery, autoPlacedEnc, chance: odds[rarity], pityTriggered: !!odds.pityTriggered };
+    return { specimen, speciesDef, rarity, chromatic, stars, isNewDiscovery, autoPlacedEnc, chance: odds[rarity], pityTriggered: !!odds.pityTriggered };
   }
 });

@@ -299,7 +299,7 @@ const Storage = {
         if (!uid) continue;
         const sp = state.specimens[uid];
         const def = sp && SPECIES[sp.speciesId];
-        if (def) encBase += Utils.specimenRate(def, sp.chromatic);
+        if (def) encBase += Utils.specimenRate(def, sp.chromatic, sp.stars);
       }
       if (enc.unstable) encBase *= CONFIG.INSTABILITY_PENALTY;
       rate += encBase * boostMult;

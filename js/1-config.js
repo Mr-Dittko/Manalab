@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 218, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 219, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -257,6 +257,9 @@ const CONFIG = {
   RECYCLE: { REFUND_PCT: { common: 10, rare: 25, epic: 60, legendary: 150 }, KEEP: 1, BONUS_PCT: 50 },   // BONUS_PCT : bonus d'Éclats si le calcul du % est juste
   FUSION_SAFE_COUNT: 3,
   FUSION_RISKY_COUNT: 2,
+  // Étoiles ★ des créatures (1 à 3) : tirées à l'éclosion (jamais 3★ d'emblée), +1★ par fusion de 2 ou 3 identiques (même espèce, même nombre d'étoiles)
+  // Une créature ★★★ identique à 2-3 autres fait monter la RARETÉ (ancienne fusion). Multiplicateurs indexés par étoile − 1.
+  STARS: { MAX: 3, HATCH: { 1: 85, 2: 15 }, PROD_MULT: [1, 1.25, 1.6], POWER_MULT: [1, 1.2, 1.45] },
   FUSION_RISKY_CHANCE: 0.65,
   FUSION_CROSS_SAFE_COUNT: 3,   // fusion croisée sûre : 3 exemplaires dont au moins 1 de chaque parent
   FUSION_CROSS_RISKY_COUNT: 2,  // fusion croisée risquée : 1 exemplaire de chaque parent

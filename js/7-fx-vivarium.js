@@ -125,7 +125,7 @@ const Vivarium = {
     const pos = this._pos[el.dataset.uid] || { x: 0, y: 0 };
     const b = document.createElement('div');
     b.className = 'viv-bubble';
-    b.textContent = `${def.name} • +${Utils.formatRate(Utils.specimenRate(def, sp.chromatic))}/s`;
+    b.textContent = `${def.name}${(sp.stars | 0) > 1 ? ' ' + '★'.repeat(sp.stars) : ''} • +${Utils.formatRate(Utils.specimenRate(def, sp.chromatic, sp.stars))}/s`;
     b.style.left = `${Math.max(4, Math.min(pos.x - 20, (root.clientWidth || 320) - 150))}px`;
     b.style.top = `${Math.max(2, pos.y - 30)}px`;
     root.appendChild(b);

@@ -52,3 +52,7 @@ Le point de reprise à jour est en fin d'`AGENT.md` (« Point de reprise (build 
 - **En attente d'images (propriétaire ↔ IA graphique)** : sprites HD fond vert + bannières 800×450 de Nato Miroir, Tiare Nacré, Moto'i Incandescent, Gobie Brume, Gobie Souverain (rareté/biome du dernier à choisir). Procédure : `AGENT.md`, « Ajouter une espèce — checklist » et « Pipeline d'images ».
 - **Plus tard** : équilibrage avec de vrais élèves (`CONFIG.ARENA`, `MARKET`, `ENERGY`, `KITCHEN`, `TRAVEL`, `BANK`, `INSTABILITY_INTERVAL_SEC`), Cuisine v3 (mélanges en %), entraînement des créatures et expéditions, duels par code d'équipe, easter eggs supplémentaires. Rappel : chaque nouveauté doit faire utiliser les maths (choisir, comparer, calculer), pas seulement répondre à un quiz.
 - **Briefs d'images** : `docs/visuels/prompts_banque_vigies_intro.md`, `docs/visuels/prompts_fonds_arene_couvoir_bassins.md`, `docs/monstres/*`, `docs/lieux/`, `docs/carte/`, `docs/village/`.
+
+## Étoiles ★ (build 219) et suite
+- **Fait** : étoiles 1 à 3 par créature (éclosion 1★ ou 2★, fusion d'identiques = +1★, 3★ puis fusion de rareté) avec bonus de production et de puissance d'Arène. Détails : `AGENT.md`, ligne « Build 219 ».
+- **Prochaine étape** : les **niveaux** des créatures (à définir avec le propriétaire : expérience au combat ? lien avec les étoiles ?), puis équilibrage des multiplicateurs avec de vrais élèves.
