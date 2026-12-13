@@ -225,7 +225,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
     check('Fusion simple : Tupa de Lave → Tupa Cristal (épique) ; Tupa Cristal et Tavake Magma → Tupa d’Or Solaire', G.fusionPool(T.SPECIES.tupa_lave).pool.map(s => s.id).join() === 'tupa_diamant' && ['tupa_diamant', 'tavake_magma'].every(id => { const fp = G.fusionPool(T.SPECIES[id]); return fp.targetRarity === 'legendary' && fp.pool.map(s => s.id).join() === 'tupa_solaire'; }));
     check('Fusion simple : Maito Néon → murène (poisson épique), jamais la tortue ni la raie légendaire', G.fusionPool(T.SPECIES.maito_neon).pool.map(s => s.id).sort().join() === 'puhi_plasma');
     check('Fusion simple : oiseaux = oiseaux (Vini Saphir → pigeon ou Tavake Comète)', G.fusionPool(T.SPECIES.vini_saphir).pool.every(s => s.family === 'oiseau'));
-    const finals = ['moo_sables', 'puaa_herbe', 'tiare_volt', 'mape_racine', 'auti_rubis', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'omamao_ombre', 'otaha_tempete', 'upe_frondaison', 'tiare_lanterne', 'maito_zephyr', 'moo_celeste', 'apetahi_aurore', 'moa_ariki', 'tupa_solaire'];
+    const finals = ['moo_sables', 'puaa_herbe', 'tiare_volt', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'omamao_ombre', 'uru_colossal', 'puhi_rocailleux', 'puhi_millenaire', 'vi_lunaire', 'fara_astral', 'otaha_tempete', 'upe_frondaison', 'tiare_lanterne', 'maito_zephyr', 'moo_celeste', 'apetahi_aurore', 'moa_ariki', 'tupa_solaire'];
     check('Fusion simple : formes finales (sans rareté supérieure de leur famille)', finals.every(id => G.isFinalForm(T.SPECIES[id])) && !G.isFinalForm(T.SPECIES.tupa_corail) && !G.isFinalForm(T.SPECIES.tavake_comete));
     // exécution réelle : 3 Tupa de Lave → Tupa d'Or Solaire ; chaque fusion sûre garde type + famille
     st0().bosses = { lagoon: true, forest: true, plain: true }; st0().travel.done = { forest: true, plain: true, volcano: true }; for (let i = 0; i < 3; i++) G.createSpecimen('tupa_lave', false);
@@ -447,8 +447,8 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
 {
   const G = T.GameEngine, BI = T.BIOMES, mk = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; return st; };
   const forest = T.SPECIES_LIST.filter(d => d.biome === 'forest' && !d.fusionOnly), plain = T.SPECIES_LIST.filter(d => d.biome === 'plain' && !d.fusionOnly), lagoon = T.SPECIES_LIST.filter(d => d.biome === 'lagoon' && !d.fusionOnly);
-  check('Biomes : 10 espèces Lagon, 8 Forêt, 6 Plaine (œufs) + 4 hybrides, toutes avec un biome', lagoon.length === 10 && forest.length === 8 && plain.length === 6 && T.SPECIES_LIST.length === 28 && T.SPECIES_LIST.every(d => d.biome));
-  check('Biomes : Forêt et Plaine ont 2 communes et 2 rares ; épiques/légendaires : Forêt 2/2, Plaine 1/1 ; légendaires des œufs : Lagon Marin, Forêt Flore + Faune, Plaine Faune', [forest, plain].every(l => ['common', 'rare'].every(r => l.filter(d => d.rarity === r).length === 2)) && [forest, plain].map(l => ['epic', 'legendary'].map(r => l.filter(d => d.rarity === r).length).join()).join('|') === '2,2|1,1' && lagoon.filter(d => d.rarity === 'legendary' && !d.fusionLegend).map(d => d.type).join() === 'Marin' && forest.filter(d => d.rarity === 'legendary').map(d => d.type).sort().join() === 'Faune,Flore' && plain.filter(d => d.rarity === 'legendary').map(d => d.type).join() === 'Faune');
+  check('Biomes : 11 espèces Lagon, 15 Forêt, 9 Plaine (œufs) + 4 hybrides, toutes avec un biome', lagoon.length === 11 && forest.length === 15 && plain.length === 9 && T.SPECIES_LIST.length === 39 && T.SPECIES_LIST.every(d => d.biome));
+  check('Biomes : Répartition par rareté (commun,rare,épique,légendaire) : Forêt 5,3,3,4 ; Plaine 3,2,2,2 ; légendaires des œufs : Lagon Marin, Forêt Faune + 2 Flore + Marin, Plaine Faune + Flore', [forest, plain].map(l => ['common', 'rare', 'epic', 'legendary'].map(r => l.filter(d => d.rarity === r).length).join()).join('|') === '5,3,3,4|3,2,2,2' && lagoon.filter(d => d.rarity === 'legendary' && !d.fusionLegend).map(d => d.type).join() === 'Marin' && forest.filter(d => d.rarity === 'legendary').map(d => d.type).sort().join() === 'Faune,Flore,Flore,Marin' && plain.filter(d => d.rarity === 'legendary').map(d => d.type).sort().join() === 'Faune,Flore');
   check('Biomes : boss SVG pour chaque biome', T.BIOME_ORDER.every(id => T.getBossSVG(BI[id].boss.id).includes('<svg')) && T.Art.boss('final').includes('<img'));
   check('Biomes : un germe et un boss par biome', T.BIOME_ORDER.every(id => BI[id].germ.name && BI[id].boss.name && BI[id].cats.length > 0));
   let st = mk();
@@ -1897,7 +1897,7 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   let ok = true, why = '';
   for (const id of ['new', 'lagoon_ready', 'forest_camp', 'plain_farm', 'bank_2', 'treasure_4', 'guardian', 'forest_ready']) {
     const s0 = T.TestLab.build(id), code = R.encode(s0), r = R.decode(code);
-    if (!/^([0-9A-HJKMNP-TV-Z]{4}-){7}[0-9A-HJKMNP-TV-Z]{4}$/.test(code) || !r.ok) { ok = false; why = id + ' ' + code; break; }
+    if (!/^([0-9A-HJKMNP-TV-Z]{4}-){7,9}[0-9A-HJKMNP-TV-Z]{1,4}$/.test(code) || !r.ok) { ok = false; why = id + ' ' + code; break; }
     const s1 = T.Storage.migrate(R.build(r.d)), again = R.encode(s1);
     const sp = Object.values(s1.specimens).length, dex = Object.values(s0.manadex).filter(e => e.discovered).length, hasComp = !!s0.companion.uid;
     const same = JSON.stringify(s1.bosses) === JSON.stringify(s0.bosses) && JSON.stringify(s1.travel.done) === JSON.stringify(s0.travel.done) && s1.stats.eggsHatched === s0.stats.eggsHatched
@@ -1905,7 +1905,7 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
       && s1.enclosures.map(e => e.unlocked).join() === s0.enclosures.map(e => e.unlocked).join() && s1.labBoostLevel === s0.labBoostLevel && (hasComp ? !!s1.companion.uid : true);
     if (!same || again !== code || sp < dex || s1.shards !== CF.SAVE.RESTORE.shards || !s1.story.introSeen || !s1.guide.off) { ok = false; why = `${id} same=${same} again=${again === code} sp=${sp}/${dex}`; break; }
   }
-  check('Code de reprise : 8 points de reprise → code de 32 caractères, décodé, partie reconstruite avec la même progression et le même code', ok, why);
+  check('Code de reprise : 8 points de reprise → code de 32 à 40 caractères (il grandit avec les espèces), décodé, partie reconstruite avec la même progression et le même code', ok, why);
   const sA = T.TestLab.build('guardian'), code = R.encode(sA);
   check('Code de reprise : saisie tolérante (minuscules, espaces, O/0, I/L/1, sans tirets) ; faute de frappe ou code tronqué refusés ; ce n\'est pas confondu avec un long code', (() => {
     const flat = code.replace(/-/g, ''), alt = flat.toLowerCase().replace(/0/g, 'o').replace(/1/g, 'l').replace(/(.{5})/g, '$1 ');
@@ -1913,7 +1913,7 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     return R.decode(alt).ok && R.decode(code).ok && !R.decode(swapped).ok && !R.decode(flat.slice(0, 20)).ok && !R.decode('').ok && R.normalize('ML2.AbCdEf') === null && R.normalize('n’importe quoi') === null && R.decode(swapped).msg.includes('lettre'); })());
   check('Code de reprise : un code d\'une version future est refusé avec un message clair ; une petite partie donne un code court (nouvelle partie)', (() => {
     const flat = code.replace(/-/g, ''), fut = 'Z' + flat.slice(1), n = R.encode(T.createDefaultState());
-    return !R.decode(fut).ok && n.replace(/-/g, '').length === 32 && R.decode(n).ok && R.summary(R.decode(n).d).eggs === 0; })());
+    return !R.decode(fut).ok && n.replace(/-/g, '').length >= 32 && n.replace(/-/g, '').length <= 40 && R.decode(n).ok && R.summary(R.decode(n).d).eggs === 0; })());
   check('Code de reprise : valeurs hors limites bornées sans casser le code', (() => { const s = T.createDefaultState(); s.stats.eggsHatched = 99999; s.stats.exercisesWon = 1e9; const r = R.decode(R.encode(s)); return r.ok && r.d.hatched === 1023 && r.d.wins === 8191; })());
 }
 

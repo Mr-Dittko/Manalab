@@ -33,7 +33,7 @@ Object.assign(UI, {
         <p style="font-size:0.84rem;margin-bottom:6px;"><strong>📥 Retrouver une partie</strong></p>
         <input type="file" id="save-pick" accept=".txt,.json,.manalab,text/plain,application/json" style="display:none;">
         <button id="save-open" class="btn btn-gold" style="width:100%;margin-bottom:8px;">📂 Choisir un fichier de sauvegarde</button>
-        <textarea id="save-import" rows="2" class="code-area" placeholder="Code de reprise (32 caractères) ou long code"></textarea>
+        <textarea id="save-import" rows="2" class="code-area" placeholder="Code de reprise (32 à 40 caractères) ou long code"></textarea>
         <div style="display:flex;gap:10px;margin-top:8px;">
           <button id="save-back" class="btn btn-ghost" style="flex:1;">Retour</button>
           <button id="save-load" class="btn btn-gold" style="flex:1;">Importer le code</button>

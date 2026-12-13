@@ -334,6 +334,50 @@ const SPECIES = {
   moa_ariki: {
     id: 'moa_ariki', family: 'oiseau', name: "Moa 'Ura Ariki", rarity: 'legendary', type: 'Faune', prod: 75, biome: 'plain',
     desc: 'Coq royal aux plumes rouges, jadis réservées aux chefs. Son chant réveille toute la plaine.'
+  },
+  remu_limace: {
+    id: 'remu_limace', family: 'poisson', name: 'Remu Limace', rarity: 'common', type: 'Marin', prod: 5, biome: 'lagoon',
+    desc: 'Limace de mer translucide en forme de feuille de salade, dont le cœur brille d’une lueur cyan.'
+  },
+  oura_fluorescent: {
+    id: 'oura_fluorescent', family: 'crabe', name: "'Ōura Fluorescent", rarity: 'common', type: 'Marin', prod: 9, biome: 'forest',
+    desc: 'Banc de petites crevettes translucides qui tourbillonnent en brillant dans les ruisseaux de la forêt.'
+  },
+  gingembre_guerisseur: {
+    id: 'gingembre_guerisseur', family: 'fleur', name: 'Gingembre Guérisseur', rarity: 'common', type: 'Flore', prod: 9, biome: 'forest',
+    desc: 'Rhizome souriant couronné d’une fleur rouge, qui offre une lueur verte apaisante.'
+  },
+  opuhi_sucre: {
+    id: 'opuhi_sucre', family: 'fleur', name: "'Opuhi Sucré", rarity: 'common', type: 'Flore', prod: 8, biome: 'forest',
+    desc: 'Fleur rose cristalline d’où coule un miel doré, adorée des petits insectes lumineux.'
+  },
+  papayer_nacre: {
+    id: 'papayer_nacre', family: 'arbre', name: 'Papayer Nacré', rarity: 'rare', type: 'Flore', prod: 16, biome: 'forest',
+    desc: 'Petit papayer au visage mignon, dont les fruits irisés brillent comme de la nacre.'
+  },
+  uru_colossal: {
+    id: 'uru_colossal', family: 'arbre', name: "'Uru Colossal", rarity: 'epic', type: 'Flore', prod: 30, biome: 'forest',
+    desc: 'Golem végétal à tête de feuillage, aux poings faits de gros fruits à pain veinés de cyan.'
+  },
+  puhi_millenaire: {
+    id: 'puhi_millenaire', family: 'poisson', name: 'Puhi Millénaire', rarity: 'legendary', type: 'Marin', prod: 60, biome: 'forest',
+    desc: 'Anguille ancestrale de bois et d’eau vive, couronnée de cristaux, qui veille sur la rivière sacrée.'
+  },
+  vi_lunaire: {
+    id: 'vi_lunaire', family: 'arbre', name: 'Vi Lunaire', rarity: 'legendary', type: 'Flore', prod: 60, biome: 'forest',
+    desc: 'Arbre mystique aux fruits dorés qui brillent sous un croissant de lune.'
+  },
+  momoa_cube: {
+    id: 'momoa_cube', family: 'poisson', name: 'Momoa Cube', rarity: 'common', type: 'Marin', prod: 12, biome: 'plain',
+    desc: 'Poisson-coffre cubique à la carapace nacrée et aux cristaux bleus, qui flotte dans les mares.'
+  },
+  puhi_rocailleux: {
+    id: 'puhi_rocailleux', family: 'poisson', name: 'Puhi Rocailleux', rarity: 'epic', type: 'Marin', prod: 40, biome: 'plain',
+    desc: 'Anguille faite de blocs de basalte, sur laquelle coulent de petites cascades.'
+  },
+  fara_astral: {
+    id: 'fara_astral', family: 'arbre', name: 'Fara Astral', rarity: 'legendary', type: 'Flore', prod: 75, biome: 'plain',
+    desc: 'Créature-pandanus à la crinière étoilée, entourée de fruits lumineux qui tournent autour d’elle.'
   }
 };
 

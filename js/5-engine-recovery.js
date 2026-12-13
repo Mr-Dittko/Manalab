@@ -1,6 +1,6 @@
 /* ==========================================================================
    [5. ENGINE - CODE DE REPRISE]
-   Code COURT (32 caractères, ex. K7QM-4TZ9-WH2P-8XNB-…) à noter sur papier : il garde la PROGRESSION, pas tous les objets.
+   Code COURT (32 à 40 caractères : il grandit avec les espèces, ex. K7QM-4TZ9-WH2P-8XNB-…) à noter sur papier : il garde la PROGRESSION, pas tous les objets.
    Il stocke : niveau de classe, biome, boss, Traversées, déblocages, enclos/incubateurs, boosts, Marché/Coffre, trésors trouvés,
    compagnon, compteurs (œufs, exercices, Arène), étoiles des méthodes et les espèces découvertes (une case à cocher chacune).
    Au chargement, une partie ÉQUIVALENTE est reconstruite : un exemplaire de chaque espèce découverte (placé dans les enclos, les plus
@@ -15,7 +15,7 @@ const Recovery = {
   VERSION: 1,
   ALPHA: '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
   // Ordre FIGÉ (ne jamais réordonner ni supprimer ; ajouter à la fin)
-  DEX_IDS: ['tupa_corail', 'tiare_luciole', 'moo_sables', 'tupa_lave', 'tiare_volt', 'maito_neon', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'tupa_diamant', 'moo_celeste', 'tupa_solaire', 'vini_saphir', 'fei_braise', 'mape_racine', 'upe_mousse', 'omamao_ombre', 'apetahi_aurore', 'puaa_herbe', 'aito_vent', 'auti_rubis', 'tavake_comete', 'otaha_tempete', 'moa_ariki', 'tavake_magma', 'upe_frondaison', 'tiare_lanterne', 'maito_zephyr'],
+  DEX_IDS: ['tupa_corail', 'tiare_luciole', 'moo_sables', 'tupa_lave', 'tiare_volt', 'maito_neon', 'honu_cristal', 'puhi_plasma', 'fai_eclipse', 'tupa_diamant', 'moo_celeste', 'tupa_solaire', 'vini_saphir', 'fei_braise', 'mape_racine', 'upe_mousse', 'omamao_ombre', 'apetahi_aurore', 'puaa_herbe', 'aito_vent', 'auti_rubis', 'tavake_comete', 'otaha_tempete', 'moa_ariki', 'tavake_magma', 'upe_frondaison', 'tiare_lanterne', 'maito_zephyr', 'remu_limace', 'oura_fluorescent', 'gingembre_guerisseur', 'opuhi_sucre', 'papayer_nacre', 'uru_colossal', 'puhi_millenaire', 'vi_lunaire', 'momoa_cube', 'puhi_rocailleux', 'fara_astral'],
   COMPANIONS: ['veri_braise', 'mao_lagon', 'haari_mutant', 'veri_brasier', 'veri_magma', 'mao_recif', 'mao_ariki', 'haari_pousse', 'haari_ora'],   // 4 + index = compagnon réveillé ; 1..3 = œuf choisi, pas encore réveillé
   BIOMES: ['lagoon', 'forest', 'plain'], BOSSES: ['lagoon', 'forest', 'plain'], TRAVEL: ['forest', 'plain', 'volcano'], METHODS: ['pct', 'proba', 'propor', 'stats', 'interet'],
   UNLOCKS: ['enclosures', 'producer', 'manadex', 'fusion', 'guardian', 'arena', 'market'], ENDINGS: [null, 'keep', 'return'], DIFFS: ['easy', 'medium', 'hard'],
@@ -71,7 +71,7 @@ const Recovery = {
   // Code → données { ok, d } ou { ok: false, msg }
   decode(text) {
     const t = this.normalize(text);
-    if (!t) return { ok: false, msg: 'Ce n’est pas un code de reprise (32 caractères).' };
+    if (!t) return { ok: false, msg: 'Ce n’est pas un code de reprise (32 à 40 caractères).' };
     const bits = [];
     for (const c of t) this._put(bits, this.ALPHA.indexOf(c), 5);
     const pos = { i: 0 }, ver = this._get(bits, pos, 4), crc = this._get(bits, pos, 15), body = bits.slice(19);
