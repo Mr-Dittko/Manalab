@@ -32,7 +32,7 @@ Une étoile filante se sépare au-dessus de Fenua : trois **germes** tombent pr�
 - **Outils** : simulations d'équilibrage (`sim_boss`/`sim_final`) et captures Playwright étaient en scratchpad (non versionnés) ; `node tools/sim.js` pour la durée. Dans `tests/run.js`, l'état de la section boss est partagé : réinitialiser les drapeaux (`ritualDone`, `guardianDefeated`, `teacherMode`) et utiliser `T.CONFIG` pour hors-boss.
 - Les mentions plus anciennes (« Marché en barre », « Enclos au Lagon », Gardien en duel de 3 manches) sont **obsolètes**.
 
-## Prochaines étapes (validées, dans l'ordre — détail dans `AGENT.md`, « Point de reprise (build 157) »)
+## Anciennes « prochaines étapes » (1 à 4 TERMINÉES aux builds 158–181 ; l'état actuel est dans « Point de reprise (build 213) » en fin d'`AGENT.md`)
 1. **Carnet d'éclosions** : fréquence observée vs probabilité théorique par rareté, remarques sur le nombre d'essais, simulation de 100 éclosions.
 2. **Chasse au trésor en coordonnées** : quête annexe sur la carte à carreaux, indices dans le Journal, un coffre par biome, récompenses à définir.
 3. **Banque (Coffre de Tiki)** : 4ᵉ maison du Village, intérêts à la journée de jeu, plafonds, sans prêt.
@@ -46,3 +46,9 @@ Une étoile filante se sépare au-dessus de Fenua : trois **germes** tombent pr�
 
 ## Reprise récente (builds 88–157)
 Le point de reprise à jour est en fin d'`AGENT.md` (« Point de reprise (build 157) ») : état du dépôt, façon de travailler, livraisons et idées restantes (Carnet, Arène tardive, ManaDex, automatismes).
+
+## État actuel (build 213) et suite
+- **Fait depuis le build 157** : Carnet d'éclosions, chasse au trésor, Banque (Coffre de Tiki, intérêts simples puis composés), lieux de biomes en scène, économie des Éclats, sauvegarde par codes, guide de Tiki qui s'estompe, images 3D (lieux, vigies, intro, carte à caldeira, fonds d'Arène, couvoir, bassins, labo de fusion), **tous les onglets principaux en « scène » sans défilement** (Arène, Œufs, Enclos, Fusion, Exercices, Méthodes), questions Difficiles à plusieurs étapes, bouton « Mettre à jour le jeu » (vide le cache hors-ligne), **39 espèces** (11 nouvelles aux builds 212-213 : Remu Limace, 'Ōura Fluorescent, Gingembre Guérisseur, 'Opuhi Sucré, Papayer Nacré, 'Uru Colossal, Puhi Millénaire, Vi Lunaire, Momoa Cube, Puhi Rocailleux, Fara Astral).
+- **En attente d'images (propriétaire ↔ IA graphique)** : sprites HD fond vert + bannières 800×450 de Nato Miroir, Tiare Nacré, Moto'i Incandescent, Gobie Brume, Gobie Souverain (rareté/biome du dernier à choisir). Procédure : `AGENT.md`, « Ajouter une espèce — checklist » et « Pipeline d'images ».
+- **Plus tard** : équilibrage avec de vrais élèves (`CONFIG.ARENA`, `MARKET`, `ENERGY`, `KITCHEN`, `TRAVEL`, `BANK`, `INSTABILITY_INTERVAL_SEC`), Cuisine v3 (mélanges en %), entraînement des créatures et expéditions, duels par code d'équipe, easter eggs supplémentaires. Rappel : chaque nouveauté doit faire utiliser les maths (choisir, comparer, calculer), pas seulement répondre à un quiz.
+- **Briefs d'images** : `docs/visuels/prompts_banque_vigies_intro.md`, `docs/visuels/prompts_fonds_arene_couvoir_bassins.md`, `docs/monstres/*`, `docs/lieux/`, `docs/carte/`, `docs/village/`.
