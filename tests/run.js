@@ -1913,6 +1913,13 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   check('Marché : styles des tuiles présents (grille 2 colonnes, zone tactile ≥ 44 px)', /\.mk-grid \{[^}]*grid-template-columns: 1fr 1fr/.test(css) && /\.mk-tile \{[^}]*min-height: 1\d\dpx/.test(css));
 }
 
+// --- Réglages : mise à jour du jeu (cache) ---
+{
+  const src = fs.readFileSync(path.join(root, 'js/8-ui-settings.js'), 'utf8'), body = src.slice(src.indexOf('async refreshGameCache'), src.indexOf('// --- Panneau enseignant'));
+  check('Mise à jour : sans connexion rien n’est supprimé ; le cache HTTP est forcé à se rafraîchir avant le rechargement',
+    typeof T.UI.refreshGameCache === 'function' && body.indexOf("fetch('index.html', { cache: 'reload' })") > -1 && body.indexOf('return;') < body.indexOf('unregister()') && body.indexOf("{ cache: 'reload' }).catch") > body.indexOf('caches.delete') && body.indexOf('location.reload') > body.indexOf("'sw.js'"));
+}
+
 // --- Œufs : couvoir en scène + sous-pages ---
 {
   const U = T.UI, src = fs.readFileSync(path.join(root, 'js/8-ui-incubator.js'), 'utf8'), guide = fs.readFileSync(path.join(root, 'js/2-guide.js'), 'utf8');

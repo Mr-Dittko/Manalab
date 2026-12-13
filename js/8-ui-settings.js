@@ -45,14 +45,21 @@ Object.assign(UI, {
   },
 
   // Vide le cache hors-ligne (Service Worker + caches) puis recharge : récupère la dernière version. La partie (localStorage) n'est PAS touchée.
+  // Sans connexion on ne touche à rien (sinon le jeu ne s'ouvrirait plus hors-ligne). Le cache HTTP du navigateur est aussi forcé à se
+  // rafraîchir (index, scripts, styles), sinon le rechargement pouvait servir pendant ~10 min les anciens fichiers (version « bloquée »).
   async refreshGameCache() {
     this.showToast('🔄 Mise à jour en cours…', 'gold');
+    let html;
+    try { html = await (await fetch('index.html', { cache: 'reload' })).text(); }
+    catch (e) { this.showToast('📶 Pas de connexion : la mise à jour est impossible pour l’instant.', 'danger'); return; }
     try { Storage.save(); } catch (e) {}
     try {
       if ('serviceWorker' in navigator) await Promise.all((await navigator.serviceWorker.getRegistrations()).map(r => r.unregister()));
       if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k)));
+      const urls = [...html.matchAll(/(?:src|href)="((?:js\/|[\w-]+\.(?:css|json))[^"]*)"/g)].map(m => m[1]).concat(['sw.js']);
+      await Promise.all(urls.map(u => fetch(u, { cache: 'reload' }).catch(() => {})));
     } catch (e) {}
-    setTimeout(() => location.reload(), 600);
+    setTimeout(() => location.reload(), 300);
   },
 
   // --- Panneau enseignant (après saisie du code) ---
