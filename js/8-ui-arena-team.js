@@ -47,7 +47,7 @@ Object.assign(UI, {
     const m = `${it.adv ? `<span class="atp-m good">▲${nFoes > 1 ? it.adv : ''}</span>` : ''}${it.dis ? `<span class="atp-m bad">▼${nFoes > 1 ? it.dis : ''}</span>` : ''}`;
     return `<button type="button" class="dex-tile res-tile atp-tile rar-b-${it.rarity} ${k ? 'sel' : ''} ${it.chromatic ? 'chromatic-card' : ''}" data-atp-pick="${i}" aria-label="${it.name}, ${it.type}, puissance ${it.power}">
       <span class="dex-tile-art">${Art.species(it.speciesId, it.chromatic)}</span>
-      <span class="dex-tile-name">${it.name}</span>${(it.stars | 0) > 1 ? `<span class="res-stars">${this.starsHtml(it.stars)}</span>` : ''}
+      <span class="dex-tile-name">${it.name}</span>${it.companion ? '' : `<span class="res-stars">${this.starsHtml(it.stars)}</span>`}
       <span class="res-tile-rate">${I[it.type]} ⚔️ ${it.power}${it.energy < 100 ? ` ⚡${it.energy}%` : ''}</span>
       ${m ? `<span class="atp-ms">${m}</span>` : ''}
       ${it.uids.length > 1 ? `<span class="res-count">×${it.uids.length}</span>` : ''}
@@ -63,7 +63,7 @@ Object.assign(UI, {
     const chip = (k, v, label, on) => `<button type="button" class="dex-chip ${on ? 'on' : ''}" data-atp="${k}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
     const slots = Array.from({ length: A.TEAM_SIZE }, (_, i) => {
       const r = team[i] && roster.find(x => x.uid === team[i]);
-      return r ? `<button type="button" class="arena-slot full atp-slot" data-atp-rm="${r.uid}" aria-label="Retirer ${r.name}"><span class="arena-order">${i + 1}</span><div class="afm-fig">${Art.species(r.speciesId, r.chromatic)}</div><strong>${r.name}</strong><small>${ARENA_DATA.TYPE_ICON[r.type]} ⚔️ ${r.power}</small></button>`
+      return r ? `<button type="button" class="arena-slot full atp-slot" data-atp-rm="${r.uid}" aria-label="Retirer ${r.name}"><span class="arena-order">${i + 1}</span><div class="afm-fig">${Art.species(r.speciesId, r.chromatic)}</div><strong>${r.name}</strong><small>${this.starsHtml(r.stars)} ${ARENA_DATA.TYPE_ICON[r.type]} ⚔️ ${r.power}</small></button>`
         : `<div class="arena-slot atp-slot"><span class="arena-order">${i + 1}</span><div class="arena-plus">＋</div><small>Libre</small></div>`;
     }).join('');
     const types = [['all', '🗂️ Tous'], ...['Marin', 'Flore', 'Faune'].map(t => [t, `${ARENA_DATA.TYPE_ICON[t]} ${t}`])];

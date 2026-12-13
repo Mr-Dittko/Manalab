@@ -12,6 +12,9 @@ Object.assign(UI, {
     return `<span class="stars s${k}" aria-label="${k} étoile${k > 1 ? 's' : ''} sur ${max}">${'★'.repeat(k)}${'☆'.repeat(max - k)}</span>`;
   },
 
+  // Étoiles d'un combattant d'Arène : seulement pour tes créatures (les ennemis n'en ont pas)
+  unitStars(u) { return u && u.uid ? ` ${this.starsHtml(u.stars)}` : ''; },
+
   // Ligne « chances » d'une fusion simple pour des créatures à `stars` étoiles :
   // moins de 3★ → même créature, 1 étoile de plus ; 3★ → rareté supérieure (forme finale : explication + recyclage, % d'un œuf à calculer)
   fusionOddsHtml(def, stars = CONFIG.STARS.MAX) {

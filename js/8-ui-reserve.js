@@ -43,7 +43,7 @@ Object.assign(UI, {
       <span class="dex-tile-name">${it.def.name}</span>
       <span class="res-tile-rate">+${Utils.formatRate(it.rate)}/s</span>
       ${it.uids.length > 1 ? `<span class="res-count">×${it.uids.length}</span>` : ''}
-      ${it.stars > 1 ? `<span class="res-stars">${this.starsHtml(it.stars)}</span>` : ''}
+      ${it.companion ? '' : `<span class="res-stars">${this.starsHtml(it.stars)}</span>`}
       ${it.chromatic ? '<span class="dex-tile-chroma" aria-hidden="true">🌈</span>' : ''}
       ${it.companion ? '<span class="res-comp" aria-hidden="true">💞</span>' : ''}
     </button>`;

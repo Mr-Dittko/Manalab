@@ -39,7 +39,7 @@ Object.assign(UI, {
     const slots = Array.from({ length: A.TEAM_SIZE }, (_, i) => {
       const u = team[i];
       return u ? `<div class="arena-slot full slot-${SPECIES[u.speciesId].rarity}"><span class="arena-order">${i + 1}</span>
-          <button type="button" class="as-card" data-action="arena" data-do="pick" data-id="${u.uid}" aria-label="Retirer ${u.name}"><div class="afm-fig">${art(u)}</div><strong>${u.companion ? '💞 ' : ''}${u.name}</strong>
+          <button type="button" class="as-card" data-action="arena" data-do="pick" data-id="${u.uid}" aria-label="Retirer ${u.name}"><div class="afm-fig">${art(u)}</div><strong>${u.companion ? '💞 ' : ''}${u.name}</strong>${this.unitStars(u) ? `<small>${this.unitStars(u)}</small>` : ''}
             <small>${ARENA_DATA.TYPE_ICON[u.type] || ''} ${u.type}</small><small>⚔️ ${u.power} · ❤️ ${u.hpMax}</small></button>
           <div class="as-move"><button type="button" data-action="arena" data-do="mv" data-id="${u.uid}" data-dir="-1" aria-label="Reculer d’une place" ${i === 0 ? 'disabled' : ''}>◀</button><button type="button" data-action="arena" data-do="mv" data-id="${u.uid}" data-dir="1" aria-label="Avancer d’une place" ${i === team.length - 1 ? 'disabled' : ''}>▶</button></div></div>`
         : `<div class="arena-slot"><span class="arena-order">${i + 1}</span><div class="arena-plus">＋</div><small>Choisis</small></div>`;
@@ -129,7 +129,7 @@ Object.assign(UI, {
   _asHudInner(u, hp, arr, front, isDead) {
     const dead = typeof isDead === 'function' ? isDead : i => isDead.has(i);
     const pips = arr.map((t, i) => `<i class="${dead(i) ? 'ko' : i === front ? 'on' : ''}"></i>`).join('');
-    return `<div class="as-name"><strong>${u.name}</strong>${this._typePill(u.type)}</div>
+    return `<div class="as-name"><strong>${u.name}</strong>${this.unitStars(u)}${this._typePill(u.type)}</div>
       ${this._hpBar({ hp: hp.hp, hpMax: hp.hpMax })}<div class="as-pips" aria-hidden="true">${pips}</div>`;
   },
 
