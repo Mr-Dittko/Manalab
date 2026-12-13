@@ -1867,6 +1867,40 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   check('Offres du jour : carte du Marché et fenêtre présentes', typeof T.UI.offersCardHtml === 'function' && typeof T.UI._offerModal === 'function');
 }
 
+// --- Marché : coffres du jour (gain moyen) ---
+{
+  const G = T.GameEngine, C = T.CONFIG, st = (Object.assign(T.state(), T.createDefaultState()), T.state());
+  st.teacherMode = false; st.unlocked.market = true;
+  let ok = true, bestPrice = 0, n = 0;
+  for (const sc of [1, 5, 15]) for (let d = 1; d <= 200; d++) {
+    const m = G.marketChests(d, sc); n++;
+    if (!m || m.chests.length !== 3) { ok = false; break; }
+    const evs = m.chests.map(c => c.ev), best = m.chests.find(c => c.id === m.best);
+    ok = ok && new Set(evs).size === 3 && best.ev === Math.max(...evs) && best.ev > m.price && Math.min(...evs) < m.price && m.price % sc === 0
+      && m.chests.every(c => Number.isInteger(c.ev) && c.ev === c.g * c.p / 100 + c.c * (100 - c.p) / 100 && c.calc.includes('gain moyen'));
+    if (best.id === 'A') bestPrice++;
+  }
+  check('Coffres : 3 coffres au même prix, gains moyens entiers et distincts, une bonne affaire et un mauvais coffre (600 jours, 3 zones)', ok);
+  check('Coffres : la meilleure position varie (pas toujours A)', bestPrice > 0 && bestPrice < n * 0.6, bestPrice + '/' + n);
+  const day = G.bankDayNum(), m = G.marketChests(day);
+  check('Coffres : mêmes coffres toute la journée', JSON.stringify(G.marketChests(day)) === JSON.stringify(m));
+  st.shards = 100000; st.mana.raw = 0; st.stats.exercisesTotal = 0;
+  check('Coffres : impossible d’ouvrir sans avoir choisi', !G.marketChestOpen().ok);
+  const wrong = m.chests.find(c => c.id !== m.best).id, pk = G.marketChestPick(wrong), again = G.marketChestPick(m.best);
+  check('Coffres : une seule réponse par jour, comptée en probabilités', pk && !pk.ok && again === null && st.stats.exercisesTotal === 1 && st.catStats.proba && st.catStats.proba.total === 1);
+  const chosen = m.chests.find(c => c.id === wrong), rng0 = G._chestRng; G._chestRng = () => 0;
+  const r = G.marketChestOpen();
+  check('Coffres : jackpot = mise payée, gain reçu, 1 Mana brut ; un seul coffre par jour', r.ok && r.win && st.shards === 100000 - m.price + chosen.g && st.mana.raw === 1 && !G.marketChestOpen().ok);
+  st.market.chest.day = day - 1; G._chestRng = () => 0.999; st.shards = 100000; st.mana.raw = 0;
+  G.marketChestPick(wrong); const r2 = G.marketChestOpen();
+  check('Coffres : sans jackpot = lot de consolation, pas de Mana', r2.ok && !r2.win && st.shards === 100000 - m.price + chosen.c && st.mana.raw === 0);
+  G._chestRng = rng0; st.shards = 1; st.market.chest.day = day - 1; G.marketChestPick(wrong);
+  check('Coffres : pas assez d’Éclats = refusé, rien n’est perdu', !G.marketChestOpen().ok && st.shards === 1 && !st.market.chest.opened);
+  const mig = T.Storage._migrateMarket({ chest: { day: 'x', pick: 'Z', opened: 1, win: 'oui', gain: -5 } }), old = T.Storage._migrateMarket({ reservoir: 1 });
+  check('Coffres : ancienne sauvegarde migrée avec des valeurs sûres', mig.chest.day === -1 && mig.chest.pick === '' && !mig.chest.opened && !mig.chest.win && mig.chest.gain === 0 && old.chest.day === -1 && old.reservoir === 1);
+  check('Coffres : carte du Marché et fenêtre présentes', typeof T.UI.chestsCardHtml === 'function' && typeof T.UI._chestModal === 'function');
+}
+
 // --- Œufs : couvoir en scène + sous-pages ---
 {
   const U = T.UI, src = fs.readFileSync(path.join(root, 'js/8-ui-incubator.js'), 'utf8'), guide = fs.readFileSync(path.join(root, 'js/2-guide.js'), 'utf8');

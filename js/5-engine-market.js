@@ -112,6 +112,57 @@ Object.assign(GameEngine, {
     return { ok: true, offer: of, paid: of.total };
   },
 
+  // ---- Coffres du jour : même prix, trois coffres « p % de gagner G ✦ (+ Mana), sinon c ✦ » ; on compare le GAIN MOYEN à la mise ----
+  _chestRng() { return Math.random(); },   // remplaçable par les tests
+
+  marketScale() { return this.biomeOpen('plain') ? 15 : this.biomeOpen('forest') ? 5 : 1; },
+
+  marketChests(day = this.bankDayNum(), scale = this.marketScale()) {
+    const Q = CONFIG.MARKET.CHESTS, rnd = this._dayRng(day, 91), pick = a => a[rnd(a.length)];
+    for (let t = 0; t < 200; t++) {
+      const price = pick(Q.PRICE) * scale, list = [];
+      for (let i = 0; i < 3; i++) {
+        const p = pick(Q.PCT), g = pick(Q.PRIZE) * scale, c = pick(Q.CONSOL) * scale, a = g * p / 100, b = c * (100 - p) / 100;
+        list.push({ id: 'ABC'[i], p, g, c, ev: a + b, calc: `${p} % de ${g} = ${a} ✦ ; ${100 - p} % de ${c} = ${b} ✦ ; gain moyen : ${a} + ${b} = ${a + b} ✦` });
+      }
+      const evs = list.map(x => x.ev);
+      if (new Set(evs).size < 3 || !(Math.max(...evs) > price && Math.min(...evs) < price)) continue;   // une bonne affaire, un mauvais coffre, une seule meilleure réponse
+      return { day, price, scale, chests: list, best: list.reduce((m, x) => (x.ev > m.ev ? x : m)).id };
+    }
+    return null;
+  },
+
+  marketChestState() {
+    const o = state.market.chest, day = this.bankDayNum();
+    if (o.day !== day) { o.day = day; o.pick = ''; o.opened = false; o.win = false; o.gain = 0; }
+    return o;
+  },
+
+  // Le joueur désigne le coffre au meilleur gain moyen (une seule réponse par jour, comptée en probabilités)
+  marketChestPick(id) {
+    const m = this.marketChests(), o = this.marketChestState();
+    if (!m || o.pick || !m.chests.some(x => x.id === id)) return null;
+    o.pick = id;
+    const ok = id === m.best;
+    this._dayAnswer(ok, 'proba');
+    this.emit('stateChanged', { areas: ['market'] });
+    return { ok, chosen: m.chests.find(x => x.id === id), best: m.chests.find(x => x.id === m.best) };
+  },
+
+  // Ouverture du coffre choisi : on paie la mise, puis le hasard décide (jackpot + Mana brut, sinon lot de consolation)
+  marketChestOpen() {
+    const m = this.marketChests(), o = this.marketChestState();
+    if (!this.marketOpen()) return { ok: false, msg: 'Le Marché est fermé.' };
+    if (!m || !o.pick) return { ok: false, msg: 'Choisis d’abord un coffre.' };
+    if (o.opened) return { ok: false, msg: 'Tu as déjà ouvert un coffre aujourd’hui.' };
+    if (state.shards < m.price) return { ok: false, msg: `Il te faut ${Utils.formatNum(m.price)} ✦.` };
+    const ch = m.chests.find(x => x.id === o.pick), win = this._chestRng() * 100 < ch.p, gain = win ? ch.g : ch.c;
+    state.shards -= m.price; state.shards += gain; o.opened = true; o.win = win; o.gain = gain;
+    if (win) state.mana.raw += CONFIG.MARKET.CHESTS.BONUS_MANA;
+    this.emit('stateChanged', { areas: ['hud', 'market', 'nav'] });
+    return { ok: true, win, gain, price: m.price, chest: ch };
+  },
+
   // Achat. opts : { pct } remise appliquée, { type } pour l'Œuf ciblé
   marketBuy(id, opts = {}) {
     const M = CONFIG.MARKET, base = this.marketPrice(id), mk = state.market;

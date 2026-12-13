@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 215, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 216, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -191,6 +191,8 @@ const CONFIG = {
     POTION_HEAL: 0.4, POTION_MAX: 9, // soin = 40 % des PV max ; stock maximal
     SALE_PCTS: [10, 20, 25, 30, 40, 50], // remises possibles des soldes du jour
     // Comparateur d'offres du jour (potions) : une offre « −x % », une « n pour le prix de p », un lot ; prix et unités toujours entiers
+    // Coffres du jour : même prix pour 3 coffres « p % de gagner G ✦, sinon c ✦ » ; on choisit le meilleur GAIN MOYEN. Montants × échelle de zone (1 / 5 / 15)
+    CHESTS: { PRICE: [100, 150, 200], PCT: [10, 20, 25, 40, 50, 60], PRIZE: [400, 500, 600, 800, 1000], CONSOL: [0, 20, 40, 60], BONUS_MANA: 1 },
     OFFERS: { PCTS: [10, 20, 25, 30, 40], PCT_N: [2, 4], FREE: [[3, 2], [4, 3], [5, 4]], LOT_N: [2, 3, 4, 5], LOT_UNIT: [35, 40, 45, 50, 55] }
   },
 

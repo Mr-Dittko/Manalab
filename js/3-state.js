@@ -40,7 +40,7 @@ function createDefaultState() {
     camp: { day: -1, done: false, score: 0 },   // Plan du camp de la Forêt : dernière journée jouée
     bank: { principal: 0, interest: 0, day: 0, seen: 0, up: 0, log: [] }, // Banque : dépôt, intérêts cumulés, dernier jour compté / vu, relevé
     backup: { at: 0, bosses: 0, nag: 0 },   // dernière sauvegarde exportée (date, boss vaincus à ce moment-là, dernier jour de rappel)
-    market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '', conv: { day: -1, raw: 0, pure: 0 }, offer: { day: -1, pick: '', bought: false } }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu, achats de Mana du jour
+    market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '', conv: { day: -1, raw: 0, pure: 0 }, offer: { day: -1, pick: '', bought: false }, chest: { day: -1, pick: '', opened: false, win: false, gain: 0 } }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu, achats de Mana du jour
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
     settings: { bigFont: false, contrast: false, calm: false },
@@ -147,9 +147,10 @@ const Storage = {
   _migrateMarket(raw) {
     const r = raw && typeof raw === 'object' ? raw : {}, def = createDefaultState().market, c = r.conv && typeof r.conv === 'object' ? r.conv : {};
     const q = v => (Number.isInteger(v) && v >= 0 && v <= CONFIG.ECONOMY.CONVERT.MAX_PER_DAY ? v : 0);
-    const o = r.offer && typeof r.offer === 'object' ? r.offer : {};
+    const o = r.offer && typeof r.offer === 'object' ? r.offer : {}, k = r.chest && typeof r.chest === 'object' ? r.chest : {};
     return { ...def, ...r, conv: { day: Number.isInteger(c.day) ? c.day : -1, raw: q(c.raw), pure: q(c.pure) },
-      offer: { day: Number.isInteger(o.day) ? o.day : -1, pick: ['A', 'B', 'C'].includes(o.pick) ? o.pick : '', bought: o.bought === true } };
+      offer: { day: Number.isInteger(o.day) ? o.day : -1, pick: ['A', 'B', 'C'].includes(o.pick) ? o.pick : '', bought: o.bought === true },
+      chest: { day: Number.isInteger(k.day) ? k.day : -1, pick: ['A', 'B', 'C'].includes(k.pick) ? k.pick : '', opened: k.opened === true, win: k.win === true, gain: Number.isInteger(k.gain) && k.gain >= 0 ? k.gain : 0 } };
   },
 
   _migrateBank(raw) {
