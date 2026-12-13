@@ -38,6 +38,10 @@ const EffortBridge = {
       // Question fournie par l'appelant (ex. calcul d'une remise au Marché), sans chrono
       question = opts.question;
       title = opts.title || title;
+    } else if (actionType === 'ARENA_SPECIAL' && ['easy', 'medium', 'hard'].includes(difficulty)) {
+      // Attaque spéciale de l'Arène : question de la difficulté du combat, sans chrono ; une erreur réduit l'effet de moitié
+      question = ExerciseGenerators[difficulty](state.questionHistory);
+      title = `✨ Attaque spéciale — ${{ easy: 'Facile', medium: 'Moyen', hard: 'Difficile' }[difficulty]} (bonne réponse = effet complet)`;
     } else if (actionType === 'ACCELERATE' && ['easy', 'medium', 'hard'].includes(difficulty)) {
       // Accélération d'incubation : la difficulté choisie décide du temps gagné (sans chrono, c'est de la réflexion)
       question = ExerciseGenerators[difficulty](state.questionHistory);

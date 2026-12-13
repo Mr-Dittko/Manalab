@@ -85,6 +85,22 @@ Object.assign(UI, {
       const cl = this._asEl(''); if (cl) cl.classList.remove('calling');
       return;
     }
+    if (e.t === 'special') {
+      const d = ARENA_DATA.SPECIAL[e.type], call = this._asEl('.as-call'), sc = this._asEl('');
+      if (call && !this._ar.skip) { call.textContent = `✨ ${e.att} · ${d.icon} ${d.name}${e.ok ? '' : ' (réduit)'}`; if (sc) sc.classList.add('calling'); }
+      this._asSnd('fx_enter'); await this._asSleep(700);
+      if (e.type === 'Flore') {
+        e.healed.forEach(h => { if (h.idx === this._ar.fight.front) { this._asPop('me', `+${h.amount} PV`, 'heal'); this._asSetHp('me', h.hpAfter, h.hpMax); } });
+        if (e.status) this._asPop('foe', '☠️ Poison', 'heal');
+      } else {
+        this._asAnim(sc, [{ transform: 'translate(0,0)' }, { transform: 'translate(-7px,4px)' }, { transform: 'translate(7px,-4px)' }, { transform: 'translate(-4px,0)' }, { transform: 'translate(0,0)' }], 420, { always: true });
+        this._asPop('foe', `💥 −${e.dmg}`, 'crit'); this._asSetHp('foe', e.hpAfter, e.hpMax);
+        if (e.status) this._asPop('foe', '❄️ Givre', 'heal');
+      }
+      await this._asSleep(900);
+      if (sc) sc.classList.remove('calling');
+      return;
+    }
     if (e.t === 'dot') {
       this._asPop(side, `${e.kinds.includes('poison') ? '☠️' : '🔥'} −${e.amount}`, 'dmg');
       this._asSetHp(side, e.hpAfter, e.hpMax);

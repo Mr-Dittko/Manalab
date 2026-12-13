@@ -20,6 +20,11 @@ const ARENA_DATA = {
     rage:   { icon: '💪', name: 'Rage',           target: 'self', desc: p => `+${Math.round(p.dmg * 100)} % de dégâts, ${p.turns - 1} coups` },
     heal:   { icon: '💚', name: 'Soin',           target: 'self', desc: p => `récupère ${Math.round(p.pct * 100)} % de tes PV (1 fois)` }
   },
+  SPECIAL: {
+    Faune: { icon: '🐾', name: 'Assaut final',  desc: p => `un énorme coup qui touche toujours et ignore la défense (×${String(p.DMG.Faune).replace('.', ',')})` },
+    Flore: { icon: '🌸', name: 'Floraison',     desc: p => `soigne toute l'équipe de ${Math.round(p.HEAL_PCT * 100)} % et empoisonne l'ennemi` },
+    Marin: { icon: '🌊', name: 'Déferlante',    desc: p => `un gros coup (×${p.DMG.Marin}) qui touche toujours et gèle l'ennemi` }
+  },
   ATTACK_ORDER: ['sure', 'std', 'risky'],
   // Triangle : la clé bat la valeur (Flore > Marin > Faune > Flore)
   BEATS: { Flore: 'Marin', Marin: 'Faune', Faune: 'Flore' },

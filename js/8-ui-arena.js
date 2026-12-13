@@ -100,6 +100,7 @@ Object.assign(UI, {
     const me = e.side === 'me', ic = me ? '🟦' : '🟥';
     if (e.t === 'heal') return e.src === 'tech' ? `💚 ${e.name} se soigne : +${e.amount} PV.` : `🧪 ${e.name} récupère ${e.amount} PV.`;
     if (e.t === 'tech') { const d = ARENA_DATA.TECH[e.id]; return `${ic} ${e.att} · ${d.icon} ${d.name} (${Math.round(e.chance * 100)} %) : ${e.hit ? (d.target === 'self' ? 'réussi !' : `${e.def} est touché !`) : 'raté…'}`; }
+    if (e.t === 'special') { const d = ARENA_DATA.SPECIAL[e.type]; return `✨ ${e.att} · ${d.icon} ${d.name}${e.ok ? '' : ' (effet réduit)'} : ${e.type === 'Flore' ? (e.healed.length ? `l'équipe récupère ${e.healed.map(h => h.amount).reduce((a, b) => a + b, 0)} PV` : 'équipe déjà en forme') : `−${e.dmg} PV`}${e.status ? ` · ${ARENA_DATA.TECH[e.status].icon} ${ARENA_DATA.TECH[e.status].name}` : ''}`; }
     if (e.t === 'dot') return `${e.kinds.includes('poison') ? '☠️' : '🔥'} ${e.name} perd ${e.amount} PV.`;
     if (e.t === 'stunned') return `😴 ${e.name} est étourdi : il passe son tour !`;
     if (e.t === 'rage') return e.phase ? `${e.label} : ${e.name} devient ${e.to} (phase ${e.phase}/3) !` : `🔥 ${e.name} entre en RAGE : il devient ${e.to} !`;
@@ -137,6 +138,16 @@ Object.assign(UI, {
       ${this._hpBar({ hp: hp.hp, hpMax: hp.hpMax })}<div class="as-pips" aria-hidden="true">${pips}</div>${this._fxPills(u)}`;
   },
 
+  // Joue un tour (moteur) puis l'animation, puis l'écran final
+  _arenaRunTurn(action) {
+    const ar = this._ar, ev = GameEngine.arenaTurn(ar.fight, action);
+    ar.events.push(...ev);
+    this.arenaPlay(ev).then(() => (ar.fight && ar.fight.over ? this.arenaFinale(ar.fight.won) : null)).then(() => {
+      if (ar.fight && ar.fight.over) ar.view = 'result';
+      this.renderArena();
+    });
+  },
+
   _arenaFight() {
     const ar = this._ar, f = ar.fight, me = f.team[f.front], foe = f.foes[f.foeFront];
     const mult = GameEngine.arenaTypeMult(me.type, foe.type);
@@ -162,6 +173,10 @@ Object.assign(UI, {
         <small>${d.target === 'self' ? '🫵 ' : '🎯 '}${d.desc(T)}</small></button>`;
     }).join('');
     const showTech = !f.boss && ar.techOpen && techs;
+    const sp = f.boss ? null : GameEngine.arenaSpecialInfo(f, me), sd = ARENA_DATA.SPECIAL[me.type], S = CONFIG.ARENA.SPECIAL;
+    const special = !sp ? '' : sp.ok
+      ? `<button class="btn btn-gold arena-special" data-action="arena" data-do="special">✨ ${sd.icon} ${sd.name} — prête !<small>${sd.desc(S)} · une question de maths : bonne réponse = effet complet, sinon moitié</small></button>`
+      : `<div class="arena-special-gauge" aria-label="Jauge de spéciale ${sp.charge} sur ${sp.need}">✨ ${sd.name} : ${f.team[f.front].specialUsed ? 'déjà utilisée' : `${'●'.repeat(sp.charge)}${'○'.repeat(sp.need - sp.charge)} (attaque ou encaisse pour la charger)`}</div>`;
     const bench = f.team.map((t, i) => i === f.front ? '' :
       `<button class="arena-bench" data-action="arena" data-do="swap" data-id="${i}" ${t.hp <= 0 ? 'disabled' : ''}>
         <div class="arena-fig-xs">${Art.species(t.speciesId, t.chromatic)}</div><small>${t.hp <= 0 ? 'K.O.' : `${Math.ceil(t.hp)} PV`}</small></button>`).join('');
@@ -172,6 +187,7 @@ Object.assign(UI, {
       ${banner}${order}
       ${f.boss ? this._bossPanel(f) : ''}
       <div class="arena-atks${showTech ? ' techs' : ''}">${f.boss && f.boss.pending ? '' : showTech ? techs : atks}</div>
+      ${special}
       <div class="arena-actions compact">
         ${f.boss || !techs ? '' : `<button class="btn btn-sm btn-ghost ${showTech ? 'on' : ''}" data-action="arena" data-do="techs" aria-pressed="${!!showTech}">${showTech ? '⚔️ Attaques' : '✨ Techniques'}</button>`}
         <button class="btn btn-sm btn-ghost ${ar.calc ? 'on' : ''}" data-action="arena" data-do="calc" aria-label="Afficher ou masquer l’espérance de dégâts" aria-pressed="${!!ar.calc}">🔍 Calcul</button>
@@ -260,14 +276,17 @@ Object.assign(UI, {
       }
       case 'calc': ar.calc = !ar.calc; break;
       case 'techs': ar.techOpen = !ar.techOpen; break;
-      case 'attack': case 'tech': case 'swap': case 'potion': {
+      case 'attack': case 'tech': case 'swap': case 'potion':
         if (d.do === 'tech') ar.techOpen = false;
-        const ev = GameEngine.arenaTurn(ar.fight, d.do === 'swap' ? { type: 'swap', index: Number(d.id) } : d.do === 'potion' ? { type: 'potion' } : d.do === 'tech' ? { type: 'tech', id: d.id } : { type: 'attack', id: d.id });
-        ar.events.push(...ev);
-        this.arenaPlay(ev).then(() => (ar.fight && ar.fight.over ? this.arenaFinale(ar.fight.won) : null)).then(() => {
-          if (ar.fight && ar.fight.over) ar.view = 'result';
-          this.renderArena();
-        });
+        this._arenaRunTurn(d.do === 'swap' ? { type: 'swap', index: Number(d.id) } : d.do === 'potion' ? { type: 'potion' } : d.do === 'tech' ? { type: 'tech', id: d.id } : { type: 'attack', id: d.id });
+        return;
+      case 'special': {
+        const me = ar.fight.team[ar.fight.front];
+        if (!GameEngine.arenaSpecialInfo(ar.fight, me).ok) return;
+        ar.techOpen = false;
+        EffortBridge.requestAction('ARENA_SPECIAL', ar.fight.diff,
+          () => { this.showToast('✨ Bonne réponse : attaque spéciale à pleine puissance !', 'gold'); this._arenaRunTurn({ type: 'special', ok: true }); },
+          () => { this.showToast('Mauvaise réponse : la spéciale n’a que la moitié de sa puissance.', 'cyan'); this._arenaRunTurn({ type: 'special', ok: false }); });
         return;
       }
       case 'boost':

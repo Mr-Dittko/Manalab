@@ -28,7 +28,7 @@ Object.assign(GameEngine, {
     const power = Math.max(1, Math.round(this.arenaPower(def, chromatic, stars) * scale * this.energyFactor(energy)));
     const hpMax = power * CONFIG.ARENA.HP_MULT;
     const companion = !!uid && this.isCompanion(uid);
-    return { uid, speciesId, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, speed: this.arenaSpeed(def, stars), defense: this.arenaDefense(def, stars), techs: this.arenaTechsOf(def), fx: [], healUsed: 0, hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion, foe: !uid && starsOverride !== null };
+    return { uid, speciesId, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, speed: this.arenaSpeed(def, stars), defense: this.arenaDefense(def, stars), techs: this.arenaTechsOf(def), fx: [], healUsed: 0, charge: 0, specialUsed: false, hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion, foe: !uid && starsOverride !== null };
   },
 
   // Tous les spécimens possédés, du plus puissant au plus faible
@@ -249,9 +249,15 @@ Object.assign(GameEngine, {
       ev.push({ t: 'heal', side: 'me', name: t.name, amount: heal, idx: fight.front, hpBefore: t.hp - heal, hpAfter: t.hp, hpMax: t.hpMax });
     } else {
       // Attaque ou technique. Le plus rapide agit en premier (égalité : toi). S'il met ta créature K.O., tu n'agis pas ce tour-ci.
-      const mineAct = () => action.type === 'tech' ? this._arenaTech(fight, action.id, ev) : (this._arenaStrike(fight, 'me', action.id, ev), true);
+      const mineAct = () => {
+        const me = fight.team[fight.front];
+        if (action.type === 'special') return this._arenaSpecial(fight, !!action.ok, ev);
+        if (action.type === 'tech') this._arenaTech(fight, action.id, ev); else this._arenaStrike(fight, 'me', action.id, ev);
+        me.charge = Math.min(CONFIG.ARENA.SPECIAL.CHARGE, (me.charge || 0) + 1); // agir remplit la jauge de spéciale
+      };
       if (action.type === 'tech' && !fight.team[fight.front].techs.includes(action.id)) { fight.turns--; return ev; }
       if (action.type === 'tech' && !this.arenaTechInfo(fight, fight.team[fight.front], action.id).ok) { fight.turns--; return ev; } // impossible : le tour n'est pas consommé
+      if (action.type === 'special' && !this.arenaSpecialInfo(fight, fight.team[fight.front]).ok) { fight.turns--; return ev; }
       if (this.arenaFoeFirst(fight)) {
         const mine = fight.team[fight.front];
         this._arenaFoeAct(fight, ev);
@@ -300,6 +306,7 @@ Object.assign(GameEngine, {
     const dmg = hit ? info.dmg * (crit ? CONFIG.ARENA.CRIT_MULT : 1) : 0;
     const defIdx = me ? fight.foeFront : fight.front, hpBefore = def.hp;
     def.hp = Math.max(0, def.hp - dmg);
+    if (!me && hit && def.hp > 0) def.charge = Math.min(CONFIG.ARENA.SPECIAL.CHARGE, (def.charge || 0) + 1); // coup reçu : la jauge de spéciale monte
     if (me) {
       fight.tries++; if (hit) fight.hits++;
       fight.expHits += info.hit; fight.dmgDealt += dmg; fight.boostActive = false;

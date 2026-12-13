@@ -1949,6 +1949,28 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     f = mk(); f.foes[0].hp = 10; f.team[0].techs = ['burn']; G.arenaTurn(f, { type: 'tech', id: 'burn' }); ok = ok && f.over && f.won === true; // brûlure qui achève
     G._arenaRng = () => 0.99; f = mk(); ev = G.arenaTurn(f, { type: 'tech', id: 'burn' }); ok = ok && ev.some(e => e.t === 'tech' && !e.hit) && f.foes[0].fx.length === 0; // raté
     G._arenaRng = old; return ok; })());
+  check('Attaque spéciale : jauge (agir/encaisser), 1 fois par créature, effet complet si juste, réduit (jamais nul) si faux, selon le type', (() => {
+    const SP = T.CONFIG.ARENA.SPECIAL, TT = T.CONFIG.ARENA.TECH;
+    const mkF = (n, type, extra = {}) => ({ name: n, type, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: ['burn'], fx: [], healUsed: 0, charge: 0, specialUsed: false, ...extra });
+    const mk = (type, extra = {}) => ({ boss: null, team: [mkF('a', type, { hp: 100, ...extra }), mkF('b', type, { hp: 100 })], foes: [mkF('e', 'Faune', { defense: 100 })], front: 0, foeFront: 0, fought: [], diff: 'easy', bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });
+    const old = G._arenaRng; G._arenaRng = () => 0; let ok = true;
+    let f = mk('Faune'); ok = ok && !G.arenaSpecialInfo(f, f.team[0]).ok;
+    const n0 = f.turns; G.arenaTurn(f, { type: 'special', ok: true }); ok = ok && f.turns === n0 && !f.team[0].specialUsed; // pas prête : tour non consommé
+    for (let i = 0; i < SP.CHARGE; i++) G.arenaTurn(f, { type: 'attack', id: 'sure' });
+    ok = ok && G.arenaSpecialInfo(f, f.team[0]).ok && f.team[0].charge === SP.CHARGE;
+    const f2 = JSON.parse(JSON.stringify(f)); const h0 = f.foes[0].hp, h2 = f2.foes[0].hp;
+    G.arenaTurn(f, { type: 'special', ok: true }); G.arenaTurn(f2, { type: 'special', ok: false });
+    const dFull = h0 - f.foes[0].hp, dHalf = h2 - f2.foes[0].hp;
+    ok = ok && dFull > 0 && dHalf > 0 && dHalf < dFull && f.team[0].specialUsed && !G.arenaSpecialInfo(f, f.team[0]).ok; // ignore la défense (100), une seule fois
+    ok = ok && dFull >= 10 * SP.DMG.Faune * 0.99 - 12; // ≈ puissance × 4,5 malgré une défense de 100
+    f = mk('Flore', { charge: SP.CHARGE }); G.arenaTurn(f, { type: 'special', ok: true });
+    ok = ok && f.team[1].hp > 100 && f.team[0].hp > 100 - 1 && f.foes[0].fx.some(x => x.id === 'poison');
+    f = mk('Flore', { charge: SP.CHARGE }); G.arenaTurn(f, { type: 'special', ok: false }); ok = ok && f.team[1].hp > 100 && !f.foes[0].fx.some(x => x.id === 'poison');
+    f = mk('Marin', { charge: SP.CHARGE }); G.arenaTurn(f, { type: 'special', ok: true }); ok = ok && f.foes[0].fx.some(x => x.id === 'frost') && f.foes[0].hp < 400;
+    f = mk('Faune', { charge: SP.CHARGE }); f.boss = {}; f.boss.pending = false; ok = ok && !G.arenaSpecialInfo(f, f.team[0]).ok; // pas contre un boss
+    f = mk('Faune'); f.foes[0].power = 5; f.foes[0].speed = 0; G.arenaTurn(f, { type: 'attack', id: 'sure' }); ok = ok && f.team[0].charge >= 1; // encaisser compte aussi
+    f = mk('Faune', { charge: SP.CHARGE }); f.foes[0].hp = 5; ok = ok && (G.arenaTurn(f, { type: 'special', ok: true }), f.over && f.won === true); // spéciale qui achève
+    G._arenaRng = old; return ok; })());
   check('Étoiles : une ancienne créature (sans champ stars) vaut 1★ ; une nouvelle en a 1 ; le maximum est 3', G.starsOf(old) === 1 && cs.stars === 1 && G.starsOf({ stars: 9 }) === 3 && G.starsOf({ stars: 0 }) === 1 && G.createSpecimen('tupa_corail', false, 7).stars === 3);
   const def = T.SPECIES.tupa_corail, r1 = T.Utils.specimenRate(def, false, 1);
   check('Étoiles : la production et la puissance d’Arène montent avec les étoiles (×1 / ×1,25 / ×1,6 ; ×1 / ×1,2 / ×1,45)', T.Utils.specimenRate(def, false) === r1 && Math.abs(T.Utils.specimenRate(def, false, 2) / r1 - 1.25) < 1e-9 && Math.abs(T.Utils.specimenRate(def, false, 3) / r1 - 1.6) < 1e-9 && G.arenaPower(def, false, 3) > G.arenaPower(def, false, 2) && G.arenaPower(def, false, 2) > G.arenaPower(def, false, 1));

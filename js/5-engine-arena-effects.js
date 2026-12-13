@@ -101,3 +101,35 @@ Object.assign(GameEngine, {
     ev.push({ t: 'enter', side, name: arr[next].name, idx: next, hp: arr[next].hp, hpMax: arr[next].hpMax });
   }
 });
+
+/* --- Attaque spéciale : 1 fois par créature et par combat, jauge pleine + question de maths (réussie ou non) --- */
+Object.assign(GameEngine, {
+  arenaSpecialInfo(fight, f) {
+    const S = CONFIG.ARENA.SPECIAL, charge = Math.min(S.CHARGE, f.charge || 0);
+    const why = fight.boss ? 'pas contre un boss' : f.specialUsed ? 'déjà utilisée' : charge < S.CHARGE ? 'jauge pas pleine' : '';
+    return { ok: !why, charge, need: S.CHARGE, why };
+  },
+
+  // ok = la question de maths a été réussie (effet complet) ; sinon effet réduit (jamais zéro)
+  _arenaSpecial(fight, ok, ev) {
+    const S = CONFIG.ARENA.SPECIAL, f = fight.team[fight.front], foe = fight.foes[fight.foeFront], k = ok ? 1 : S.FAIL_MULT;
+    f.specialUsed = true; f.charge = 0;
+    const e = { t: 'special', side: 'me', att: f.name, type: f.type, ok, def: foe.name, defIdx: fight.foeFront, dmg: 0, healed: [], status: null, hpBefore: foe.hp, hpAfter: foe.hp, hpMax: foe.hpMax };
+    if (f.type === 'Flore') {
+      fight.team.forEach((t, i) => {
+        if (t.hp <= 0) return;
+        const amount = Math.min(t.hpMax - t.hp, Math.round(t.hpMax * S.HEAL_PCT * k)); t.hp += amount;
+        if (amount > 0) e.healed.push({ name: t.name, amount, idx: i, hpAfter: t.hp, hpMax: t.hpMax });
+      });
+      if (ok && !this.fxGet(foe, 'poison')) { foe.fx.push({ id: 'poison', turns: CONFIG.ARENA.TECH.poison.turns, n: 0 }); e.status = 'poison'; }
+    } else {
+      const dmg = Math.max(1, Math.round(f.power * (1 + fight.bonus + this.fxBonus(f, 'dmg')) * S.DMG[f.type] * this.arenaTypeMult(f.type, foe.type) * k)); // ignore la défense
+      foe.hp = Math.max(0, foe.hp - dmg); e.dmg = dmg; e.hpAfter = foe.hp;
+      fight.dmgDealt += dmg;
+      if (ok && f.type === 'Marin' && foe.hp > 0 && !this.fxGet(foe, 'frost')) { foe.fx.push({ id: 'frost', turns: CONFIG.ARENA.TECH.frost.turns, n: 0 }); e.status = 'frost'; }
+    }
+    ev.push(e);
+    if (foe.hp <= 0) this._arenaKoAdvance(fight, 'foe', fight.foeFront, ev);
+    return true;
+  }
+});
