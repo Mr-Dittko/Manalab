@@ -28,6 +28,13 @@ Object.assign(GameEngine, {
     return true;
   },
 
+  // Durée d'incubation (s) : base + doses de Mana + supplément selon les chances de l'œuf (plus de chances d'Épique/Légendaire = plus long)
+  incubationSec(totalDoses, odds) {
+    const R = CONFIG.INCUBATION_RARITY_SEC;
+    const extra = (odds.rare * R.rare + odds.epic * R.epic + odds.legendary * R.legendary) / 100;
+    return Math.round(CONFIG.INCUBATION_BASE_SEC + totalDoses * CONFIG.INCUBATION_PER_MANA_SEC + extra);
+  },
+
   startIncubation() {
     const lab = TestLab.unlimited();   // Atelier de test « Carnet d'éclosions » : ressources illimitées, éclosion instantanée
     if (lab) TestLab.refill();
@@ -53,7 +60,7 @@ Object.assign(GameEngine, {
     state.mana.prismatic -= sel.prismatic;
 
     const odds = ProbaEngine.computeOdds(sel);
-    const duration = Math.round(CONFIG.INCUBATION_BASE_SEC + totalDoses * CONFIG.INCUBATION_PER_MANA_SEC);
+    const duration = this.incubationSec(totalDoses, odds);
     freeInc.egg = {
       durationSec: duration,
       remainingSec: lab ? 0 : duration,
@@ -73,12 +80,16 @@ Object.assign(GameEngine, {
     return { ok: true, incubatorId: freeInc.id };
   },
 
-  accelerateEgg(incId) {
+  // Accélération : retire une part du temps restant selon la difficulté réussie (Facile 1/3, Moyen 1/2, Difficile = terminé)
+  accelerateEgg(incId, difficulty = 'hard') {
     const inc = state.incubators[incId];
-    if (!inc || !inc.egg || inc.egg.remainingSec <= 0) return;
-    inc.egg.remainingSec = 0;
-    this.emit('toast', { text: '⚡ Incubation terminée instantanément !', tone: 'gold' });
+    if (!inc || !inc.egg || inc.egg.remainingSec <= 0) return null;
+    const part = CONFIG.ACCEL_PART[difficulty] || CONFIG.ACCEL_PART.hard, before = inc.egg.remainingSec;
+    inc.egg.remainingSec = part >= 1 ? 0 : Math.max(0, before - Math.ceil(before * part));
+    const cut = Math.round(before - inc.egg.remainingSec);
+    this.emit('toast', { text: inc.egg.remainingSec <= 0 ? '⚡ Incubation terminée instantanément !' : `⚡ −${cut} s : il reste ${Math.ceil(inc.egg.remainingSec)} s.`, tone: 'gold' });
     this.emit('stateChanged', { areas: ['incubator', 'nav'] });
+    return { cut, left: inc.egg.remainingSec };
   },
 
   applyOverchargeResult(incId, won) {

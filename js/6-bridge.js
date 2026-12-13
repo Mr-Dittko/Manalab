@@ -38,6 +38,11 @@ const EffortBridge = {
       // Question fournie par l'appelant (ex. calcul d'une remise au Marché), sans chrono
       question = opts.question;
       title = opts.title || title;
+    } else if (actionType === 'ACCELERATE' && ['easy', 'medium', 'hard'].includes(difficulty)) {
+      // Accélération d'incubation : la difficulté choisie décide du temps gagné (sans chrono, c'est de la réflexion)
+      question = ExerciseGenerators[difficulty](state.questionHistory);
+      const labels = { easy: 'Facile : −1/3 du temps', medium: 'Moyen : −1/2 du temps', hard: 'Difficile : œuf terminé' };
+      title = `⚡ Accélération — ${labels[difficulty]}`;
     } else if (difficulty === 'flash' || actionType === 'STABILIZE' || actionType === 'ACCELERATE' || actionType === 'COLLECT' || actionType === 'ARENA_BOOST') {
       question = ExerciseGenerators.flashcard(state.questionHistory);
       timeLimitSec = question.isMethodReview ? null : CONFIG.FLASH_QUIZ_SEC;   // le rappel de méthode (réflexion) se fait sans chrono

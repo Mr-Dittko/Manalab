@@ -1821,6 +1821,22 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   check('Arène : chaque sous-page (terrain, équipe, plan) a son contenu et un retour « ← Arène » vers l\'accueil', pages.every((h, i) => h.includes(Object.values(parts)[i]) && h.includes('data-do="page" data-id="hub"')) && typeof U._arenaHub === 'function' && /data-do="hubgo"/.test(fs.readFileSync(path.join(root, 'js/8-ui-arena-hub.js'), 'utf8')) && cacheList.includes('js/8-ui-arena-hub.js'));
 }
 
+// --- Œufs : durée selon les chances, accélération par difficulté ---
+{
+  const G = T.GameEngine, C = T.CONFIG, st = (Object.assign(T.state(), T.createDefaultState()), T.state());
+  const base = { common: 65, rare: 25, epic: 9, legendary: 1 }, rich = { common: 20, rare: 30, epic: 35, legendary: 15 };
+  check('Incubation : plus de chances d’Épique/Légendaire = durée plus longue ; base inchangée à 0 % de rare+', G.incubationSec(1, rich) > G.incubationSec(1, base) && G.incubationSec(1, base) > G.incubationSec(1, { common: 100, rare: 0, epic: 0, legendary: 0 }) && G.incubationSec(1, { common: 100, rare: 0, epic: 0, legendary: 0 }) === C.INCUBATION_BASE_SEC + C.INCUBATION_PER_MANA_SEC);
+  st.shards = 100000; st.mana.raw = 5; st.manaSelection = { raw: 1, pure: 0, prismatic: 0 };
+  const r = G.startIncubation(), egg = st.incubators[r.incubatorId].egg;
+  check('Incubation : la durée enregistrée = incubationSec(doses, chances)', r.ok && egg.durationSec === G.incubationSec(1, egg.odds) && egg.remainingSec === egg.durationSec);
+  egg.remainingSec = 60; const a = G.accelerateEgg(r.incubatorId, 'easy'), l1 = egg.remainingSec;
+  const b = G.accelerateEgg(r.incubatorId, 'medium'), l2 = egg.remainingSec;
+  const c = G.accelerateEgg(r.incubatorId, 'hard');
+  check('Accélération : Facile −1/3, Moyen −1/2 du temps restant, Difficile = terminé (jamais négatif)', a.cut === 20 && l1 === 40 && b.cut === 20 && l2 === 20 && c.left === 0 && egg.remainingSec === 0 && G.accelerateEgg(r.incubatorId, 'hard') === null);
+  const U = T.UI, br = fs.readFileSync(path.join(root, 'js/6-bridge.js'), 'utf8');
+  check('Accélération : le bouton ouvre le choix de difficulté et la question passe par EffortBridge', typeof U.openAccelerateChoice === 'function' && /actionType === 'ACCELERATE' && \['easy', 'medium', 'hard'\]/.test(br));
+}
+
 // --- Œufs : couvoir en scène + sous-pages ---
 {
   const U = T.UI, src = fs.readFileSync(path.join(root, 'js/8-ui-incubator.js'), 'utf8'), guide = fs.readFileSync(path.join(root, 'js/2-guide.js'), 'utf8');

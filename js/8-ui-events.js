@@ -233,16 +233,9 @@ Object.assign(UI, {
           this.hatchLogAction(el.dataset.do, el.dataset.n);
           break;
 
-        case 'accelerate-egg': {
-          const incId = Number(el.dataset.inc);
-          EffortBridge.requestAction(
-            'ACCELERATE',
-            'flash',
-            () => GameEngine.accelerateEgg(incId),
-            () => this.showToast('Accélération ratée, l’incubation continue normalement.', 'danger')
-          );
+        case 'accelerate-egg':
+          this.openAccelerateChoice(Number(el.dataset.inc));
           break;
-        }
 
         case 'open-hatch-modal':
           AudioFX.play('click');

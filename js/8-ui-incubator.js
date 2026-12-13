@@ -23,8 +23,8 @@ Object.assign(UI, {
     const startWhy = !freeInc ? 'Tes incubateurs sont occupés : ouvre d’abord un œuf prêt.'
       : totalSel === 0 ? 'Il te faut au moins 1 dose de Mana.'
       : state.shards < eggCost ? `Il te faut ${Utils.formatNum(eggCost)} ✦ (tu en as ${Utils.formatNum(state.shards)}).` : '';
-    const sec = Math.round(CONFIG.INCUBATION_BASE_SEC + totalSel * CONFIG.INCUBATION_PER_MANA_SEC);
-    return { sel, totalSel, simple, eggCost, freeInc, startWhy, sec, odds: ProbaEngine.computeOdds(sel), chromaPct: Math.round(ProbaEngine.getChromaticChance() * 100) };
+    const odds = ProbaEngine.computeOdds(sel), sec = GameEngine.incubationSec(totalSel, odds);
+    return { sel, totalSel, simple, eggCost, freeInc, startWhy, sec, odds, chromaPct: Math.round(ProbaEngine.getChromaticChance() * 100) };
   },
 
   renderIncubator() {
@@ -98,7 +98,29 @@ Object.assign(UI, {
       <div class="ip-nestbox"><img class="ip-nest" src="img/oeufs/nid_vide.webp" alt="" draggable="false" onerror="this.remove()"><div class="egg-visual ${ready ? 'egg-wobble' : ''}">${Art.egg(inc.egg.overchargeWon, Art.eggStage(pct, ready))}</div></div>
       <div class="progress-track"><div class="progress-fill" data-inc-bar="${inc.id}" style="width:${pct}%;background:${ready ? 'linear-gradient(90deg,#facc15,#fef08a)' : 'linear-gradient(90deg,#14b8a6,#38bdf8)'};"></div></div>
       ${ready ? `<button class="btn btn-sm btn-gold" data-action="open-hatch-modal" data-inc="${inc.id}">✨ Ouvrir</button>`
-        : `<button class="btn btn-sm btn-purple" data-action="accelerate-egg" data-inc="${inc.id}" aria-label="Accélérer avec un Flash-Quiz de 10 secondes">⚡ Accélérer</button>`}</div>`;
+        : `<button class="btn btn-sm btn-purple" data-action="accelerate-egg" data-inc="${inc.id}" aria-label="Accélérer en répondant à une question">⚡ Accélérer</button>`}</div>`;
+  },
+
+  // Choix de la difficulté pour accélérer : plus la question est dure, plus on gagne de temps
+  openAccelerateChoice(incId) {
+    const inc = state.incubators[incId];
+    if (!inc || !inc.egg || inc.egg.remainingSec <= 0) return;
+    const left = Math.ceil(inc.egg.remainingSec), P = CONFIG.ACCEL_PART;
+    const rows = [['easy', 'Facile', '🟢'], ['medium', 'Moyen', '🔵'], ['hard', 'Difficile', '🟣']].map(([k, label, ic]) => {
+      const gain = P[k] >= 1 ? left : Math.ceil(left * P[k]);
+      return `<button class="btn btn-primary ord-row" data-diff="${k}"><span class="ord-top"><strong>${ic} ${label}</strong></span><small>${P[k] >= 1 ? 'Œuf terminé tout de suite' : `Retire ${gain} s sur ${left} s`}</small></button>`;
+    }).join('');
+    this.openModal(`<h2 style="text-align:center;margin-bottom:6px;">⚡ Accélérer l’œuf</h2>
+      <p style="text-align:center;margin-bottom:10px;">Il reste ${left} s. Une erreur ne retire rien : plus la question est difficile, plus tu gagnes de temps.</p>
+      ${rows}<button class="btn btn-ghost" style="width:100%;" id="btn-acc-cancel">Annuler</button>`);
+    document.querySelectorAll('#modal-box [data-diff]').forEach(b => b.addEventListener('click', () => {
+      const diff = b.dataset.diff;
+      this.closeModal();
+      EffortBridge.requestAction('ACCELERATE', diff,
+        () => GameEngine.accelerateEgg(incId, diff),
+        () => this.showToast('Accélération ratée, l’incubation continue normalement.', 'danger'));
+    }));
+    document.getElementById('btn-acc-cancel').addEventListener('click', () => this.closeModal());
   },
 
   _incHubHtml(D) {

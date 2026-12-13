@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 213, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 214, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -36,6 +36,10 @@ const CONFIG = {
   // Timers rapides pour tester le gameplay en quelques minutes
   INCUBATION_BASE_SEC: 15,
   INCUBATION_PER_MANA_SEC: 2,  // Max ~12 secondes pour 5 doses
+  // Secondes ajoutées selon les chances de l'œuf : somme (chance de la rareté % × secondes) ÷ 100 (un œuf plus prometteur est plus long)
+  INCUBATION_RARITY_SEC: { rare: 20, epic: 90, legendary: 240 },
+  // Accélération : part du temps RESTANT retirée selon la difficulté de la question réussie (Difficile = œuf terminé)
+  ACCEL_PART: { easy: 1 / 3, medium: 1 / 2, hard: 1 },
   INSTABILITY_INTERVAL_SEC: 900, // Un enclos devient instable toutes les ~15 min (rare, pour ne pas surcharger ; 150 s avant le build 206)
   INSTABILITY_PENALTY: 0.5,      // -50% de production tant que non stabilisé
 
