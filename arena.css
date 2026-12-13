@@ -86,6 +86,10 @@
 .as-name { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 0.78rem; line-height: 1.15; }
 .as-name strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .as-hud .type-pill { font-size: 0.62rem; padding: 1px 5px; flex-shrink: 0; }
+.as-fx { position: absolute; right: 6px; bottom: 3px; font-size: 0.8rem; letter-spacing: 1px; line-height: 1; }
+.arena-atks.techs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.arena-atks.techs .arena-atk { min-height: 96px; padding: 6px; }
+.arena-tech small { display: block; font-size: 0.7rem; color: var(--text-muted); }
 .as-hud .arena-hp { height: 9px; }
 .as-hud small { font-size: 0.66rem; color: var(--text-muted); }
 .as-pips { display: flex; gap: 4px; }

@@ -76,6 +76,21 @@ Object.assign(UI, {
       }
       return this._asSleep(750);
     }
+    if (e.t === 'tech') {
+      const d = ARENA_DATA.TECH[e.id], call = this._asEl('.as-call');
+      if (call && !this._ar.skip) { call.textContent = `${e.att} · ${d.icon} ${d.name} (${Math.round(e.chance * 100)} %)`; this._asEl('').classList.add('calling'); }
+      await this._asSleep(500);
+      this._asPop(e.defSide, e.hit ? `${d.icon} ${d.name}` : 'Raté !', e.hit ? 'heal' : 'miss');
+      await this._asSleep(this._asReduced() ? 700 : 700);
+      const cl = this._asEl(''); if (cl) cl.classList.remove('calling');
+      return;
+    }
+    if (e.t === 'dot') {
+      this._asPop(side, `${e.kinds.includes('poison') ? '☠️' : '🔥'} −${e.amount}`, 'dmg');
+      this._asSetHp(side, e.hpAfter, e.hpMax);
+      return this._asSleep(650);
+    }
+    if (e.t === 'stunned') { this._asPop(side, '😴 Étourdi !', 'miss'); return this._asSleep(800); }
     if (e.t === 'enter' || e.t === 'swap') return this._asEnter(e, side, dead);
   },
 

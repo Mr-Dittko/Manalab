@@ -10,6 +10,16 @@ const ARENA_DATA = {
     std:   { label: 'Standard', icon: '⚔️', names: { Faune: 'Charge', Flore: 'Fouet de lianes', Marin: 'Vague' } },
     risky: { label: 'Risquée',  icon: '🎲', names: { Faune: 'Rugissement', Flore: 'Spore explosive', Marin: 'Tsunami' } }
   },
+  // Techniques : icône, nom, cible (foe = l'ennemi, self = toi) et effet en une phrase (les chiffres viennent de CONFIG.ARENA.TECH)
+  TECH: {
+    burn:   { icon: '🔥', name: 'Brûlure',        target: 'foe',  desc: p => `−${Math.round(p.pct * 100)} % de ses PV par tour, ${p.turns} tours` },
+    poison: { icon: '☠️', name: 'Poison',         target: 'foe',  desc: p => `−${Math.round(p.pct * 100)} %, puis −${Math.round((p.pct + p.step) * 100)} %, puis −${Math.round((p.pct + 2 * p.step) * 100)} % de ses PV` },
+    frost:  { icon: '❄️', name: 'Givre',          target: 'foe',  desc: p => `il devient ${Math.round((1 - p.speed) * 100)} % plus lent, ${p.turns} tours` },
+    stun:   { icon: '😴', name: 'Étourdissement', target: 'foe',  desc: () => 'il passe son prochain tour' },
+    shield: { icon: '🛡️', name: 'Bouclier',       target: 'self', desc: p => `+${p.def} de défense, ${p.turns} tours` },
+    rage:   { icon: '💪', name: 'Rage',           target: 'self', desc: p => `+${Math.round(p.dmg * 100)} % de dégâts, ${p.turns - 1} coups` },
+    heal:   { icon: '💚', name: 'Soin',           target: 'self', desc: p => `récupère ${Math.round(p.pct * 100)} % de tes PV (1 fois)` }
+  },
   ATTACK_ORDER: ['sure', 'std', 'risky'],
   // Triangle : la clé bat la valeur (Flore > Marin > Faune > Flore)
   BEATS: { Flore: 'Marin', Marin: 'Faune', Faune: 'Flore' },

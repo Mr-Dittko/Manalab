@@ -19,7 +19,7 @@ Object.assign(GameEngine, {
   arenaSpeed(def, stars = 1) { const S = CONFIG.ARENA.SPEED; return S.RARITY[def.rarity] + S.TYPE[def.type] + (stars - 1) * S.STAR; },
   arenaDefense(def, stars = 1) { const D = CONFIG.ARENA.DEFENSE; return D.RARITY[def.rarity] + D.TYPE[def.type] + (stars - 1) * D.STAR; },
   // Part des dégâts qui passe malgré la défense (1 si pas de défense : boss)
-  defenseFactor(def) { return 100 / (100 + (def.defense || 0)); },
+  defenseFactor(def) { return 100 / (100 + (def.defense || 0) + this.fxBonus(def, 'def')); },
 
   arenaFighter(speciesId, chromatic, scale = 1, uid = null, starsOverride = null) {
     const def = SPECIES[speciesId], sp = uid && state.specimens[uid];
@@ -28,7 +28,7 @@ Object.assign(GameEngine, {
     const power = Math.max(1, Math.round(this.arenaPower(def, chromatic, stars) * scale * this.energyFactor(energy)));
     const hpMax = power * CONFIG.ARENA.HP_MULT;
     const companion = !!uid && this.isCompanion(uid);
-    return { uid, speciesId, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, speed: this.arenaSpeed(def, stars), defense: this.arenaDefense(def, stars), hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion, foe: !uid && starsOverride !== null };
+    return { uid, speciesId, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, speed: this.arenaSpeed(def, stars), defense: this.arenaDefense(def, stars), techs: this.arenaTechsOf(def), fx: [], healUsed: 0, hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion, foe: !uid && starsOverride !== null };
   },
 
   // Tous les spécimens possédés, du plus puissant au plus faible
@@ -169,7 +169,7 @@ Object.assign(GameEngine, {
   arenaAttackInfo(att, def, attackId, opts = {}) {
     const A = CONFIG.ARENA, at = A.ATTACKS[attackId];
     const hit = Math.min(1, Math.max(0.05, at.hit + (opts.boost ? A.BOOST_ACC : 0)));
-    const dmg = Math.max(1, Math.round(att.power * (1 + (opts.bonus || 0)) * at.mult * this.arenaTypeMult(att.type, def.type) * this.defenseFactor(def)));
+    const dmg = Math.max(1, Math.round(att.power * (1 + (opts.bonus || 0) + this.fxBonus(att, 'dmg')) * at.mult * this.arenaTypeMult(att.type, def.type) * this.defenseFactor(def)));
     const crit = opts.crit || 0;
     return { hit, dmg, crit, expected: hit * dmg * (1 + crit * (A.CRIT_MULT - 1)) };
   },
@@ -248,19 +248,24 @@ Object.assign(GameEngine, {
       state.market.potions--; t.hp += heal;
       ev.push({ t: 'heal', side: 'me', name: t.name, amount: heal, idx: fight.front, hpBefore: t.hp - heal, hpAfter: t.hp, hpMax: t.hpMax });
     } else {
-      // Le plus rapide frappe en premier (égalité : toi). S'il met ta créature K.O., tu ne frappes pas ce tour-ci.
+      // Attaque ou technique. Le plus rapide agit en premier (égalité : toi). S'il met ta créature K.O., tu n'agis pas ce tour-ci.
+      const mineAct = () => action.type === 'tech' ? this._arenaTech(fight, action.id, ev) : (this._arenaStrike(fight, 'me', action.id, ev), true);
+      if (action.type === 'tech' && !fight.team[fight.front].techs.includes(action.id)) { fight.turns--; return ev; }
+      if (action.type === 'tech' && !this.arenaTechInfo(fight, fight.team[fight.front], action.id).ok) { fight.turns--; return ev; } // impossible : le tour n'est pas consommé
       if (this.arenaFoeFirst(fight)) {
         const mine = fight.team[fight.front];
-        this._arenaStrike(fight, 'foe', this._arenaFoeChoice(fight), ev);
-        if (!fight.over && fight.team[fight.front] === mine) this._arenaStrike(fight, 'me', action.id, ev);
+        this._arenaFoeAct(fight, ev);
+        if (!fight.over && fight.team[fight.front] === mine) mineAct();
+        if (!fight.over) this._arenaTick(fight, ev);
         if (fight.over) this._arenaFinish(fight);
         return ev;
       }
-      this._arenaStrike(fight, 'me', action.id, ev);
+      mineAct();
     }
     if (!fight.over && fight.boss) this._bossCheckRage(fight, ev);
     if (!fight.over && fight.boss && this._bossAfterPlayer(fight, ev)) return ev; // le boss prépare sa spéciale : pas de frappe normale
-    if (!fight.over && fight.foes[fight.foeFront].hp > 0) this._arenaStrike(fight, 'foe', this._arenaFoeChoice(fight), ev);
+    if (!fight.over && fight.foes[fight.foeFront].hp > 0) { if (fight.boss) this._arenaStrike(fight, 'foe', this._arenaFoeChoice(fight), ev); else this._arenaFoeAct(fight, ev); }
+    if (!fight.over && !fight.boss) this._arenaTick(fight, ev);
     if (fight.over) this._arenaFinish(fight);
     return ev;
   },
@@ -269,7 +274,7 @@ Object.assign(GameEngine, {
   arenaFoeFirst(fight) {
     if (fight.boss) return false;
     const me = fight.team[fight.front], foe = fight.foes[fight.foeFront];
-    return !!(me && foe && foe.hp > 0 && (foe.speed || 0) > (me.speed || 0));
+    return !!(me && foe && foe.hp > 0 && this.effSpeed(foe) > this.effSpeed(me));
   },
 
   // Note qui a combattu (ces créatures seront fatiguées en fin de combat)

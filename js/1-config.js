@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 223, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 224, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -138,10 +138,22 @@ const CONFIG = {
     CRIT: { lagoon: 0, forest: 0.2, plain: 0.25 }, CRIT_MULT: 2, // coup critique : 2e probabilité, dès la Forêt
     BOOST_ACC: 0.2, BOOST_PER_FIGHT: 2, // Concentration (flash-quiz facultatif) : +20 points de précision
     ENEMY_SCALE: { easy: 0.7, medium: 1, hard: 1.25 },
-    ENEMY_STARS: { easy: { 1: 85, 2: 15 }, medium: { 1: 55, 2: 40, 3: 5 }, hard: { 1: 15, 2: 55, 3: 30 } }, // étoiles des ennemis (même effet que les tiennes : puissance ×1,2 / ×1,45)
+    ENEMY_STARS: { easy: { 1: 85, 2: 15 }, medium: { 1: 65, 2: 32, 3: 3 }, hard: { 1: 25, 2: 55, 3: 20 } }, // étoiles des ennemis (même effet que les tiennes : puissance ×1,2 / ×1,45)
     // Vitesse (qui joue en premier) et Défense (dégâts reçus × 100 / (100 + défense)) : calculées, jamais sauvegardées
     SPEED: { RARITY: { common: 10, rare: 12, epic: 14, legendary: 16 }, TYPE: { Faune: 4, Marin: 2, Flore: 0 }, STAR: 1 },
     DEFENSE: { RARITY: { common: 5, rare: 10, epic: 15, legendary: 20 }, TYPE: { Flore: 20, Marin: 12, Faune: 6 }, STAR: 3 },
+    // Techniques (statuts) : probabilité de réussite `hit`, durée en tours. Brûlure : % des PV max par tour ; poison : % qui grimpe
+    // de `step` à chaque tour ; givre : vitesse × speed ; bouclier : + def de défense ; rage : + dmg de dégâts ; soin : 100 %, % des PV max, 1 fois par créature.
+    TECH: {
+      burn: { hit: 0.6, pct: 0.10, turns: 3 },
+      poison: { hit: 0.6, pct: 0.05, step: 0.05, turns: 3 },
+      frost: { hit: 0.6, speed: 0.6, turns: 3 },
+      stun: { hit: 0.5, turns: 1, immune: 3 }, // immune: 3 = 2 tours d'immunité pleins après le tour perdu (le tour en cours compte)
+      shield: { hit: 0.75, def: 80, turns: 3 },
+      rage: { hit: 0.75, dmg: 0.5, turns: 4 },
+      heal: { hit: 1, pct: 0.25, perFight: 1 }
+    },
+    TECH_BY_TYPE: { Faune: ['burn', 'rage'], Flore: ['poison', 'shield'], Marin: ['frost', 'shield'] },
     ENEMY_COUNT: { easy: 2, medium: 2, hard: 3 },
     ENEMY_RARITY: { easy: { common: 80, rare: 20 }, medium: { common: 35, rare: 55, epic: 10 }, hard: { rare: 35, epic: 55, legendary: 10 } },
     ENEMY_AI: { easy: { sure: 50, std: 35, risky: 15 }, medium: { sure: 30, std: 40, risky: 30 }, hard: { sure: 20, std: 40, risky: 40 } },

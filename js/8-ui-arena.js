@@ -98,7 +98,10 @@ Object.assign(UI, {
   // --- 2. Combat ---
   _arenaLine(e) {
     const me = e.side === 'me', ic = me ? '🟦' : '🟥';
-    if (e.t === 'heal') return `🧪 ${e.name} récupère ${e.amount} PV.`;
+    if (e.t === 'heal') return e.src === 'tech' ? `💚 ${e.name} se soigne : +${e.amount} PV.` : `🧪 ${e.name} récupère ${e.amount} PV.`;
+    if (e.t === 'tech') { const d = ARENA_DATA.TECH[e.id]; return `${ic} ${e.att} · ${d.icon} ${d.name} (${Math.round(e.chance * 100)} %) : ${e.hit ? (d.target === 'self' ? 'réussi !' : `${e.def} est touché !`) : 'raté…'}`; }
+    if (e.t === 'dot') return `${e.kinds.includes('poison') ? '☠️' : '🔥'} ${e.name} perd ${e.amount} PV.`;
+    if (e.t === 'stunned') return `😴 ${e.name} est étourdi : il passe son tour !`;
     if (e.t === 'rage') return e.phase ? `${e.label} : ${e.name} devient ${e.to} (phase ${e.phase}/3) !` : `🔥 ${e.name} entre en RAGE : il devient ${e.to} !`;
     if (e.t === 'swap') return `🔄 ${e.name} entre au combat.`;
     if (e.t === 'enter') return `➡️ ${e.name} entre au combat.`;
@@ -126,11 +129,12 @@ Object.assign(UI, {
 
   // Contenu d'une boîte de PV (réutilisé par les animations quand une créature entre).
   // hp : { hp, hpMax } affichés ; isDead(i) : pastille K.O. de l'unité i.
+  _fxPills(u) { return u && u.fx && u.fx.length ? `<span class="as-fx">${u.fx.filter(x => ARENA_DATA.TECH[x.id]).map(x => ARENA_DATA.TECH[x.id].icon).join('')}</span>` : ''; },
   _asHudInner(u, hp, arr, front, isDead) {
     const dead = typeof isDead === 'function' ? isDead : i => isDead.has(i);
     const pips = arr.map((t, i) => `<i class="${dead(i) ? 'ko' : i === front ? 'on' : ''}"></i>`).join('');
     return `<div class="as-name"><strong>${u.name}</strong>${this.unitStars(u)}${this._typePill(u.type)}</div>
-      ${this._hpBar({ hp: hp.hp, hpMax: hp.hpMax })}<div class="as-pips" aria-hidden="true">${pips}</div>`;
+      ${this._hpBar({ hp: hp.hp, hpMax: hp.hpMax })}<div class="as-pips" aria-hidden="true">${pips}</div>${this._fxPills(u)}`;
   },
 
   _arenaFight() {
@@ -140,7 +144,7 @@ Object.assign(UI, {
     const plan = f.plan ? `<div class="arena-adv good">🧮 Plan de bataille : +${Math.round(f.plan * 100)} % de dégâts</div>` : '';
     const banner = plan + (mult > 1 ? `<div class="arena-adv good">🔥 Avantage de type +${pct} %</div>`
       : mult < 1 ? `<div class="arena-adv bad">❄️ Désavantage de type −${pct} %</div>` : '');
-    const first = GameEngine.arenaFoeFirst(f), order = f.boss ? '' : `<div class="arena-adv ${first ? 'bad' : 'good'}">⚡ ${first ? 'Il frappe en premier' : 'Tu frappes en premier'} (${me.speed} contre ${foe.speed}) · 🛡️ il encaisse ${Math.round(GameEngine.defenseFactor(foe) * 100)} %</div>`;
+    const first = GameEngine.arenaFoeFirst(f), order = f.boss ? '' : `<div class="arena-adv ${first ? 'bad' : 'good'}">⚡ ${first ? 'Il frappe en premier' : 'Tu frappes en premier'} (${Math.round(GameEngine.effSpeed(me))} contre ${Math.round(GameEngine.effSpeed(foe))}) · 🛡️ il encaisse ${Math.round(GameEngine.defenseFactor(foe) * 100)} %</div>`;
     const atks = ARENA_DATA.ATTACK_ORDER.map(id => {
       const info = GameEngine.arenaAttackInfo(me, foe, id, { bonus: f.bonus, boost: f.boostActive, crit: f.crit });
       const d = ARENA_DATA.ATTACKS[id];
@@ -150,6 +154,14 @@ Object.assign(UI, {
         ${info.crit && ar.calc ? `<small>critique ${Math.round(info.crit * 100)} % (×${CONFIG.ARENA.CRIT_MULT})</small>` : ''}
         ${ar.calc ? `<small class="atk-exp">≈ ${this._fx(info.expected)} par coup</small>` : ''}</button>`;
     }).join('');
+    const techs = f.boss ? '' : (me.techs || []).map(id => {
+      const d = ARENA_DATA.TECH[id], T = CONFIG.ARENA.TECH[id], info = GameEngine.arenaTechInfo(f, me, id);
+      return `<button class="arena-atk arena-tech" data-action="arena" data-do="tech" data-id="${id}" ${info.ok ? '' : 'disabled'}>
+        <span class="atk-ic">${d.icon}</span><strong>${d.name}</strong>
+        <span class="atk-nums">${info.ok ? `${Math.round(info.hit * 100)} % de réussite` : info.why}</span>
+        <small>${d.target === 'self' ? '🫵 ' : '🎯 '}${d.desc(T)}</small></button>`;
+    }).join('');
+    const showTech = !f.boss && ar.techOpen && techs;
     const bench = f.team.map((t, i) => i === f.front ? '' :
       `<button class="arena-bench" data-action="arena" data-do="swap" data-id="${i}" ${t.hp <= 0 ? 'disabled' : ''}>
         <div class="arena-fig-xs">${Art.species(t.speciesId, t.chromatic)}</div><small>${t.hp <= 0 ? 'K.O.' : `${Math.ceil(t.hp)} PV`}</small></button>`).join('');
@@ -159,8 +171,9 @@ Object.assign(UI, {
       ${this._arenaScene(f, me, foe)}
       ${banner}${order}
       ${f.boss ? this._bossPanel(f) : ''}
-      <div class="arena-atks">${f.boss && f.boss.pending ? '' : atks}</div>
+      <div class="arena-atks${showTech ? ' techs' : ''}">${f.boss && f.boss.pending ? '' : showTech ? techs : atks}</div>
       <div class="arena-actions compact">
+        ${f.boss || !techs ? '' : `<button class="btn btn-sm btn-ghost ${showTech ? 'on' : ''}" data-action="arena" data-do="techs" aria-pressed="${!!showTech}">${showTech ? '⚔️ Attaques' : '✨ Techniques'}</button>`}
         <button class="btn btn-sm btn-ghost ${ar.calc ? 'on' : ''}" data-action="arena" data-do="calc" aria-label="Afficher ou masquer l’espérance de dégâts" aria-pressed="${!!ar.calc}">🔍 Calcul</button>
         <button class="btn btn-sm btn-purple" data-action="arena" data-do="boost" aria-label="Concentration : plus de précision au prochain coup" ${f.boosts > 0 && !f.boostActive ? '' : 'disabled'}>🎯 ×${f.boosts} ${f.boostActive ? '✓' : ''}</button>
         <button class="btn btn-sm btn-ghost" data-action="arena" data-do="potion" aria-label="Potion de soin" ${state.market.potions > 0 && me.hp < me.hpMax ? '' : 'disabled'}>🧪 ×${state.market.potions}</button>
@@ -241,13 +254,15 @@ Object.assign(UI, {
       case 'start': {
         const f = GameEngine.arenaStart(ar.team, ar.biome, ar.diff, ar.foes, ar.plan && ar.plan.ok ? ar.plan.bonus : 0);
         if (!f) { this.showToast('Pas assez d’Éclats pour entrer dans l’Arène.', 'danger'); return; }
-        ar.fight = f; ar.events = []; ar.view = 'fight'; ar.calc = ar.biome === 'lagoon';
+        ar.fight = f; ar.events = []; ar.techOpen = false; ar.view = 'fight'; ar.calc = ar.biome === 'lagoon';
         this.renderArena(); this.arenaIntro(); // écran « VS » (8-ui-arena-show.js)
         return;
       }
       case 'calc': ar.calc = !ar.calc; break;
-      case 'attack': case 'swap': case 'potion': {
-        const ev = GameEngine.arenaTurn(ar.fight, d.do === 'swap' ? { type: 'swap', index: Number(d.id) } : d.do === 'potion' ? { type: 'potion' } : { type: 'attack', id: d.id });
+      case 'techs': ar.techOpen = !ar.techOpen; break;
+      case 'attack': case 'tech': case 'swap': case 'potion': {
+        if (d.do === 'tech') ar.techOpen = false;
+        const ev = GameEngine.arenaTurn(ar.fight, d.do === 'swap' ? { type: 'swap', index: Number(d.id) } : d.do === 'potion' ? { type: 'potion' } : d.do === 'tech' ? { type: 'tech', id: d.id } : { type: 'attack', id: d.id });
         ar.events.push(...ev);
         this.arenaPlay(ev).then(() => (ar.fight && ar.fight.over ? this.arenaFinale(ar.fight.won) : null)).then(() => {
           if (ar.fight && ar.fight.over) ar.view = 'result';
