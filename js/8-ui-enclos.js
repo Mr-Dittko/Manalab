@@ -40,12 +40,12 @@ Object.assign(UI, {
     const U = this._enUpgState(), total = GameEngine.getReserveSpecimens().length, cur = state.enclosures[this._en.enc];
     const tabs = state.enclosures.filter(e => e.unlocked).map(e => {
       const n = e.slots.filter(Boolean).length;
-      return `<button class="en-pill ${e.id === cur.id ? 'on' : ''} ${e.unstable ? 'unstable' : ''}" data-action="en-page" data-page="hub" data-enc="${e.id}" aria-pressed="${e.id === cur.id}"><strong>${e.unstable ? '⚠️ ' : ''}Bassin ${e.id + 1}</strong><small>${n}/${e.slots.length}</small></button>`;
+      return `<button class="en-pill ${e.id === cur.id ? 'on' : ''} ${e.unstable ? 'unstable' : ''}" data-action="en-page" data-page="hub" data-enc="${e.id}" aria-pressed="${e.id === cur.id}" aria-label="Bassin ${e.id + 1}"><strong>${e.unstable ? '⚠️' : ''}B${e.id + 1}</strong><small>${n}/${e.slots.length}</small></button>`;
     }).join('');
     return `<div class="panel">
       <div class="panel-header en-head"><div class="panel-title">🏝️ ${cur.name} ${this.tipBtn('enclosures')}</div>${this.companionMapHtml(true)}</div>
       ${state.enclosures.filter(e => e.unlocked).length > 1 ? `<div class="en-pills">${tabs}</div>` : ''}
-      <div class="en-scene">${Vivarium.sceneHtml(cur.id)}${this.reservoirHtml()}</div>
+      <div class="en-scene">${this.reservoirHtml()}${Vivarium.sceneHtml(cur.id)}</div>
       ${this._enSlotsHtml(cur)}
       <div class="en-bar">
         <button class="btn btn-lg en-btn" data-action="en-page" data-page="reserve">📦 Réserve <strong>(${total})</strong></button>

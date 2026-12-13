@@ -1894,3 +1894,11 @@ button.locked::after {
 /* Bonne réponse : l'élève valide (Continuer) ou demande l'explication */
 .quiz-ok-actions { display: flex; gap: 8px; margin-top: 8px; }
 .quiz-ok-actions .btn { flex: 1; min-height: 40px; }
+
+/* Build 211 : bandeaux du haut plus compacts (HUD sur une ligne, Tiki en une ligne) pour gagner de la place sur les écrans en scène */
+.hud-header { padding: 4px 8px; margin-bottom: 6px; }
+.hud-actions { gap: 4px; }
+.hud-actions .btn { min-width: 36px; min-height: 36px; padding: 0 6px; font-size: 0.95rem; }
+.hud-stats-grid .stat-chip { min-height: 32px; padding: 2px 8px; }
+.mission-bubble { min-height: 0; margin-bottom: 6px; padding: 5px 10px; font-size: 0.84rem; gap: 8px; }
+.mission-bubble .tiki { width: 34px; height: 34px; }

@@ -409,7 +409,7 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .ih-scene .ah-sum { top: 8px; }
 .ih-odds { position: absolute; left: 10px; right: 10px; top: 8px; padding: 6px 8px; border-radius: 12px; background: rgba(5, 10, 24, 0.7); }
 .ih-odds small { display: block; font-weight: 800; font-size: 0.72rem; margin-bottom: 3px; }
-.ih-mid { position: absolute; left: 8px; right: 8px; top: 52px; bottom: 72px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.ih-mid { position: absolute; left: 8px; right: 8px; top: 19%; bottom: 72px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
 .ih-pods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .inc-pod { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 5px 4px; min-height: 128px; gap: 4px; border-radius: 16px; background: rgba(5, 10, 24, 0.72); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font: inherit; }
 .inc-pod.ready { border-color: #facc15; box-shadow: 0 0 16px rgba(250, 204, 21, 0.5); }
@@ -436,7 +436,7 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 /* --- Enclos : accueil en scène (js/8-ui-enclos.js) --- */
 .en-scene { position: relative; margin: 8px 0; }
 .en-scene .viv-scene { margin: 0; }
-.en-scene .reservoir-box { position: absolute; left: 8px; right: 8px; top: 8px; margin: 0; padding: 5px 8px; flex-direction: row; align-items: center; gap: 8px; z-index: 3; background: rgba(5, 10, 24, 0.78); }
+.en-scene .reservoir-box { position: static; margin: 0 0 6px; padding: 4px 8px; flex-direction: row; align-items: center; gap: 8px; }
 .rb-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .rb-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; }
 .en-scene .reservoir-box .btn { padding: 6px 8px; font-size: 0.78rem; flex: none; white-space: nowrap; }
@@ -489,3 +489,16 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .ip-nest { width: 58px; height: 58px; object-fit: contain; display: block; }
 .ip-nestbox { position: relative; width: 58px; height: 58px; }
 .ip-nestbox .egg-visual { position: absolute; left: 9px; top: 4px; width: 40px; height: 40px; }
+
+/* Bassins : onglets sur une seule ligne, titre compact */
+.en-pills { display: flex; gap: 6px; margin-bottom: 6px; }
+.en-pills .en-pill { flex: 1; min-width: 0; padding: 3px 4px; min-height: 34px; gap: 3px; }
+.en-pills .en-pill strong { font-size: 0.78rem; white-space: nowrap; } .en-pills .en-pill small { font-size: 0.66rem; white-space: nowrap; }
+.en-scene { margin: 4px 0 6px; }
+.en-scene .reservoir-box .btn { min-height: 34px; }
+.en-head { flex-wrap: nowrap; align-items: center; } .en-head .panel-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+.en-head .comp-mini { width: 38px; height: 38px; min-height: 38px; }
+/* Couvoir : les nids reposent sur les socles (contenu aligné en bas de l'alcôve) */
+.inc-pod { justify-content: flex-end; background: rgba(5, 10, 24, 0.4); }
+.inc-pod.empty { flex-direction: column-reverse; justify-content: flex-start; }
+.inc-pod > .biome-pill { order: 1; } .inc-pod > .btn { order: 2; } .inc-pod > .progress-track { order: 3; } .inc-pod > .ip-nestbox { order: 4; }
