@@ -29,7 +29,7 @@ Object.assign(UI, {
     const G = GameEngine, sale = G.marketSale(), tab = ['shop', 'days', 'spend'].includes(this._mk) ? this._mk : 'shop';
     const undone = (G.marketOffers() && !G.marketOfferState().pick ? 1 : 0) + (G.marketChests() && !G.marketChestState().pick ? 1 : 0);
     const t = (id, label) => `<button type="button" class="place-tab ${tab === id ? 'active' : ''}" data-action="market" data-do="mk-tab" data-id="${id}" aria-pressed="${tab === id}">${label}</button>`;
-    const bar = `<div class="place-switch ex-sub mk-sub" style="display:flex;">${t('shop', `🛒 Boutique${sale ? ' <span class="tab-badge ready">🏷️</span>' : ''}`)}${t('days', `🧮 Défis${undone ? ` <span class="tab-badge ready">${undone}</span>` : ''}`)}${t('spend', '💎 Dépenses')}</div>`;
+    const bar = `<div class="place-switch ex-sub mk-sub" style="display:flex;">${t('shop', `🛒 Boutique${sale ? ' <span class="tab-badge">🏷️</span>' : ''}`)}${t('days', `🧮 Défis${undone ? ` <span class="tab-badge ready">${undone}</span>` : ''}`)}${t('spend', '💎 Dépenses')}</div>`;
     let body;
     if (tab === 'days') body = `<div class="mk-grid one">${this.offersCardHtml()}${this.chestsCardHtml()}</div>`;
     else if (tab === 'spend') body = `<div class="mk-grid one">${this.economyHtml()}</div>`;
