@@ -28,7 +28,59 @@ Object.assign(UI, {
     return `<div class="panel">
       <div class="panel-header"><div><div class="panel-title">🛖 Marché ${this.tipBtn('market')}</div>
         ${sale ? `<div class="panel-desc">🏷️ <strong>−${sale.pct} % sur ${MARKET_DATA.ITEMS[sale.id].name}</strong> : calcule le prix à la caisse.</div>` : ''}</div></div>
-      <div class="mk-list">${cards}</div></div>${this.economyHtml()}`;
+      <div class="mk-list">${cards}${this.offersCardHtml()}</div></div>${this.economyHtml()}`;
+  },
+
+  // Carte « Offres du jour » (comparateur) : une réponse et un achat par journée de jeu
+  offersCardHtml() {
+    const m = GameEngine.marketOffers(); if (!m) return '';
+    const o = GameEngine.marketOfferState(), st = o.bought ? '✅ Acheté aujourd’hui' : o.pick ? 'Résultat à voir' : '3 offres à comparer';
+    return `<div class="mk-card"><div class="mk-ic">🧮</div>
+      <div class="mk-body"><strong>Offres du jour</strong><small>Trois offres sur les potions : laquelle revient le moins cher <em>par potion</em> ?</small><div class="mk-note">${st}</div></div>
+      <button class="btn ${o.pick ? 'btn-ghost' : 'btn-gold'}" data-action="market" data-do="of-open">${o.pick ? 'Revoir' : 'Comparer'}</button></div>`;
+  },
+
+  offerAction(d) {
+    const G = GameEngine;
+    if (d.do === 'of-pick') {
+      const r = G.marketOfferPick(d.id);
+      if (r) { this.showToast(r.ok ? '🧮 Bien vu : c’est l’offre la plus avantageuse !' : '🧮 Pas tout à fait : regarde le calcul.', r.ok ? 'gold' : 'cyan'); AudioFX.play(r.ok ? 'correct' : 'click'); }
+      return this._offerModal();
+    }
+    if (d.do === 'of-buy') {
+      const r = G.marketOfferBuy();
+      this.showToast(r.ok ? `🧪 +${r.offer.n} potions (−${Utils.formatNum(r.paid)} ✦)` : r.msg, r.ok ? 'gold' : 'danger');
+      if (r.ok) AudioFX.play('correct');
+      this.closeModal();
+      return this.renderMarket();
+    }
+    this._offerModal();
+  },
+
+  _offerModal() {
+    const G = GameEngine, m = G.marketOffers(), o = G.marketOfferState(), M = CONFIG.MARKET;
+    if (!m) return;
+    const done = !!o.pick, fmt = Utils.formatNum;
+    const rows = m.offers.map(of => {
+      const mark = !done ? '' : of.id === m.best ? ' ✅' : of.id === o.pick ? ' ❌' : '';
+      return done
+        ? `<div class="ord-row btn ${of.id === m.best ? 'btn-gold' : 'btn-ghost'}" style="text-align:left;"><span class="ord-top"><strong>${of.id} · ${of.label}${mark}</strong>${of.id === o.pick ? '<span class="pill-new">ton choix</span>' : ''}</span><small>${of.calc}</small></div>`
+        : `<button class="btn btn-primary ord-row" data-action="market" data-do="of-pick" data-id="${of.id}"><span class="ord-top"><strong>${of.id} · ${of.label}</strong></span><small>Prix à payer : ${fmt(of.total)} ✦</small></button>`;
+    }).join('');
+    let foot = '';
+    if (done) {
+      const ch = m.offers.find(x => x.id === o.pick), best = m.offers.find(x => x.id === m.best), good = o.pick === m.best;
+      const verdict = good ? `<p style="text-align:center;margin:8px 0;"><strong>Bien vu !</strong> L’offre ${best.id} revient à ${best.unit} ✦ la potion, au lieu de ${m.base} ✦ au prix normal.</p>`
+        : `<p style="text-align:center;margin:8px 0;">Il fallait comparer le prix <strong>par potion</strong> : l’offre ${best.id} (${best.unit} ✦) est plus avantageuse que la ${ch.id} (${ch.unit} ✦). Prendre la ${ch.id} te coûte ${(ch.unit - best.unit) * ch.n} ✦ de plus pour ${ch.n} potions que la ${best.id}.</p>`;
+      const room = M.POTION_MAX - state.market.potions >= ch.n, can = !o.bought && room && state.shards >= ch.total;
+      foot = `${verdict}<p style="text-align:center;font-size:0.85rem;">Ton choix : ${ch.label}, ${fmt(ch.total)} ✦ (au lieu de ${fmt(ch.normal)} ✦). Tu as ${fmt(state.shards)} ✦ et ${state.market.potions} / ${M.POTION_MAX} potions.</p>
+        <button class="btn btn-gold" style="width:100%;margin-bottom:6px;" data-action="market" data-do="of-buy" ${can ? '' : 'disabled'}>${o.bought ? '✅ Déjà acheté aujourd’hui' : room ? `🧪 Acheter l’offre ${ch.id} (${fmt(ch.total)} ✦)` : 'Stock de potions trop plein'}</button>`;
+    }
+    this.openModal(`<h2 style="text-align:center;margin-bottom:6px;">🧮 Offres du jour</h2>
+      <p style="text-align:center;margin-bottom:10px;">${done ? 'Voici le prix de chaque potion.' : `Une potion coûte normalement ${m.base} ✦. <strong>Quelle offre revient le moins cher par potion ?</strong> Une seule réponse par jour.`}</p>
+      ${rows}${foot}<button class="btn btn-ghost" style="width:100%;" id="btn-of-close">Fermer</button>`);
+    document.querySelectorAll('#modal-box [data-action="market"]').forEach(b => b.addEventListener('click', () => this.offerAction({ do: b.dataset.do, id: b.dataset.id })));
+    document.getElementById('btn-of-close').addEventListener('click', () => this.closeModal());
   },
 
   _mkToast(r, pct) {
@@ -42,6 +94,7 @@ Object.assign(UI, {
     if (d.do === 'chat') return this.villageChat(d);
     if (d.do.startsWith('bk-')) return this.bankAction(d);
     if (d.do.startsWith('kt-')) return this.kitchenAction(d);
+    if (d.do.startsWith('of-')) return this.offerAction(d);
     if (d.do.startsWith('ord-') || d.do.startsWith('cv-')) return this.economyAction(d);
     if (d.do === 'type') { this.closeModal(); this._mkCheckout('egg', d.type); return; }
     if (d.do !== 'buy') return;

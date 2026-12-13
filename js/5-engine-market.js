@@ -58,6 +58,60 @@ Object.assign(GameEngine, {
     return EG._remember({ key: `market_${kind}_${id}_${pct}_${price}_${purse}`, cat: 'pourcentage', difficulty: 'medium', prompt: `🏷️ ${V.q}`, choices: ch.choices, answerIndex: ch.answerIndex, explain: V.ex, kind });
   },
 
+  // ---- Comparateur d'offres du jour (potions) : trois offres de formes différentes, à comparer au prix PAR potion ----
+  // Déterministe par journée de jeu ; prix et prix unitaires toujours entiers ; trois prix unitaires distincts (une seule bonne réponse).
+  marketOffers(day = this.bankDayNum()) {
+    const O = CONFIG.MARKET.OFFERS, base = CONFIG.MARKET.PRICES.potion, rnd = this._dayRng(day, 77), pick = a => a[rnd(a.length)];
+    for (let t = 0; t < 60; t++) {
+      const pct = pick(O.PCTS), np = pick(O.PCT_N), fr = pick(O.FREE), ln = pick(O.LOT_N), lu = pick(O.LOT_UNIT);
+      const list = [
+        { form: 'pct', n: np, total: np * base * (100 - pct) / 100, label: `${np} potions à −${pct} %`, how: `${np} × ${base} = ${np * base} ✦, puis −${pct} % → ${np * base * (100 - pct) / 100} ✦` },
+        { form: 'free', n: fr[0], total: fr[1] * base, label: `${fr[0]} potions pour le prix de ${fr[1]}`, how: `On paie ${fr[1]} potions : ${fr[1]} × ${base} = ${fr[1] * base} ✦` },
+        { form: 'lot', n: ln, total: ln * lu, label: `Lot de ${ln} potions à ${ln * lu} ✦`, how: `Prix du lot : ${ln * lu} ✦` }
+      ];
+      if (!list.every(o => Number.isInteger(o.total) && Number.isInteger(o.total / o.n))) continue;
+      list.forEach(o => { o.unit = o.total / o.n; });
+      if (new Set(list.map(o => o.unit)).size < 3) continue;
+      for (let i = list.length - 1; i > 0; i--) { const j = rnd(i + 1); [list[i], list[j]] = [list[j], list[i]]; }
+      list.forEach((o, i) => { o.id = 'ABC'[i]; o.normal = o.n * base; o.calc = `${o.how} ; ${o.total} ÷ ${o.n} = ${o.unit} ✦ la potion`; });
+      const best = list.reduce((m, o) => (o.unit < m.unit ? o : m));
+      return { day, base, offers: list, best: best.id };
+    }
+    return null;
+  },
+
+  // État du jour du comparateur (une seule réponse et un seul achat par journée de jeu)
+  marketOfferState() {
+    const o = state.market.offer, day = this.bankDayNum();
+    if (o.day !== day) { o.day = day; o.pick = ''; o.bought = false; }
+    return o;
+  },
+
+  // Le joueur désigne l'offre la plus avantageuse : bonne réponse = la plus petite dépense par potion. Compte en proportionnalité.
+  marketOfferPick(id) {
+    const m = this.marketOffers(), o = this.marketOfferState();
+    if (!m || o.pick || !m.offers.some(x => x.id === id)) return null;
+    o.pick = id;
+    const ok = id === m.best;
+    this._dayAnswer(ok, 'propor');
+    this.emit('stateChanged', { areas: ['market'] });
+    return { ok, chosen: m.offers.find(x => x.id === id), best: m.offers.find(x => x.id === m.best) };
+  },
+
+  // Achat de l'offre choisie, au prix annoncé (la gagnante revient moins cher par potion : c'est l'enjeu du choix)
+  marketOfferBuy() {
+    const m = this.marketOffers(), o = this.marketOfferState();
+    if (!m || !o.pick) return { ok: false, msg: 'Choisis d’abord une offre.' };
+    if (o.bought) return { ok: false, msg: 'Tu as déjà acheté une offre aujourd’hui.' };
+    if (!this.marketOpen()) return { ok: false, msg: 'Le Marché est fermé.' };
+    const of = m.offers.find(x => x.id === o.pick), M = CONFIG.MARKET;
+    if (state.market.potions + of.n > M.POTION_MAX) return { ok: false, msg: `Stock de potions plein (${M.POTION_MAX} max) : il te faut de la place pour ${of.n} potions.` };
+    if (state.shards < of.total) return { ok: false, msg: `Il te faut ${Utils.formatNum(of.total)} ✦.` };
+    state.shards -= of.total; state.market.potions += of.n; o.bought = true;
+    this.emit('stateChanged', { areas: ['hud', 'market', 'nav'] });
+    return { ok: true, offer: of, paid: of.total };
+  },
+
   // Achat. opts : { pct } remise appliquée, { type } pour l'Œuf ciblé
   marketBuy(id, opts = {}) {
     const M = CONFIG.MARKET, base = this.marketPrice(id), mk = state.market;

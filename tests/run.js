@@ -1837,6 +1837,36 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   check('Accélération : le bouton ouvre le choix de difficulté et la question passe par EffortBridge', typeof U.openAccelerateChoice === 'function' && /actionType === 'ACCELERATE' && \['easy', 'medium', 'hard'\]/.test(br));
 }
 
+// --- Marché : comparateur d'offres du jour ---
+{
+  const G = T.GameEngine, C = T.CONFIG, st = (Object.assign(T.state(), T.createDefaultState()), T.state());
+  st.teacherMode = false; st.unlocked.market = true;
+  let ok = true, varied = new Set(), minTotalBest = 0, n = 0;
+  for (let d = 1; d <= 300; d++) {
+    const m = G.marketOffers(d);
+    if (!m || m.offers.length !== 3) { ok = false; break; }
+    const units = m.offers.map(o => o.unit), best = m.offers.find(o => o.id === m.best);
+    ok = ok && new Set(units).size === 3 && m.offers.every(o => Number.isInteger(o.total) && Number.isInteger(o.unit) && o.n * o.unit === o.total && o.n <= 5 && o.calc.includes('÷'))
+      && best.unit === Math.min(...units) && new Set(m.offers.map(o => o.form)).size === 3;
+    varied.add(m.best + m.offers.map(o => o.form).join('')); n++;
+    if (best.total === Math.min(...m.offers.map(o => o.total))) minTotalBest++;
+  }
+  check('Offres du jour : 3 offres de formes différentes, prix et prix par potion entiers, une seule meilleure offre (300 jours)', ok);
+  check('Offres du jour : le piège « la moins chère au total » n’est pas toujours la bonne réponse, et l’ordre varie', minTotalBest < n && minTotalBest > 0 && varied.size >= 6, `${minTotalBest}/${n}, ${varied.size} ordres`);
+  const day = G.bankDayNum(), m = G.marketOffers(day), o = G.marketOfferState();
+  check('Offres du jour : mêmes offres toute la journée (déterministe)', JSON.stringify(G.marketOffers(day)) === JSON.stringify(m));
+  st.shards = 100000; st.stats.exercisesTotal = 0; st.market.potions = 0;
+  const wrong = m.offers.find(x => x.id !== m.best).id, r = G.marketOfferPick(wrong), again = G.marketOfferPick(m.best);
+  check('Offres du jour : une seule réponse par jour, comptée dans la proportionnalité', r && !r.ok && again === null && st.stats.exercisesTotal === 1 && st.catStats.propor && st.catStats.propor.total === 1);
+  const b = G.marketOfferBuy(), chosen = m.offers.find(x => x.id === wrong);
+  check('Offres du jour : achat au prix annoncé, un seul par jour', b.ok && b.paid === chosen.total && st.market.potions === chosen.n && st.shards === 100000 - chosen.total && !G.marketOfferBuy().ok);
+  st.market.offer.day = day - 1;
+  check('Offres du jour : nouvelle journée = nouvelle réponse possible', G.marketOfferState().pick === '' && G.marketOfferState().bought === false);
+  const mig = T.Storage._migrateMarket({ offer: { day: 'x', pick: 'Z', bought: 'oui' } }), old = T.Storage._migrateMarket({ reservoir: 1 });
+  check('Offres du jour : ancienne sauvegarde migrée avec des valeurs sûres', mig.offer.day === -1 && mig.offer.pick === '' && mig.offer.bought === false && old.offer.day === -1 && old.reservoir === 1);
+  check('Offres du jour : carte du Marché et fenêtre présentes', typeof T.UI.offersCardHtml === 'function' && typeof T.UI._offerModal === 'function');
+}
+
 // --- Œufs : couvoir en scène + sous-pages ---
 {
   const U = T.UI, src = fs.readFileSync(path.join(root, 'js/8-ui-incubator.js'), 'utf8'), guide = fs.readFileSync(path.join(root, 'js/2-guide.js'), 'utf8');
