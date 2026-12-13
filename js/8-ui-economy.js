@@ -6,23 +6,24 @@
 Object.assign(UI, {
   _ecN(n) { return this._hlN(n); },   // 1 000 (espace fine)
 
+  // Onglet « Dépenses » du Marché : deux tuiles ; les détails s'ouvrent en fenêtre
   economyHtml() {
-    const G = GameEngine, E = CONFIG.ECONOMY, C = E.CONVERT, R = E.ORDER;
+    const G = GameEngine, E = CONFIG.ECONOMY, p = G.convPrice('raw');
+    return this._mkTile('data-action="market" data-do="ord-list"', '📜', 'Commande de spécimen', `dès ${this._ecN(E.ORDER.rare)} ✦`, 'Choisis l’espèce exacte')
+      + this._mkTile('data-action="market" data-do="cv-open"', '⚗️', 'Éclats → Mana', p === null ? 'Limite du jour' : `Brut : ${this._ecN(p)} ✦`, 'Le prix monte à chaque achat');
+  },
+
+  _convModal() {
+    const G = GameEngine, C = CONFIG.ECONOMY.CONVERT;
     const conv = G.CONV_KINDS.map(k => {
       const p = G.convPrice(k), n = C.MAX_PER_DAY - G.convDone(k), ic = k === 'raw' ? '🟢' : '🔵', nm = k === 'raw' ? 'Mana brut' : 'Mana pur';
       return `<button class="btn ${p !== null && state.shards >= p ? 'btn-gold' : 'btn-ghost'}" data-action="market" data-do="cv-buy" data-kind="${k}" ${p === null ? 'disabled' : ''}>${ic} ${nm}<br><small>${p === null ? 'Limite du jour' : `${this._ecN(p)} ✦ · reste ${n}`}</small></button>`;
     }).join('');
-    return `<div class="panel"><div class="panel-header"><div><div class="panel-title">💎 Grosses dépenses</div>
-        <div class="panel-desc">Des Éclats en trop ? Tiki a de quoi les utiliser.</div></div></div>
-      <div class="mk-list">
-        <div class="mk-card"><div class="mk-ic">📜</div>
-          <div class="mk-body"><strong>Commande de spécimen</strong><small>Choisis l’espèce exacte que tu veux, sans attendre l’éclosion.</small>
-            <div class="mk-note">Rare ${this._ecN(R.rare)} ✦ · Épique ${this._ecN(R.epic)} ✦ · Légendaire ${this._ecN(R.legendary)} ✦</div></div>
-          <button class="btn btn-primary" data-action="market" data-do="ord-list">Choisir une espèce</button></div>
-        <div class="mk-card"><div class="mk-ic">⚗️</div>
-          <div class="mk-body"><strong>Éclats → Mana</strong><small>Le Mana ne se gagne pas si facilement ! À chaque achat du jour, le prix augmente de ${C.STEP} % du prix de départ (${this._ecN(C.raw)} ✦ pour du Mana brut, ${this._ecN(C.pure)} ✦ pour du Mana pur), jusqu’à ${C.MAX_PER_DAY} achats par jour.</small></div>
-          <div class="arena-actions" style="grid-column:1/-1;">${conv}</div></div>
-      </div></div>`;
+    this.openModal(`<h2 style="text-align:center;margin-bottom:6px;">⚗️ Éclats → Mana</h2>
+      <p style="text-align:center;margin-bottom:10px;">Le Mana ne se gagne pas si facilement ! À chaque achat du jour, le prix augmente de ${C.STEP} % du prix de départ (${this._ecN(C.raw)} ✦ pour du Mana brut, ${this._ecN(C.pure)} ✦ pour du Mana pur), jusqu’à ${C.MAX_PER_DAY} achats par jour. Tu as ${this._ecN(state.shards)} ✦.</p>
+      <div class="arena-actions" style="margin-bottom:8px;">${conv}</div>
+      <button class="btn btn-ghost" style="width:100%;" id="btn-ord-cancel">Fermer</button>`);
+    this._ordBind();
   },
 
   economyAction(d) {
@@ -31,8 +32,9 @@ Object.assign(UI, {
       const r = G.convBuy(d.kind);
       this.showToast(r.ok ? `⚗️ +1 ${d.kind === 'raw' ? 'Mana brut' : 'Mana pur'} (−${this._ecN(r.paid)} ✦) · il en reste ${r.left} aujourd’hui` : r.msg, r.ok ? 'gold' : 'danger');
       if (r.ok) AudioFX.play('correct');
-      return this.renderMarket();
+      return this._convModal();
     }
+    if (d.do === 'cv-open') return this._convModal();
     if (d.do === 'ord-list') return this._ordList();
     if (d.do === 'ord-ask') return this._ordConfirm(d.id);
     if (d.do === 'ord-buy') {
@@ -70,7 +72,7 @@ Object.assign(UI, {
 
   // Les boutons d'une fenêtre ne passent pas par la délégation du document : on les relie ici
   _ordBind() {
-    document.querySelectorAll('#modal-box [data-action="market"]').forEach(b => b.addEventListener('click', () => this.economyAction({ do: b.dataset.do, id: b.dataset.id })));
+    document.querySelectorAll('#modal-box [data-action="market"]').forEach(b => b.addEventListener('click', () => this.economyAction({ do: b.dataset.do, id: b.dataset.id, kind: b.dataset.kind })));
     const c = document.getElementById('btn-ord-cancel');
     if (c) c.addEventListener('click', () => this.closeModal());
   }

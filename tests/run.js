@@ -1901,6 +1901,18 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   check('Coffres : carte du Marché et fenêtre présentes', typeof T.UI.chestsCardHtml === 'function' && typeof T.UI._chestModal === 'function');
 }
 
+// --- Marché : 3 onglets de tuiles ---
+{
+  const U = T.UI, G = T.GameEngine, st = (Object.assign(T.state(), T.createDefaultState()), T.state()), css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+  st.teacherMode = false; st.unlocked.market = true;
+  const html = {}; for (const tab of ['shop', 'days', 'spend']) { U._mk = tab; html[tab] = U.marketShopHtml(); }
+  const tabs = ['shop', 'days', 'spend'].every(k => html[k].includes('data-do="mk-tab"') && html[k].split('class="mk-tile').length >= 2);
+  check('Marché : 3 onglets (Boutique, Défis, Dépenses) faits de tuiles, plus de longues cartes', tabs && (html.shop.match(/class="mk-tile/g) || []).length === 4 && (html.days.match(/class="mk-tile/g) || []).length === 2 && (html.spend.match(/class="mk-tile/g) || []).length === 2 && !/mk-card/.test(html.shop + html.days + html.spend));
+  check('Marché : chaque tuile ouvre son détail (article, offres, coffres, commande, Mana) et un onglet invalide revient à la Boutique', html.shop.includes('data-do="mk-item"') && html.days.includes('data-do="of-open"') && html.days.includes('data-do="ch-open"') && html.spend.includes('data-do="ord-list"') && html.spend.includes('data-do="cv-open"') && typeof U._mkItemModal === 'function' && typeof U._convModal === 'function' && (U._mk = 'zzz', U.marketShopHtml().includes('mk-tile')));
+  check('Marché : pastille sur Défis tant que l’offre ou le coffre du jour n’est pas joué', (U._mk = 'shop', U.marketShopHtml().includes('tab-badge ready">2<')) && (G.marketOfferPick(G.marketOffers().best), G.marketChestPick(G.marketChests().best), !U.marketShopHtml().includes('tab-badge ready')));
+  check('Marché : styles des tuiles présents (grille 2 colonnes, zone tactile ≥ 44 px)', /\.mk-grid \{[^}]*grid-template-columns: 1fr 1fr/.test(css) && /\.mk-tile \{[^}]*min-height: 1\d\dpx/.test(css));
+}
+
 // --- Œufs : couvoir en scène + sous-pages ---
 {
   const U = T.UI, src = fs.readFileSync(path.join(root, 'js/8-ui-incubator.js'), 'utf8'), guide = fs.readFileSync(path.join(root, 'js/2-guide.js'), 'utf8');

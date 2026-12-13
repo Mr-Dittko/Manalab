@@ -4,40 +4,63 @@
    Aucune règle ici : tout passe par GameEngine.market*.
    ========================================================================== */
 Object.assign(UI, {
-  // Étal du Marché (le village — js/8-ui-village.js — choisit quel écran afficher)
+  // Étal du Marché en 3 onglets courts (UI._mk : shop | days | spend), chacun tient sur un écran : des tuiles, le détail dans une fenêtre
+  _mk: 'shop',
+
+  _mkInfo(id) {
+    const M = CONFIG.MARKET, mk = state.market, sale = GameEngine.marketSale(), it = MARKET_DATA.ITEMS[id], base = GameEngine.marketPrice(id), onSale = !!sale && sale.id === id;
+    let extra = '', short = '';
+    if (id === 'reservoir') { short = base === null ? 'Niveau max' : `Niv. ${mk.reservoir} → ${mk.reservoir + 1}`;
+      extra = base === null ? '<div class="mk-note">✅ Niveau maximal</div>'
+        : `<div class="mk-note">Niveau ${mk.reservoir} → ${mk.reservoir + 1} : capacité ×${(1 + mk.reservoir * M.RESERVOIR_BONUS).toFixed(2).replace('.', ',')} → ×${(1 + (mk.reservoir + 1) * M.RESERVOIR_BONUS).toFixed(2).replace('.', ',')}</div>`; }
+    if (id === 'egg') { short = mk.targetEgg ? `🎯 ${mk.targetEgg} en attente` : 'Type au choix';
+      extra = `<div class="mk-note">${mk.targetEgg ? `🎯 Prochain œuf : ${ARENA_DATA.TYPE_ICON[mk.targetEgg]} ${mk.targetEgg}` : 'Aucun œuf ciblé en attente'}</div>`; }
+    if (id === 'potion') { short = `Stock ${mk.potions}/${M.POTION_MAX}`; extra = `<div class="mk-note">En stock : ${mk.potions} / ${M.POTION_MAX} · soin ${Math.round(M.POTION_HEAL * 100)} % des PV max</div>`; }
+    if (id === 'potion3') { short = `Stock ${mk.potions}/${M.POTION_MAX}`; extra = `<div class="mk-note">Soit ${GameEngine._mkFmt(base / M.LOT_SIZE)} ✦ la potion, au lieu de ${M.PRICES.potion} ✦.</div>`; }
+    const price = base === null ? '—' : onSale ? `<s>${Utils.formatNum(base)} ✦</s> <strong class="mk-sale">−${sale.pct} % : à calculer !</strong>` : `${Utils.formatNum(base)} ✦`;
+    return { it, base, onSale, sale, extra, short, price, label: onSale ? '🧮 Passer à la caisse' : 'Acheter', can: base !== null && state.shards >= base };
+  },
+
+  _mkTile(attrs, ic, name, line1, line2, cls = '', badge = '') {
+    return `<button class="mk-tile ${cls}" ${attrs}>${badge}<span class="mk-tic">${ic}</span><strong>${name}</strong>${line1 ? `<span class="mk-tl">${line1}</span>` : ''}${line2 ? `<small>${line2}</small>` : ''}</button>`;
+  },
+
   marketShopHtml() {
-    const M = CONFIG.MARKET, mk = state.market, sale = GameEngine.marketSale();
-    const cards = MARKET_DATA.ORDER.map(id => {
-      const it = MARKET_DATA.ITEMS[id], base = GameEngine.marketPrice(id), onSale = !!sale && sale.id === id;
-      let extra = '', label = 'Acheter';
-      if (id === 'reservoir') extra = base === null ? '<div class="mk-note">✅ Niveau maximal</div>'
-        : `<div class="mk-note">Niveau ${mk.reservoir} → ${mk.reservoir + 1} : capacité ×${(1 + mk.reservoir * M.RESERVOIR_BONUS).toFixed(2).replace('.', ',')} → ×${(1 + (mk.reservoir + 1) * M.RESERVOIR_BONUS).toFixed(2).replace('.', ',')}</div>`;
-      if (id === 'egg') extra = `<div class="mk-note">${mk.targetEgg ? `🎯 Prochain œuf : ${ARENA_DATA.TYPE_ICON[mk.targetEgg]} ${mk.targetEgg}` : 'Aucun œuf ciblé en attente'}</div>`;
-      if (id === 'potion') extra = `<div class="mk-note">En stock : ${mk.potions} / ${M.POTION_MAX} · soin ${Math.round(M.POTION_HEAL * 100)} % des PV max</div>`;
-      if (id === 'potion3') extra = `<div class="mk-note">Soit ${GameEngine._mkFmt(base / M.LOT_SIZE)} ✦ la potion, au lieu de ${M.PRICES.potion} ✦.</div>`;
-      if (onSale) label = '🧮 Passer à la caisse';
-      const price = base === null ? '—' : onSale ? `<s>${Utils.formatNum(base)} ✦</s> <strong class="mk-sale">−${sale.pct} % : à calculer !</strong>` : `${Utils.formatNum(base)} ✦`;
-      const can = base !== null && state.shards >= base;
-      return `<div class="mk-card ${onSale ? 'sale' : ''}">
-        <div class="mk-ic">${it.icon}</div>
-        <div class="mk-body"><strong>${it.name}</strong>${onSale ? '<span class="pill-new">🏷️ SOLDES</span>' : ''}
-          <small>${it.desc}</small>${extra}<div class="mk-price">${price}</div></div>
-        <button class="btn ${can ? 'btn-gold' : 'btn-ghost'}" data-action="market" data-do="buy" data-id="${id}" ${base === null ? 'disabled' : ''}>${label}</button>
-      </div>`;
-    }).join('');
+    const G = GameEngine, sale = G.marketSale(), tab = ['shop', 'days', 'spend'].includes(this._mk) ? this._mk : 'shop';
+    const undone = (G.marketOffers() && !G.marketOfferState().pick ? 1 : 0) + (G.marketChests() && !G.marketChestState().pick ? 1 : 0);
+    const t = (id, label) => `<button type="button" class="place-tab ${tab === id ? 'active' : ''}" data-action="market" data-do="mk-tab" data-id="${id}" aria-pressed="${tab === id}">${label}</button>`;
+    const bar = `<div class="place-switch ex-sub mk-sub" style="display:flex;">${t('shop', `🛒 Boutique${sale ? ' <span class="tab-badge ready">🏷️</span>' : ''}`)}${t('days', `🧮 Défis${undone ? ` <span class="tab-badge ready">${undone}</span>` : ''}`)}${t('spend', '💎 Dépenses')}</div>`;
+    let body;
+    if (tab === 'days') body = `<div class="mk-grid one">${this.offersCardHtml()}${this.chestsCardHtml()}</div>`;
+    else if (tab === 'spend') body = `<div class="mk-grid one">${this.economyHtml()}</div>`;
+    else body = `<div class="mk-grid">${MARKET_DATA.ORDER.map(id => {
+      const i = this._mkInfo(id);
+      return this._mkTile(`data-action="market" data-do="mk-item" data-id="${id}"`, i.it.icon, i.it.name, i.base === null ? '—' : i.onSale ? `<s>${Utils.formatNum(i.base)}</s> −${i.sale.pct} %` : `${Utils.formatNum(i.base)} ✦`, i.short,
+        `${i.onSale ? 'sale' : ''} ${i.base === null ? 'off' : i.can ? '' : 'poor'}`, i.onSale ? '<span class="pill-new mk-tag">🏷️ SOLDES</span>' : '');
+    }).join('')}</div>`;
     return `<div class="panel">
       <div class="panel-header"><div><div class="panel-title">🛖 Marché ${this.tipBtn('market')}</div>
-        ${sale ? `<div class="panel-desc">🏷️ <strong>−${sale.pct} % sur ${MARKET_DATA.ITEMS[sale.id].name}</strong> : calcule le prix à la caisse.</div>` : ''}</div></div>
-      <div class="mk-list">${cards}${this.offersCardHtml()}${this.chestsCardHtml()}</div></div>${this.economyHtml()}`;
+        ${sale && tab === 'shop' ? `<div class="panel-desc">🏷️ <strong>−${sale.pct} % sur ${MARKET_DATA.ITEMS[sale.id].name}</strong> : calcule le prix à la caisse.</div>` : ''}</div></div>
+      ${bar}${body}</div>`;
+  },
+
+  // Fenêtre d'un article : description, détail, prix, bouton d'achat (la caisse des soldes et le choix du type d'œuf restent inchangés)
+  _mkItemModal(id) {
+    const i = this._mkInfo(id);
+    this.openModal(`<h2 style="text-align:center;margin-bottom:6px;">${i.it.icon} ${i.it.name}</h2>
+      <p style="text-align:center;margin-bottom:8px;">${i.it.desc}</p>${i.extra}
+      <p class="mk-price" style="text-align:center;margin:10px 0;">${i.price}</p>
+      <button class="btn ${i.can ? 'btn-gold' : 'btn-ghost'}" style="width:100%;margin-bottom:6px;" id="btn-mk-buy" ${i.base === null ? 'disabled' : ''}>${i.label}</button>
+      <button class="btn btn-ghost" style="width:100%;" id="btn-mk-cancel">Fermer</button>`);
+    document.getElementById('btn-mk-buy').addEventListener('click', () => { this.closeModal(); this.marketAction({ do: 'buy', id }); });
+    document.getElementById('btn-mk-cancel').addEventListener('click', () => this.closeModal());
   },
 
   // Carte « Offres du jour » (comparateur) : une réponse et un achat par journée de jeu
   offersCardHtml() {
     const m = GameEngine.marketOffers(); if (!m) return '';
-    const o = GameEngine.marketOfferState(), st = o.bought ? '✅ Acheté aujourd’hui' : o.pick ? 'Résultat à voir' : '3 offres à comparer';
-    return `<div class="mk-card"><div class="mk-ic">🧮</div>
-      <div class="mk-body"><strong>Offres du jour</strong><small>Trois offres sur les potions : laquelle revient le moins cher <em>par potion</em> ?</small><div class="mk-note">${st}</div></div>
-      <button class="btn ${o.pick ? 'btn-ghost' : 'btn-gold'}" data-action="market" data-do="of-open">${o.pick ? 'Revoir' : 'Comparer'}</button></div>`;
+    const o = GameEngine.marketOfferState(), st = o.bought ? '✅ Acheté aujourd’hui' : o.pick ? 'Résultat à voir' : 'À comparer';
+    return this._mkTile('data-action="market" data-do="of-open"', '🧮', 'Offres du jour', 'Quelle offre est la moins chère par potion ?', st, o.pick ? '' : 'todo', o.pick ? '' : '<span class="tab-badge ready">!</span>');
   },
 
   offerAction(d) {
@@ -86,10 +109,8 @@ Object.assign(UI, {
   // Carte « Coffres du jour » : une réponse et une ouverture par journée de jeu
   chestsCardHtml() {
     const m = GameEngine.marketChests(); if (!m) return '';
-    const o = GameEngine.marketChestState(), st = o.opened ? (o.win ? '🎉 Jackpot aujourd’hui !' : '✅ Ouvert aujourd’hui') : o.pick ? 'Coffre choisi : à ouvrir' : '3 coffres à comparer';
-    return `<div class="mk-card"><div class="mk-ic">🎁</div>
-      <div class="mk-body"><strong>Coffres du jour</strong><small>Même prix pour trois coffres : lequel rapporte le plus <em>en moyenne</em> ?</small><div class="mk-note">${st}</div></div>
-      <button class="btn ${o.pick ? 'btn-ghost' : 'btn-gold'}" data-action="market" data-do="ch-open">${o.pick ? 'Voir' : 'Comparer'}</button></div>`;
+    const o = GameEngine.marketChestState(), st = o.opened ? (o.win ? '🎉 Jackpot aujourd’hui !' : '✅ Ouvert aujourd’hui') : o.pick ? 'Coffre choisi : à ouvrir' : 'À comparer';
+    return this._mkTile('data-action="market" data-do="ch-open"', '🎁', 'Coffres du jour', 'Quel coffre rapporte le plus en moyenne ?', st, o.pick ? '' : 'todo', o.pick ? '' : '<span class="tab-badge ready">!</span>');
   },
 
   chestAction(d) {
@@ -147,6 +168,8 @@ Object.assign(UI, {
     if (d.do === 'chat') return this.villageChat(d);
     if (d.do.startsWith('bk-')) return this.bankAction(d);
     if (d.do.startsWith('kt-')) return this.kitchenAction(d);
+    if (d.do === 'mk-tab') { this._mk = ['shop', 'days', 'spend'].includes(d.id) ? d.id : 'shop'; return this.renderMarket(); }
+    if (d.do === 'mk-item') return this._mkItemModal(d.id);
     if (d.do.startsWith('of-')) return this.offerAction(d);
     if (d.do.startsWith('ch-')) return this.chestAction(d);
     if (d.do.startsWith('ord-') || d.do.startsWith('cv-')) return this.economyAction(d);
