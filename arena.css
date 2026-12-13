@@ -484,3 +484,8 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .tier-go { flex: 0 0 auto; min-width: 104px; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; padding: 6px 10px; } .tier-go small { font-size: 0.64rem; }
 .ex-head .panel-title { font-size: 1rem; white-space: nowrap; } .ex-head .tip-btn { margin-left: 2px; } .ex-stats .chromatic-badge { padding: 3px 7px; font-size: 0.74rem; }
 .tier-reward { font-size: 0.76rem; }
+
+/* Nids du couvoir (images facultatives) */
+.ip-nest { width: 58px; height: 58px; object-fit: contain; display: block; }
+.ip-nestbox { position: relative; width: 58px; height: 58px; }
+.ip-nestbox .egg-visual { position: absolute; left: 9px; top: 4px; width: 40px; height: 40px; }

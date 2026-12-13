@@ -91,11 +91,11 @@ Object.assign(UI, {
 
   _incPodHtml(inc) {
     if (!inc.unlocked) return `<div class="inc-pod locked"><span class="ip-lock">🔒</span><small>#${inc.id + 1}</small></div>`;
-    if (!inc.egg) return `<div class="inc-pod empty"><span class="ip-plus">＋</span><small>Libre</small></div>`;
+    if (!inc.egg) return `<div class="inc-pod empty"><span class="ip-plus"><img class="ip-nest" src="img/oeufs/nid_vide.webp" alt="" draggable="false" onerror="this.parentNode.textContent='＋'"></span><small>Libre</small></div>`;
     const ready = inc.egg.remainingSec <= 0, pct = Math.min(100, Math.round(((inc.egg.durationSec - inc.egg.remainingSec) / inc.egg.durationSec) * 100));
     return `<div class="incubator-pod inc-pod ${ready ? 'ready' : ''}">
       <span class="biome-pill" data-inc-timer="${inc.id}">${ready ? 'PRÊT !' : Math.ceil(inc.egg.remainingSec) + 's'}</span>
-      <div class="egg-visual ${ready ? 'egg-wobble' : ''}">${Art.egg(inc.egg.overchargeWon, Art.eggStage(pct, ready))}</div>
+      <div class="ip-nestbox"><img class="ip-nest" src="img/oeufs/nid_vide.webp" alt="" draggable="false" onerror="this.remove()"><div class="egg-visual ${ready ? 'egg-wobble' : ''}">${Art.egg(inc.egg.overchargeWon, Art.eggStage(pct, ready))}</div></div>
       <div class="progress-track"><div class="progress-fill" data-inc-bar="${inc.id}" style="width:${pct}%;background:${ready ? 'linear-gradient(90deg,#facc15,#fef08a)' : 'linear-gradient(90deg,#14b8a6,#38bdf8)'};"></div></div>
       ${ready ? `<button class="btn btn-sm btn-gold" data-action="open-hatch-modal" data-inc="${inc.id}">✨ Ouvrir</button>`
         : `<button class="btn btn-sm btn-purple" data-action="accelerate-egg" data-inc="${inc.id}" aria-label="Accélérer avec un Flash-Quiz de 10 secondes">⚡ Accélérer</button>`}</div>`;
@@ -110,7 +110,7 @@ Object.assign(UI, {
     return `<div class="panel">
       <div class="panel-header"><div class="panel-title">🥚 Œufs ${this.tipBtn(D.simple ? 'incubator' : 'mana')}</div>${state.unlocked.producer ? `<span class="chromatic-badge">🌈 Chroma : ${D.chromaPct}%</span>` : ''}</div>
       <div class="ih-scene">
-        <img class="ah-bg" src="img/village/village_dusk_portrait.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">
+        <img class="ah-bg" src="img/oeufs/couvoir_fond.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">
         <div class="ah-shade"></div>
         ${D.simple ? `<div class="proba-bar-wrap ih-odds">${this._incBarHtml(D.odds)}</div>` : ''}
         <div class="ih-mid"><div class="ih-pods">${state.incubators.map(i => this._incPodHtml(i)).join('')}</div>${unlock}</div>

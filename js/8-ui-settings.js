@@ -22,6 +22,7 @@ Object.assign(UI, {
           <button id="set-contrast" class="btn btn-ghost">🌓 Contraste élevé : ${st.contrast ? 'OUI' : 'NON'}</button>
           <button id="set-calm" class="btn btn-ghost">🕊️ Moins d’animations : ${st.calm ? 'OUI' : 'NON'}</button>
           <button id="set-save" class="btn btn-ghost">💾 Sauvegarde (changer d’appareil)${SaveCode.due(state, Date.now(), true) ? ' ⚠️' : ''}</button>
+          <button id="set-update" class="btn btn-ghost">🔄 Mettre à jour le jeu (vider le cache)</button>
           <button id="set-teacher" class="btn btn-ghost">🎓 Mode enseignant</button>
           <button id="set-lab" class="btn btn-ghost">🧪 Atelier de test</button>
           <button id="set-reset" class="btn btn-danger">↺ Nouvelle partie</button>
@@ -36,10 +37,22 @@ Object.assign(UI, {
     on('set-calm', () => { st.calm = !st.calm; this.applySettings(); Storage.save(); this.openSettingsModal(); });
     on('set-contrast', () => { st.contrast = !st.contrast; this.applySettings(); Storage.save(); this.openSettingsModal(); });
     on('set-save', () => this.openSaveModal());
+    on('set-update', () => this.refreshGameCache());
     on('set-teacher', () => this.openTeacherModal());
     on('set-lab', () => this.openTestLab());
     on('set-reset', () => this.openResetConfirmModal());
     on('set-close', () => this.closeModal());
+  },
+
+  // Vide le cache hors-ligne (Service Worker + caches) puis recharge : récupère la dernière version. La partie (localStorage) n'est PAS touchée.
+  async refreshGameCache() {
+    this.showToast('🔄 Mise à jour en cours…', 'gold');
+    try { Storage.save(); } catch (e) {}
+    try {
+      if ('serviceWorker' in navigator) await Promise.all((await navigator.serviceWorker.getRegistrations()).map(r => r.unregister()));
+      if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k)));
+    } catch (e) {}
+    setTimeout(() => location.reload(), 600);
   },
 
   // --- Panneau enseignant (après saisie du code) ---

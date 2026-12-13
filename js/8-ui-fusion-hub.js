@@ -95,7 +95,7 @@ Object.assign(UI, {
     return `<div class="panel">
       <div class="panel-header"><div class="panel-title">🧬 Fusion ${this.tipBtn('fusion')}</div></div>
       <div class="ih-scene fh-scene">
-        <img class="ah-bg" src="img/village/village_dusk_portrait.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">
+        <img class="ah-bg" src="img/fusion/fusion_labo.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">
         <div class="ah-shade"></div>
         <div class="fh-vats">${vat(A)}<span class="fh-plus">＋</span>${vat(B)}</div>
         ${msg ? `<div class="fh-msg">${msg}</div>` : ''}
