@@ -1955,6 +1955,18 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   check('Étoiles : affichage ★★☆ (réserve, fusion, enclos, révélation) et aide de la fusion mise à jour', U.starsHtml(2).includes('★★☆') && U.starsHtml(1).includes('★☆☆') && U.starsHtml(3).includes('★★★') && /★/.test(fs.readFileSync(path.join(root, 'js/2-tips.js'), 'utf8').match(/fusion: \{[^}]*?text: '([^']*)/)[1]) && U.fusionOddsHtml(T.SPECIES.tupa_corail, 1).includes('même'));
 }
 
+// --- Service Worker : mise à jour tolérante + avis de progression ---
+{
+  const swSrc = sw, main = fs.readFileSync(path.join(root, 'js/9-main.js'), 'utf8'), css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+  const inst = swSrc.slice(swSrc.indexOf("addEventListener('install'"), swSrc.indexOf("addEventListener('activate'"));
+  check('Service Worker : les images sont facultatives à l’installation (un seul nouvel essai), les fichiers du jeu restent obligatoires', /isOptional = \(f\) => f\.startsWith\('img\/'\)/.test(swSrc) && inst.includes('if (!isOptional(f)) throw err') && !inst.includes('Promise.allSettled') && inst.includes('skipWaiting'));
+  check('Service Worker : une image demandée en ligne et absente du cache y est ajoutée (mode hors-ligne)', swSrc.includes('c.put(e.request, copy)') && /\\\/img\\\//.test(swSrc));
+  check('Service Worker : la progression (sw-progress) et la fin (sw-ready) sont annoncées à la page', inst.includes("type: 'sw-progress'") && inst.includes("type: 'sw-ready'") && swSrc.includes('includeUncontrolled'));
+  check('Mise à jour : la page affiche « Nouvelle version : n % » puis « prête : touche pour recharger » (seulement si une version existait déjà)', main.includes("m.type === 'sw-progress'") && main.includes("m.type === 'sw-ready'") && main.includes('if (!hadController) return') && /\.sw-pill \{[^}]*min-height: 44px/.test(css));
+  const files = [...swSrc.matchAll(/^\s+"([^"]+)",?$/gm)].map(m => m[1]), imgs = files.filter(f => f.startsWith('img/')), core = files.filter(f => !f.startsWith('img/'));
+  check('Service Worker : fichiers du jeu (obligatoires) et images (facultatives) bien séparés', core.includes('index.html') && core.includes('js/9-main.js') && imgs.length > 100 && core.length > 40 && core.every(f => !f.endsWith('.webp')));
+}
+
 // --- Œufs : couvoir en scène + sous-pages ---
 {
   const U = T.UI, src = fs.readFileSync(path.join(root, 'js/8-ui-incubator.js'), 'utf8'), guide = fs.readFileSync(path.join(root, 'js/2-guide.js'), 'utf8');

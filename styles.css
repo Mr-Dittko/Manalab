@@ -1720,6 +1720,10 @@ html.guide-on .mission-bubble { display: none !important; }
 .arena-log { margin-top: 8px; padding: 8px 10px; display: grid; gap: 3px; font-size: 0.8rem; border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.3); }
 @media (prefers-reduced-motion: reduce) { .arena-atk:active { transform: none; } }
 
+/* Avis de mise à jour du jeu (Service Worker) */
+.sw-pill { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translateX(-50%); z-index: 9999; min-height: 44px; max-width: 92vw; padding: 6px 16px; border-radius: 999px; font: inherit; font-size: 0.82rem; font-weight: 800; color: #fff; background: rgba(8, 28, 44, 0.95); border: 1px solid var(--glass-border); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
+.sw-pill.ready { color: #1b1300; background: linear-gradient(90deg, #facc15, #fde68a); border-color: #facc15; cursor: pointer; }
+
 /* Marché de Tiki */
 .mk-list { display: grid; gap: 10px; }
 .mk-card { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); background: var(--glass-bg); }

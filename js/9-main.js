@@ -66,8 +66,18 @@ window.addEventListener('load', init);
 // Enregistrement du Service Worker (mode hors-ligne PWA) + avis de nouvelle version
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (hadController) UI.showToast('🔄 Nouvelle version installée : recharge la page.', 'gold');
+  // Avis de mise à jour (seulement si une version était déjà installée) : progression du téléchargement, puis « prête, touche pour recharger »
+  let pill = null;
+  const swPill = (text, ready) => {
+    if (!pill) { pill = document.createElement('button'); pill.type = 'button'; pill.className = 'sw-pill'; document.body.appendChild(pill); }
+    pill.textContent = text; pill.classList.toggle('ready', !!ready); pill.disabled = !ready;
+    pill.onclick = ready ? () => location.reload() : null;
+  };
+  navigator.serviceWorker.addEventListener('message', (ev) => {
+    const m = ev.data || {};
+    if (!hadController) return;
+    if (m.type === 'sw-progress' && m.total) swPill(`⬇️ Nouvelle version : ${Math.min(99, Math.round(100 * m.done / m.total))} %`, false);
+    if (m.type === 'sw-ready') swPill('✅ Nouvelle version prête : touche pour recharger', true);
   });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

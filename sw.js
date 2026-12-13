@@ -1,6 +1,6 @@
 /* Service Worker ManaLab — cache hors-ligne complet.
    RÈGLE : incrémenter CACHE_NAME (et CONFIG.BUILD) à chaque ajout/suppression/modification notable de fichier. */
-const CACHE_NAME = 'manalab-cache-v219';
+const CACHE_NAME = 'manalab-cache-v220';
 const FILES = [
   "./",
   "index.html",
@@ -296,10 +296,31 @@ const FILES = [
   "js/9-main.js"
 ];
 
+// Les images (img/) sont facultatives à l'installation : une image qui ne se télécharge pas (réseau faible) n'empêche plus la mise à jour.
+// Elle est ajoutée au cache dès qu'elle est demandée en ligne (voir « fetch ») ; chaque image a un repli SVG dans le jeu.
+const isOptional = (f) => f.startsWith('img/');
+const tell = async (msg) => (await self.clients.matchAll({ includeUncontrolled: true, type: 'window' })).forEach((c) => c.postMessage(msg));
+
 self.addEventListener('install', (e) => {
   // cache: 'reload' : on ignore le cache HTTP du navigateur (GitHub Pages garde ~10 min), sinon une
   // ancienne copie d'un fichier pourrait être figée dans le nouveau cache et casser la mise à jour
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.all(FILES.map((f) => c.add(new Request(f, { cache: 'reload' }))))).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME), total = FILES.length;
+    let done = 0, last = 0;
+    const add = async (f) => {
+      const req = () => new Request(f, { cache: 'reload' });
+      try { await cache.add(req()); }
+      catch (err) {
+        if (!isOptional(f)) throw err;                         // un fichier du jeu manque : on abandonne (l'ancienne version reste)
+        try { await cache.add(req()); } catch (e2) { /* image ignorée : un seul nouvel essai */ }
+      }
+      done++;
+      if (done - last >= 12 || done === total) { last = done; tell({ type: 'sw-progress', done, total }); }   // la page affiche « n % »
+    };
+    await Promise.all(FILES.map(add));
+    await tell({ type: 'sw-ready' });
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (e) => {
@@ -314,6 +335,13 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true })
-      .then((hit) => hit || fetch(e.request).catch(() => caches.match('./index.html')))
+      .then((hit) => hit || fetch(e.request).then((resp) => {
+        // image absente du cache (échec à l'installation) : on la garde pour le mode hors-ligne
+        if (resp.ok && /\/img\//.test(e.request.url) && new URL(e.request.url).origin === self.location.origin) {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
+        }
+        return resp;
+      }).catch(() => caches.match('./index.html')))
   );
 });
