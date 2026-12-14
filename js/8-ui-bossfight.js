@@ -89,15 +89,16 @@ Object.assign(UI, {
       <div class="arena-adv ${b.nextCrit ? 'good' : ''}">${b.nextCrit ? '🎯 Point faible trouvé : ton prochain coup sera critique !' : `⚡ Attaque spéciale du boss dans ${toSpecial} tour${toSpecial > 1 ? 's' : ''}`}</div>`;
   },
 
-  _bossSpecialHtml(f) {
-    const sp = f.boss.pending, ar = this._ar, d = Math.round(sp.dodge * 100);
+  // Choix Parer / Esquiver d'une attaque spéciale annoncée (boss : f.boss.pending ; ennemi d'Arène : f.foePending, action fspecial)
+  _bossSpecialHtml(f, sp = f.boss.pending, act = 'bspecial', who = 'Le boss') {
+    const ar = this._ar, d = Math.round(sp.dodge * 100);
     return `<div class="arena-stats arena-analysis">
       <h3 class="arena-h">⚡ ${sp.name} !</h3>
-      <p class="ac-help">Le boss va frapper très fort : <strong>${sp.dmg} PV</strong> de dégâts. Que fais-tu ?</p>
+      <p class="ac-help">${who} va frapper très fort : <strong>${sp.dmg} PV</strong> de dégâts. Que fais-tu ?</p>
       <div class="arena-atks">
-        <button class="arena-atk" data-action="arena" data-do="bspecial" data-id="parry"><span class="atk-ic">🛡️</span><strong>Parer</strong>
+        <button class="arena-atk" data-action="arena" data-do="${act}" data-id="parry"><span class="atk-ic">🛡️</span><strong>Parer</strong>
           <span class="atk-nums">−${sp.parry} PV, sûr</span>${ar.calc ? `<small class="atk-exp">≈ ${this._fx(sp.expParry)} PV perdus</small>` : ''}</button>
-        <button class="arena-atk" data-action="arena" data-do="bspecial" data-id="dodge"><span class="atk-ic">💨</span><strong>Esquiver</strong>
+        <button class="arena-atk" data-action="arena" data-do="${act}" data-id="dodge"><span class="atk-ic">💨</span><strong>Esquiver</strong>
           <span class="atk-nums">${d} % de ne rien prendre, sinon −${sp.dmg} PV</span>${ar.calc ? `<small class="atk-exp">≈ ${this._fx(sp.expDodge)} PV perdus</small>` : ''}</button>
       </div>
       <small>🔍 Pour choisir : compare les PV perdus en moyenne. Parer : ${sp.dmg} × 50 %. Esquiver : ${sp.dmg} × ${100 - d} %.</small></div>`;

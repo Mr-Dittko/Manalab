@@ -107,6 +107,22 @@ Object.assign(UI, {
       this._asSetHp(side, e.hpAfter, e.hpMax);
       return this._asSleep(650);
     }
+    if (e.t === 'charge') {
+      const call = this._asEl('.as-call'), sc = this._asEl('');
+      if (call && !this._ar.skip) { call.textContent = `⚠️ ${e.name} prépare ${e.special} !`; if (sc) sc.classList.add('calling'); }
+      this._asSnd('fx_ko'); this._asPop('foe', '⚠️ Spéciale !', 'crit');
+      await this._asSleep(1000); if (sc) sc.classList.remove('calling'); return;
+    }
+    if (e.t === 'foespecial') {
+      const call = this._asEl('.as-call'), sc = this._asEl('');
+      if (call && !this._ar.skip) { call.textContent = `⚡ ${e.att} · ${e.name}`; if (sc) sc.classList.add('calling'); }
+      await this._asSleep(600);
+      if (e.dmg > 0) { this._asAnim(sc, [{ transform: 'translate(0,0)' }, { transform: 'translate(-7px,4px)' }, { transform: 'translate(7px,-4px)' }, { transform: 'translate(-4px,0)' }, { transform: 'translate(0,0)' }], 420, { always: true }); this._asPop('me', `💥 −${e.dmg}`, 'crit'); }
+      else this._asPop('me', e.choice === 'parry' ? '🛡️ Paré' : '💨 Esquivé !', 'heal');
+      this._asSetHp('me', e.hpAfter, e.hpMax);
+      if (e.selfHeal) { this._asPop('foe', `+${e.selfHeal} PV`, 'heal'); this._asSetHp('foe', e.foeHpAfter, e.foeHpMax); }
+      await this._asSleep(900); if (sc) sc.classList.remove('calling'); return;
+    }
     if (e.t === 'reflect') { this._asPop('foe', `🌵 −${e.amount}`, 'dmg'); this._asSetHp('foe', e.hpAfter, e.hpMax); return this._asSleep(650); }
     if (e.t === 'stunned') { this._asPop(side, '😴 Étourdi !', 'miss'); return this._asSleep(800); }
     if (e.t === 'enter' || e.t === 'swap') return this._asEnter(e, side, dead);

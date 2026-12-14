@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 233, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 234, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -166,6 +166,9 @@ const CONFIG = {
     // Marin : coup + givre ; Flore : soigne l'équipe + poison. Dégâts = puissance × DMG (touche toujours).
     SPECIAL: { LEVEL: 5, CHARGE: 3, FAIL: { Faune: 0.4, Marin: 0.6, Flore: 0.6 }, DMG: { Faune: 3.5, Marin: 3 }, HEAL_PCT: 0.35 },
     ENEMY_LEVEL: { easy: [1, 2], medium: [2, 4], hard: [3, 6] }, // niveau des ennemis (mêmes bonus que les tiens)
+    // Spéciale ennemie (niveau ≥ SPECIAL.LEVEL, jauge pleine, 1 fois) : annoncée, tu choisis Parer (dégâts × PARRY, sûr) ou Esquiver (une chance de tout éviter).
+    // Dégâts = puissance × DMG[type] × DMG_MULT (0,8 : l'ennemi n'a pas de question de maths). Marin gèle, Flore empoisonne (si tu encaisses plein tarif) et se soigne.
+    ENEMY_SPECIAL: { DMG_MULT: 0.8, DMG: { Faune: 3.5, Marin: 3, Flore: 2.5 }, PARRY: 0.5, DODGE: [0.4, 0.5, 0.6], SELF_HEAL: 0.2 },
     ENEMY_COUNT: { easy: 2, medium: 2, hard: 3 },
     ENEMY_RARITY: { easy: { common: 80, rare: 20 }, medium: { common: 35, rare: 55, epic: 10 }, hard: { rare: 35, epic: 55, legendary: 10 } },
     ENEMY_AI: { easy: { sure: 50, std: 35, risky: 15 }, medium: { sure: 30, std: 40, risky: 30 }, hard: { sure: 20, std: 40, risky: 40 } },

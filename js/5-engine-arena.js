@@ -236,7 +236,7 @@ Object.assign(GameEngine, {
   // Renvoie la liste d'événements du tour (le joueur, puis l'ennemi s'il est encore debout)
   arenaTurn(fight, action) {
     const ev = [];
-    if (fight.over || (fight.boss && fight.boss.pending)) return ev; // boss : une attaque spéciale attend ton choix
+    if (fight.over || (fight.boss && fight.boss.pending) || fight.foePending) return ev; // une attaque spéciale (boss ou ennemi) attend ton choix
     fight.turns++;
     if (action.type === 'swap') {
       const t = fight.team[action.index];
@@ -310,7 +310,7 @@ Object.assign(GameEngine, {
     const dmg = hit ? info.dmg * (crit ? CONFIG.ARENA.CRIT_MULT : 1) : 0;
     const defIdx = me ? fight.foeFront : fight.front, hpBefore = def.hp;
     def.hp = Math.max(0, def.hp - dmg);
-    if (!me && hit && def.hp > 0) def.charge = Math.min(CONFIG.ARENA.SPECIAL.CHARGE, (def.charge || 0) + 1); // coup reçu : la jauge de spéciale monte
+    if (hit && def.hp > 0) def.charge = Math.min(CONFIG.ARENA.SPECIAL.CHARGE, (def.charge || 0) + 1); // coup reçu : la jauge de spéciale monte
     if (me) {
       fight.tries++; if (hit) fight.hits++;
       fight.expHits += info.hit; fight.dmgDealt += dmg; fight.boostActive = false;

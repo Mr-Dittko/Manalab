@@ -112,9 +112,14 @@ Object.assign(GameEngine, {
       ev.push({ t: 'stunned', side: 'foe', name: foe.name });
       return;
     }
+    if (this.arenaFoeSpecialReady(fight)) { // il annonce sa spéciale : tu choisiras Parer ou Esquiver avant qu'elle ne frappe
+      fight.foePending = this._arenaFoePrepareSpecial(fight); foe.specialUsed = true; foe.charge = 0;
+      ev.push({ t: 'charge', side: 'foe', name: foe.name, special: fight.foePending.name, idx: fight.foeFront });
+      return;
+    }
     const tech = this._arenaFoeTech(fight);
-    if (tech) { this._arenaTech(fight, tech, ev, 'foe'); return; }
-    this._arenaStrike(fight, 'foe', this._arenaFoeChoice(fight), ev);
+    if (tech) this._arenaTech(fight, tech, ev, 'foe'); else this._arenaStrike(fight, 'foe', this._arenaFoeChoice(fight), ev);
+    if (foe.hp > 0) foe.charge = Math.min(CONFIG.ARENA.SPECIAL.CHARGE, (foe.charge || 0) + 1); // agir remplit sa jauge
   },
 
   // Fin de tour : dégâts progressifs (brûlure, poison) sur les créatures du devant, puis on use les durées
@@ -181,5 +186,44 @@ Object.assign(GameEngine, {
     ev.push(e);
     if (foe.hp <= 0) this._arenaKoAdvance(fight, 'foe', fight.foeFront, ev);
     return true;
+  }
+});
+
+/* --- Spéciale des ennemis : annoncée (Parer ou Esquiver, comme les boss), niveau ≥ 5, une fois par ennemi --- */
+Object.assign(GameEngine, {
+  arenaFoeSpecialReady(fight) {
+    const foe = fight.foes[fight.foeFront], S = CONFIG.ARENA.SPECIAL;
+    return !!(!fight.boss && foe && foe.hp > 0 && (foe.level || 1) >= S.LEVEL && !foe.specialUsed && (foe.charge || 0) >= S.CHARGE && !fight.foePending);
+  },
+
+  _arenaFoePrepareSpecial(fight) {
+    const E = CONFIG.ARENA.ENEMY_SPECIAL, foe = fight.foes[fight.foeFront], def = fight.team[fight.front];
+    const dodge = E.DODGE[Math.floor(this._arenaRng() * E.DODGE.length)];
+    let dmg = foe.power * E.DMG[foe.type] * E.DMG_MULT * this.arenaTypeMult(foe.type, def.type);
+    if (foe.type !== 'Faune') dmg *= this.defenseFactor(def); // seule la Faune ignore la défense
+    dmg = Math.max(1, Math.round(dmg));
+    const parry = Math.round(dmg * E.PARRY);
+    return { name: ARENA_DATA.SPECIAL[foe.type].name, type: foe.type, dmg, parry, dodge, expParry: parry, expDodge: Math.round(dmg * (1 - dodge) * 10) / 10, best: dodge > E.PARRY ? 'dodge' : 'parry', foeIdx: fight.foeFront };
+  },
+
+  // choice : 'parry' | 'dodge'. Renvoie les événements joués.
+  arenaFoeSpecialChoice(fight, choice) {
+    const sp = fight.foePending, ev = [];
+    if (!sp || fight.over) return ev;
+    fight.foePending = null;
+    const E = CONFIG.ARENA.ENEMY_SPECIAL, foe = fight.foes[sp.foeIdx], def = fight.team[fight.front];
+    const dodged = choice === 'dodge' && this._arenaRng() < sp.dodge;
+    const dmg = choice === 'parry' ? sp.parry : dodged ? 0 : sp.dmg, hpBefore = def.hp;
+    def.hp = Math.max(0, def.hp - dmg);
+    const e = { t: 'foespecial', side: 'foe', att: foe.name, name: sp.name, type: sp.type, choice, dodged, dmg, def: def.name, defIdx: fight.front, hpBefore, hpAfter: def.hp, hpMax: def.hpMax, status: null, selfHeal: 0 };
+    if (choice === 'dodge' && !dodged && dmg > 0 && def.hp > 0) { // plein tarif : le statut s'applique
+      const id = sp.type === 'Marin' ? 'frost' : sp.type === 'Flore' ? 'poison' : null;
+      if (id && !this.fxGet(def, id)) { def.fx.push({ id, turns: CONFIG.ARENA.TECH[id].turns, n: 0 }); e.status = id; }
+    }
+    if (sp.type === 'Flore' && foe.hp > 0) { const a = Math.min(foe.hpMax - foe.hp, Math.round(foe.hpMax * E.SELF_HEAL)); foe.hp += a; e.selfHeal = a; e.foeHpAfter = foe.hp; e.foeHpMax = foe.hpMax; }
+    ev.push(e);
+    if (def.hp <= 0) this._arenaKoAdvance(fight, 'me', fight.front, ev);
+    if (fight.over) this._arenaFinish(fight);
+    return ev;
   }
 });

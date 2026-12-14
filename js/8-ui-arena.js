@@ -71,7 +71,7 @@ Object.assign(UI, {
         <strong>${ARENA_DATA.DIFF_LABEL[d]}</strong><small>${A.ENEMY_COUNT[d]} ennemi${A.ENEMY_COUNT[d] > 1 ? 's' : ''}</small>
         <small>−${Utils.formatNum(GameEngine.arenaCost(ar.biome, d))} / +${Utils.formatNum(GameEngine.arenaReward(ar.biome, d))} ✦</small></button>`).join('');
     const foes = ar.foes.map(f => `<div class="arena-foe-mini"><div class="afm-fig">${art(f)}</div>
-      <strong>${f.name}</strong><small>${this.starsHtml(f.stars)}</small><small>${ARENA_DATA.TYPE_ICON[f.type] || ''} ${f.type} · Niv.${f.level}</small><small>⚔️ ${f.power}</small><small>⚡ ${f.speed} · 🛡️ ${f.defense}</small>${f.techs.length ? `<small title="Techniques">✨ ${f.techs.map(id => ARENA_DATA.TECH[id].icon).join(' ')}</small>` : ''}</div>`).join('');
+      <strong>${f.name}</strong><small>${this.starsHtml(f.stars)}</small><small>${ARENA_DATA.TYPE_ICON[f.type] || ''} ${f.type} · Niv.${f.level}</small><small>⚔️ ${f.power}</small><small>⚡ ${f.speed} · 🛡️ ${f.defense}</small>${f.techs.length ? `<small title="Techniques">✨ ${f.techs.map(id => ARENA_DATA.TECH[id].icon).join(' ')}</small>` : ''}${f.level >= CONFIG.ARENA.SPECIAL.LEVEL ? '<small>🌟 Spéciale</small>' : ''}</div>`).join('');
     const { slots, cards } = this._arenaTeamHtml(roster, team);
     // Accueil en scène (js/8-ui-arena-hub.js) + 3 sous-pages courtes : terrain/adversaires, équipe, plan de bataille
     const parts = {
@@ -102,6 +102,8 @@ Object.assign(UI, {
     if (e.t === 'tech') { const d = ARENA_DATA.TECH[e.id]; return `${ic} ${e.att} · ${d.icon} ${d.name} (${Math.round(e.chance * 100)} %) : ${e.hit ? (e.dmg ? `${e.def} est touché ! −${e.dmg} PV` : d.target === 'self' ? 'réussi !' : `${e.def} est touché !`) : 'raté…'}`; }
     if (e.t === 'special') { const d = ARENA_DATA.SPECIAL[e.type]; return `✨ ${e.att} · ${d.icon} ${d.name}${e.ok ? '' : ' (effet réduit)'} : ${e.type === 'Flore' ? (e.healed.length ? `l'équipe récupère ${e.healed.map(h => h.amount).reduce((a, b) => a + b, 0)} PV` : 'équipe déjà en forme') : `−${e.dmg} PV`}${e.status ? ` · ${ARENA_DATA.TECH[e.status].icon} ${ARENA_DATA.TECH[e.status].name}` : ''}`; }
     if (e.t === 'dot') return `${ARENA_DATA.TECH[e.kinds[0]].icon} ${e.name} perd ${e.amount} PV.`;
+    if (e.t === 'charge') return `⚠️ ${e.name} prépare ${e.special} !`;
+    if (e.t === 'foespecial') return `⚡ ${e.att} · ${e.name}${e.choice === 'parry' ? ' (paré)' : e.dodged ? ' (esquivé)' : ''} : ${e.dmg > 0 ? `−${e.dmg} PV` : 'aucun dégât'}${e.status ? ` · ${ARENA_DATA.TECH[e.status].icon} ${ARENA_DATA.TECH[e.status].name}` : ''}${e.selfHeal ? ` · se soigne de ${e.selfHeal} PV` : ''}`;
     if (e.t === 'reflect') return `🌵 ${e.name} subit ${e.amount} PV de contre-coup.`;
     if (e.t === 'stunned') return `😴 ${e.name} est étourdi : il passe son tour !`;
     if (e.t === 'rage') return e.phase ? `${e.label} : ${e.name} devient ${e.to} (phase ${e.phase}/3) !` : `🔥 ${e.name} entre en RAGE : il devient ${e.to} !`;
@@ -146,8 +148,9 @@ Object.assign(UI, {
   },
 
   // Joue un tour (moteur) puis l'animation, puis l'écran final
-  _arenaRunTurn(action) {
-    const ar = this._ar, ev = GameEngine.arenaTurn(ar.fight, action);
+  _arenaRunTurn(action) { this._arenaPlayEvents(GameEngine.arenaTurn(this._ar.fight, action)); },
+  _arenaPlayEvents(ev) {
+    const ar = this._ar;
     ar.events.push(...ev);
     this.arenaPlay(ev).then(() => (ar.fight && ar.fight.over ? this.arenaFinale(ar.fight.won) : null)).then(() => {
       if (ar.fight && ar.fight.over) ar.view = 'result';
@@ -163,6 +166,7 @@ Object.assign(UI, {
     const banner = plan + (mult > 1 ? `<div class="arena-adv good">🔥 Avantage de type +${pct} %</div>`
       : mult < 1 ? `<div class="arena-adv bad">❄️ Désavantage de type −${pct} %</div>` : '');
     const stunNote = !f.boss && GameEngine.fxGet(me, 'stun') ? `<div class="arena-adv bad">😴 ${me.name} est étourdi : s’il attaque, il passe son tour (change de créature pour y échapper)</div>` : '';
+    const fs = !f.boss && !f.foePending && (foe.level || 1) >= CONFIG.ARENA.SPECIAL.LEVEL && !foe.specialUsed ? `<div class="arena-adv bad">⚠️ ${foe.name} a une spéciale (${ARENA_DATA.SPECIAL[foe.type].name}) : ${'●'.repeat(Math.min(foe.charge || 0, CONFIG.ARENA.SPECIAL.CHARGE))}${'○'.repeat(Math.max(0, CONFIG.ARENA.SPECIAL.CHARGE - (foe.charge || 0)))}</div>` : '';
     const first = GameEngine.arenaFoeFirst(f), order = f.boss ? '' : `<div class="arena-adv ${first ? 'bad' : 'good'}">⚡ ${first ? 'Il frappe en premier' : 'Tu frappes en premier'} (${Math.round(GameEngine.effSpeed(me))} contre ${Math.round(GameEngine.effSpeed(foe))}) · 🛡️ il encaisse ${Math.round(GameEngine.defenseFactor(foe) * 100)} %</div>`;
     const atks = ARENA_DATA.ATTACK_ORDER.map(id => {
       const info = GameEngine.arenaAttackInfo(me, foe, id, { bonus: f.bonus, boost: f.boostActive, crit: f.crit });
@@ -193,18 +197,18 @@ Object.assign(UI, {
     const why = ar.calc && lastMine ? `<div class="why-box">🔍 <strong>${ARENA_DATA.ATTACKS[lastMine.attackId].names[lastMine.attType]}</strong> : ${Math.round(lastMine.info.hit * 100)} % × ${lastMine.info.dmg} dégâts = ${this._fx(lastMine.info.hit * lastMine.info.dmg)} en moyenne par coup${lastMine.info.crit ? ' (hors critique)' : ''}.</div>` : '';
     return `
       ${this._arenaScene(f, me, foe)}
-      ${banner}${order}${stunNote}
+      ${banner}${order}${stunNote}${fs}
       ${f.boss ? this._bossPanel(f) : ''}
-      <div class="arena-atks${showTech ? ' techs' : ''}">${f.boss && f.boss.pending ? '' : showTech ? techs : atks}</div>
-      ${special}
-      <div class="arena-actions compact">
+      ${f.foePending ? this._bossSpecialHtml(f, f.foePending, 'fspecial', foe.name) : `<div class="arena-atks${showTech ? ' techs' : ''}">${f.boss && f.boss.pending ? '' : showTech ? techs : atks}</div>`}
+      ${f.foePending ? '' : special}
+      <div class="arena-actions compact"${f.foePending ? ' hidden' : ''}>
         ${f.boss || !techs ? '' : `<button class="btn btn-sm btn-ghost ${showTech ? 'on' : ''}" data-action="arena" data-do="techs" aria-pressed="${!!showTech}">${showTech ? '⚔️ Attaques' : '✨ Techniques'}</button>`}
         <button class="btn btn-sm btn-ghost ${ar.calc ? 'on' : ''}" data-action="arena" data-do="calc" aria-label="Afficher ou masquer l’espérance de dégâts" aria-pressed="${!!ar.calc}">🔍 Calcul</button>
         <button class="btn btn-sm btn-purple" data-action="arena" data-do="boost" aria-label="Concentration : plus de précision au prochain coup" ${f.boosts > 0 && !f.boostActive ? '' : 'disabled'}>🎯 ×${f.boosts} ${f.boostActive ? '✓' : ''}</button>
         <button class="btn btn-sm btn-ghost" data-action="arena" data-do="potion" aria-label="Potion de soin" ${state.market.potions > 0 && me.hp < me.hpMax ? '' : 'disabled'}>🧪 ×${state.market.potions}</button>
         <button class="btn btn-sm btn-ghost" data-action="arena" data-do="quit" aria-label="Abandonner le combat">🏳️</button>
       </div>
-      ${bench ? `<div class="arena-benchrow"><small>🔄 Changer ${f.boss && f.boss.freeSwap ? '(<strong>gratuit</strong> : analyse réussie !)' : '(prend ton tour)'}</small>${bench}</div>` : ''}
+      ${bench && !f.foePending ? `<div class="arena-benchrow"><small>🔄 Changer ${f.boss && f.boss.freeSwap ? '(<strong>gratuit</strong> : analyse réussie !)' : '(prend ton tour)'}</small>${bench}</div>` : ''}
       ${why}
       <div class="arena-log">${ar.events.slice(-2).map(e => `<div>${this._arenaLine(e)}</div>`).join('') || '<div>Choisis ton attaque !</div>'}</div>`;
   },
@@ -291,6 +295,7 @@ Object.assign(UI, {
         if (d.do === 'tech') ar.techOpen = false;
         this._arenaRunTurn(d.do === 'swap' ? { type: 'swap', index: Number(d.id) } : d.do === 'potion' ? { type: 'potion' } : d.do === 'tech' ? { type: 'tech', id: d.id } : { type: 'attack', id: d.id });
         return;
+      case 'fspecial': if (ar.fight && ar.fight.foePending) this._arenaPlayEvents(GameEngine.arenaFoeSpecialChoice(ar.fight, d.id)); return;
       case 'special': {
         const me = ar.fight.team[ar.fight.front];
         if (!GameEngine.arenaSpecialInfo(ar.fight, me).ok) return;
