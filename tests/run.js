@@ -971,6 +971,13 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Atelier : tous les points de reprise se construisent, survivent à la migration et laissent l\'état global intact', T.TestLab.PRESETS.every(p => {
     const before = T.state(), s = T.TestLab.build(p.id), m = T.Storage.migrate(JSON.parse(JSON.stringify(s)));
     return T.state() === before && s && m.version === s.version && m.travel && !m.teacherMode && JSON.stringify(m.bosses) === JSON.stringify(s.bosses) && JSON.stringify(m.travel.done) === JSON.stringify(s.travel.done); }));
+  check('Atelier : la Ménagerie donne 3 types × 4 raretés × 4 versions (étoiles/niveaux), jouables en Arène', (() => {
+    const s = T.TestLab.build('menagerie'), sps = Object.values(s.specimens), G2 = T.GameEngine;
+    const prev = T.state(); let ok = sps.length >= 48 && sps.length <= 49;
+    const lv = sp => G2.levelOf(sp);
+    ok = ok && sps.some(sp => sp.stars === 3 && sp.xp === G2.levelXpTotal(10)) && new Set(sps.map(sp => T.SPECIES[sp.speciesId].rarity)).size === 4 && new Set(sps.map(sp => T.SPECIES[sp.speciesId].type)).size === 3;
+    ok = ok && sps.filter(sp => sp.stars === 1 && (sp.xp || 0) === G2.levelXpTotal(5)).every(sp => lv(sp) === 5) && sps.every(sp => lv(sp) <= G2.levelCap(sp.stars));
+    return ok && T.state() === prev; })());
   check('Atelier : les points de reprise gardent les règles actives (mode enseignant éteint, Traversée à faire quand il le faut)', (() => {
     const get = id => { const s = T.TestLab.build(id); return T.Storage.migrate(JSON.parse(JSON.stringify(s))); };
     return T.TestLab.PRESETS.every(p => !get(p.id).teacherMode) && get('forest_route').bosses.lagoon && !get('forest_route').travel.done.forest && get('plain_route').bosses.forest && !get('plain_route').travel.done.plain

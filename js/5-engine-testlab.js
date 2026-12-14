@@ -13,6 +13,8 @@
 const TestLab = {
   PRESETS: [
     { id: 'hatchlab', icon: '📒', label: 'Carnet d\'éclosions', desc: 'Éclosions instantanées, Mana et Éclats illimités (rechargés à chaque œuf), 3 incubateurs, carnet ouvert : tester les probabilités à volonté.', guide: null, unlimited: true, steps: ['hatchLab'] },
+    { id: 'menagerie', icon: '🦁', label: 'Ménagerie de test (niveaux et étoiles)', desc: 'Les 3 types × 4 raretés, chacun en ★1 niv. 1, ★1 niv. 5, ★★ niv. 8 et ★★★ niv. 10, tous les biomes d\'Arène ouverts, ressources illimitées : tester techniques, spéciales par rareté et équilibrage.', guide: null, unlimited: true,
+      steps: ['player', 'lagoonDone', 'forestOpen', 'forestDone', 'plainOpen', 'plainDone', 'volcanoOpen', 'menagerie'] },
     { id: 'new', icon: '🌱', label: 'Nouveau compte', desc: 'Le vrai départ : un élève qui découvre le jeu.', guide: undefined, steps: [] },
     { id: 'lagoon_ready', icon: '🌊', label: 'Boss du Lagon prêt', desc: 'Toutes les conditions du boss remplies, équipe de 6 créatures.', guide: 'c4_guardian', steps: ['player', 'lagoonTeam', 'meetLagoon'] },
     { id: 'forest_camp', icon: '⛺', label: 'Forêt : clairière et campement', desc: 'Forêt ouverte : scène à 4 lieux (Banian, nids, campement, échelle de corde). Le plan du camp se joue une fois par journée.', guide: null,
@@ -92,6 +94,18 @@ const TestLab = {
     s.stats.eggsHatched = CONFIG.HATCH_LOG.UNLOCK_AT; s.seenTips.hatchlog = true;
     s.incubators.forEach(i => { i.unlocked = true; });
     s.shards = this.LAB_SHARDS; s.totalShardsEarned = this.LAB_SHARDS; s.mana = { raw: this.LAB_MANA, pure: this.LAB_MANA, prismatic: this.LAB_MANA };
+  },
+
+  // Un représentant de chaque type et rareté, en 4 versions (étoiles, niveau) pour tester l'Arène
+  _menagerie(s) {
+    this._hatchLab(s);
+    const list = Object.values(SPECIES).filter(d => !d.companionOnly && !d.ritualOnly && !d.fusionOnly);
+    const VERSIONS = [[1, 1], [1, 5], [2, 8], [3, 10]];
+    for (const type of ['Faune', 'Marin', 'Flore']) for (const rarity of ['common', 'rare', 'epic', 'legendary']) {
+      const d = list.find(x => x.type === type && x.rarity === rarity);
+      if (!d) continue;
+      for (const [stars, level] of VERSIONS) { const sp = GameEngine.createSpecimen(d.id, false, stars); sp.xp = GameEngine.levelXpTotal(level); }
+    }
   },
 
   _bankLab(s) { this._player(s); s.shards = 3000; s.totalShardsEarned = Math.max(s.totalShardsEarned, 3000); s.unlocked.market = true; },
