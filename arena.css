@@ -527,3 +527,5 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .inc-pod.empty { flex-direction: column-reverse; justify-content: flex-start; }
 .inc-pod > .biome-pill { order: 1; } .inc-pod > .btn { order: 2; } .inc-pod > .progress-track { order: 3; } .inc-pod > .ip-nestbox { order: 4; }
 .res-special { text-align: center; line-height: 1.3; }
+/* Alcôves vides : même hauteur qu'avec un œuf, pour que les nids restent posés sur les socles */
+.inc-pod { min-height: 165px; }
