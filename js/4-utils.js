@@ -182,6 +182,20 @@ const AudioFX = {
   play(id) {
     try {
       switch (id) {
+        // Scènes de fin (js/8-ui-cinematic.js)
+        case 'cine_rumble':
+          this._noise(1.4, 0.16, 0, 320); this._tone(62, 1.3, 'sawtooth', 0.1, 0, 38);
+          break;
+        case 'cine_chime':
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this._tone(f, 0.9, 'sine', 0.09, i * 0.14));
+          break;
+        case 'cine_calm':
+          [392, 493.88, 587.33].forEach((f, i) => this._tone(f, 2.2, 'sine', 0.07, i * 0.12));
+          this._tone(196, 2.4, 'triangle', 0.05, 0);
+          break;
+        case 'cine_grow':
+          this._tone(262, 1.2, 'sine', 0.08, 0, 523); this._tone(784, 0.5, 'triangle', 0.07, 0.9); this._tone(1047, 0.7, 'triangle', 0.07, 1.1);
+          break;
         case 'click':
           this._tone(540, 0.06, 'sine', 0.06, 0, 720);
           break;

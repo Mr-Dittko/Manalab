@@ -2120,6 +2120,15 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     let html = ''; const old = U.openModal; U.openModal = h => { html = h; }; U._kt.type = 'Faune'; U.showKitchenResult({ ...res, n: 2 }); U.openModal = old;
     const main = U.kitchenHtml();
     return res.ok && res.fedList.length === 2 && res.fedList[0].to > res.fedList[0].from && /Ration parfaite/.test(html) && /kf-pet/.test(html) && /<details class="kf-calc">/.test(html) && !/Il fallait/.test(main) && /kt-recipe/.test(main) && /kt-groups/.test(main); })());
+  check('Fins animées : Gardien apaisé, germes, 3 fins, générique (scènes montables, branchées sur le déroulé, hors-ligne)', (() => {
+    const U = T.UI, st = T.state(); Object.assign(st, T.createDefaultState()); st.teacherMode = true;
+    let ok = ['cineGuardianCalm', 'cinePlant', 'cineSecret'].every(f => !!U[f]() && true);
+    ok = ok && !!U.cineEnd('keep') && !!U.cineEnd('return') && !!U.showEndCredits('keep');
+    const S = U._endStats(); ok = ok && S.speciesTotal === T.SPECIES_LIST.length && typeof S.answers === 'number';
+    const src = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8'), end = src('js/8-ui-ending.js'), bf = src('js/8-ui-bossfight.js');
+    ok = ok && /cinePlant\(/.test(end) && /cineEnd\(b\.dataset\.choice/.test(end) && /showEndCredits\(/.test(end) && /cineSecret\(/.test(end) && /cineGuardianCalm\(/.test(bf) && /f\.biome === 'final' && r\.first/.test(bf);
+    ok = ok && /Revoir la fin/.test(end) && /prefers-reduced-motion/.test(src('cinematic.css')) && /cinematic\.css/.test(src('sw.js'));
+    return ok; })());
   check('Techniques ennemies : au lieu d\'attaquer (selon la difficulté), jamais contre un boss, effets sur toi (brûlure, étourdissement qui te fait passer ton tour)', (() => {
     const mkF = (n, extra = {}) => ({ name: n, type: 'Faune', level: 3, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: [], fx: [], healUsed: 0, charge: 0, specialUsed: false, ...extra });
     const mk = (foeExtra = {}, diff = 'hard') => ({ boss: null, team: [mkF('a', { speed: 20 })], foes: [mkF('e', { techs: ['burn', 'stun'], ...foeExtra })], front: 0, foeFront: 0, fought: [], diff, bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });

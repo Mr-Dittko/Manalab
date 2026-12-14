@@ -26,6 +26,12 @@ Object.assign(UI, {
     document.getElementById('end-plant').addEventListener('click', () => {
       GameEngine.plantGerms();
       Storage.save();
+      this.closeModal();
+      this.cinePlant(() => this._plantedModal());
+    });
+  },
+
+  _plantedModal() {
       const f = this._fragment('end_planted');
       this._endingBox(`
         <span class="chromatic-badge">🌟 ÉCOSYSTÈME STABLE</span>
@@ -33,7 +39,6 @@ Object.assign(UI, {
         <p class="meteor-text">${f.text}</p>
         <button id="end-next" class="btn btn-lg btn-primary" style="width:100%;">Décider de l’avenir du Mana</button>`);
       document.getElementById('end-next').addEventListener('click', () => this.showEndingChoice());
-    });
   },
 
   showEndingChoice() {
@@ -47,7 +52,8 @@ Object.assign(UI, {
       GameEngine.chooseEnding(b.dataset.choice);
       Storage.save();
       this.markDirty(['hud', 'nav', 'map', 'journal']);
-      this.showEpilogue(true);
+      this.closeModal();
+      this.cineEnd(b.dataset.choice, () => this.showEndCredits(b.dataset.choice, () => this.showEpilogue(true)));
     }));
   },
 
@@ -65,10 +71,14 @@ Object.assign(UI, {
       <p class="help-sub">Tu peux continuer à jouer : compléter le ManaDex, chercher les Chromatiques, rejouer les boss.</p>
       ${secretBtn}
       <div class="story-actions">
+        <button id="end-replay" class="btn btn-ghost">🎬 Revoir la fin</button>
+        <button id="end-credits" class="btn btn-ghost">📜 Ton parcours</button>
         <button id="end-journal" class="btn btn-ghost">📖 Journal</button>
         <button id="end-close" class="btn btn-primary">Continuer</button>
       </div>`);
     document.getElementById('end-close').addEventListener('click', () => { this.closeModal(); this.renderDirty(); });
+    document.getElementById('end-replay').addEventListener('click', () => this.cineEnd(e.choice, () => {}));
+    document.getElementById('end-credits').addEventListener('click', () => this.showEndCredits(e.choice, () => {}));
     document.getElementById('end-journal').addEventListener('click', () => { this.closeModal(); this.goToTab('journal'); });
     const sb = document.getElementById('end-secret');
     if (sb) sb.addEventListener('click', () => (e.secret ? this.showSecretEnd(false) : this.runSecret(0, 0, [])));
@@ -125,13 +135,16 @@ Object.assign(UI, {
   },
 
   showSecretEnd(fresh) {
+    if (fresh && !this._secretCine) { this._secretCine = true; this.closeModal(); return this.cineSecret(() => { this._secretCine = false; this.showEndCredits('secret', () => this.showSecretEnd(false, true)); }); }
     const f = this._fragment('end_secret');
     this._endingBox(`
       <div class="meteor-stone big">📡</div>
       ${fresh ? '<span class="chromatic-badge">🌟 FIN CACHÉE</span>' : ''}
       <h2 style="margin-top:10px;">${f.title}</h2>
       <p class="meteor-text">${f.text}</p>
+      <button id="end-replay" class="btn btn-ghost" style="width:100%;margin-bottom:6px;">🎬 Revoir la scène</button>
       <button id="end-close" class="btn btn-primary" style="width:100%;">Continuer</button>`);
+    document.getElementById('end-replay').addEventListener('click', () => this.cineSecret(() => {}));
     document.getElementById('end-close').addEventListener('click', () => { this.closeModal(); this.renderDirty(); });
   }
 });
