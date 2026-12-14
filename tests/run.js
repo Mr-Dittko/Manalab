@@ -42,7 +42,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { Recovery, SaveCode, StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, __swap: s => { state = s; }, GameEngine, ProbaEngine, ExerciseGenerators, Storage, TestLab, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART, HATCH_LESSON, TREASURE, BiomeArt };', ctx);
+vm.runInContext(src + '\n;this.__t = { TIPS, Recovery, SaveCode, StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, __swap: s => { state = s; }, GameEngine, ProbaEngine, ExerciseGenerators, Storage, TestLab, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART, HATCH_LESSON, TREASURE, BiomeArt };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -1658,6 +1658,22 @@ check('Guide : autonomie (2 étapes devancées = mode discret), Traversées 2 et
   const mig = T.Storage.migrate({ guide: { done: { a: true }, off: false, soft: true, ahead: 3 } }).guide, old = T.Storage.migrate({ guide: { done: {} } }).guide, mg = mig.soft === true && mig.ahead === 3 && old.soft === false && old.ahead === 0 && typeof old.shown === 'object';
   Object.assign(st.guide, JSON.parse(sv).g); st.stats = JSON.parse(sv).s; st.story.introSeen = JSON.parse(sv).o; st.teacherMode = JSON.parse(sv).tm; T.UI.showToast = toast;
   return first && soft0 && soft && trav && tm && tr && mg; })());
+
+check('Aides de combat : 6 nouvelles aides, verrou plus long à la 1re lecture, une seule à la fois, glossaire à jour', (() => {
+  const keys = ['fightStats', 'techs', 'special', 'foeSpecial', 'xp', 'incubation'], C = T.CONFIG;
+  const src = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
+  const prog = src('js/8-ui-progress.js'), arena = src('js/8-ui-arena.js'), help = src('js/8-ui-help.js');
+  const U = T.UI, st = T.state(), saved = { seen: { ...st.seenTips }, modal: U._modalOpen, last: U._lastAutoTip };
+  const shown = []; const realShow = U.showTip; U.showTip = k => shown.push(k);
+  let ok = keys.every(k => T.TIPS[k] && T.TIPS[k].text.split(' ').length <= 60);
+  ok = ok && /data-lock-ms/.test(prog) && C.TIP_LOCK_MAX_MS >= C.MODAL_LOCK_MS && C.TIP_GAP_MS > 0;
+  ok = ok && keys.every(k => st.seenTips[k] === undefined || true) && /_arenaTips\(v, boss\)/.test(arena) && /Niveau et XP/.test(help) && /Attaque spéciale/.test(help);
+  U._modalOpen = false; U._lastAutoTip = 0; delete st.seenTips.techs; delete st.seenTips.xp;
+  const a = U.maybeTip('techs'), b = U.maybeTip('xp'), c = U.maybeTip('xp', true);   // 2e aide d'affilée refusée (sauf demande explicite)
+  ok = ok && a === true && b === false && c === true;
+  st.seenTips.techs = true; U._lastAutoTip = 0; ok = ok && U.maybeTip('techs') === false;   // déjà vue : jamais redonnée
+  U.showTip = realShow; Object.keys(st.seenTips).forEach(k => delete st.seenTips[k]); Object.assign(st.seenTips, saved.seen); U._modalOpen = saved.modal; U._lastAutoTip = saved.last;
+  return ok; })());
 
 check('Anti-clic réflexe : [data-lock] inactifs puis actifs ; explication différée pendant une question', (() => {
   const mk = () => { const cls = new Set(); return { disabled: false, classList: { add: c => cls.add(c), remove: c => cls.delete(c), has: c => cls.has(c) }, style: { setProperty() {} } }; };

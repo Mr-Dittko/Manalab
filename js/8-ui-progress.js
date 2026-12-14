@@ -113,16 +113,27 @@ Object.assign(UI, {
   showTip(key) {
     const tip = TIPS[key];
     if (!tip) return;
+    const firstTime = !state.seenTips[key], ms = firstTime ? Math.min(CONFIG.TIP_LOCK_MAX_MS, Math.max(CONFIG.MODAL_LOCK_MS, tip.text.split(' ').length * CONFIG.TIP_LOCK_PER_WORD_MS)) : CONFIG.MODAL_LOCK_MS;
     state.seenTips[key] = true;
     this.openModal(`
       <div style="text-align:center;">
         <div class="tiki tiki-lg" data-mood="happy">${Art.tiki()}</div>
         <h2 style="margin-bottom:10px;">${tip.title}</h2>
         <p style="font-size:0.95rem;line-height:1.45;margin-bottom:16px;">${tip.text}</p>
-        <button id="btn-tip-ok" class="btn btn-primary" data-lock style="width:100%;">OK, compris !</button>
+        <button id="btn-tip-ok" class="btn btn-primary" data-lock data-lock-ms="${ms}" style="width:100%;">OK, compris !</button>
       </div>
     `);
     document.getElementById('btn-tip-ok').addEventListener('click', () => this.closeModal());
+  },
+
+  // Explication contextuelle, une seule fois, au moment où la mécanique apparaît. Jamais pendant un guide ou une autre fenêtre,
+  // et pas deux d'affilée (CONFIG.TIP_GAP_MS) : on ne noie pas le joueur ; si c'est trop tôt, l'occasion se représente au prochain affichage.
+  maybeTip(key, force = false) {
+    if (!TIPS[key] || state.seenTips[key] || this._modalOpen || (Guide.active() && Guide.current())) return false;
+    if (!force && Date.now() - (this._lastAutoTip || 0) < CONFIG.TIP_GAP_MS) return false;
+    this._lastAutoTip = Date.now();
+    setTimeout(() => { if (!this._modalOpen && !state.seenTips[key]) { this.afterQuiz(() => { if (!this._modalOpen) { this.showTip(key); Storage.save(); } }); } }, CONFIG.TIP_DELAY_MS);
+    return true;
   },
 
   // Explication d'une seule phrase à la 1re visite d'un onglet

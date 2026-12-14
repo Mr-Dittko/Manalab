@@ -12,6 +12,11 @@ Object.assign(UI, {
     ['Rareté', 'Commun, Rare, Épique, Légendaire. Plus une créature est rare, plus elle produit d’Éclats.'],
     ['Chromatique 🌈', 'Une variante très rare d’une créature : elle produit trois fois plus.'],
     ['Synergie', 'Deux types différents dans le même enclos donnent un bonus de production.'],
+    ['Niveau et XP', 'Tes créatures gagnent de l’XP en combat ou à l’entraînement. Chaque niveau augmente leurs stats et débloque des techniques. Maximum : ★ niv. 5, ★★ niv. 8, ★★★ niv. 10.'],
+    ['Étoiles ★', 'Fusionne deux ou trois créatures identiques pour gagner une étoile (jusqu’à 3) : plus de production, de puissance et un niveau maximum plus haut.'],
+    ['Vitesse ⚡ et Défense 🛡️', 'Au combat, la créature la plus rapide frappe la première ; la défense réduit les dégâts reçus.'],
+    ['Statuts', 'Effets de quelques tours posés par les techniques : brûlure, poison, saignement (perte de PV), givre (plus lent), étourdissement (tour perdu), bouclier, rage.'],
+    ['Attaque spéciale 🌟', 'Une fois par combat et par créature, dès le niveau 5, après une question de maths : juste = effet complet, faux = effet réduit.'],
     ['Maîtrise', 'Tes réponses récentes. Les boss attendent un bon taux de réussite, même aux questions Difficiles.'],
     ['La Caldeira', 'Mou’a Ora était un volcan. Il s’est effondré sur lui-même et a laissé une immense cuvette ronde, une caldeira : l’eau de la mer et de la pluie s’y est accumulée en lac, avec un îlot au milieu. C’est là que se trouve la Pierre qui chante.'],
     ['Biome et germe', 'Chaque biome (Lagon, Forêt, Plaine) a un boss. Le vaincre te vaut le germe tombé du ciel près de lui ; avec les trois, tu pourras tracer la route de la Caldeira.'],
@@ -131,7 +136,7 @@ Object.assign(UI, {
 
   openHelpModal() {
     const mission = GameEngine.getMission();
-    const keys = { biome: 'guardian', map: 'map', incubator: 'incubator', exercises: 'exercises', enclosures: 'enclosures', fusion: 'fusion', manadex: 'manadex', journal: 'journal' };
+    const keys = { arena: 'arena', biome: 'guardian', map: 'map', incubator: 'incubator', exercises: 'exercises', enclosures: 'enclosures', fusion: 'fusion', manadex: 'manadex', journal: 'journal' };
     const tip = TIPS[keys[this.activeTab]];
     const loop = this.LOOP.map(s => `<span>${s}</span>`).join('<b>→</b>');
     const gloss = this.GLOSSARY.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('');

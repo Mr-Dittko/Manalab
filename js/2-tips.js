@@ -75,6 +75,30 @@ const TIPS = {
     title: '👑 Les boss de biome',
     text: 'Chaque biome a son boss : 3 défis chronométrés d’affilée. Il faut découvrir des espèces du biome, beaucoup de bonnes réponses et un bon taux de réussite. Chaque victoire donne un germe, puis il faut tracer la route sur la carte (échelle, vitesse, temps) pour ouvrir le nouveau lieu. Avec les 3 germes, la route de la Caldeira se trace !'
   },
+  fightStats: {
+    title: '⚡ Vitesse, défense et niveau',
+    text: 'Chaque créature a un niveau (Niv.) et des étoiles (★) : plus ils sont hauts, plus ses stats sont fortes. ⚡ Vitesse : la plus rapide frappe en premier. 🛡️ Défense : elle réduit les dégâts reçus.'
+  },
+  techs: {
+    title: '✨ Techniques et statuts',
+    text: 'Une technique remplace ton attaque : elle a un % de réussite. Elle peut poser un statut pendant quelques tours : 🔥 brûlure, ☠️ poison, 🩸 saignement (perte de PV), ❄️ givre (plus lent), 😴 étourdi (tour perdu), 🛡️ bouclier et 💪 rage (renforcent). Les icônes sous le nom montrent les statuts actifs.'
+  },
+  special: {
+    title: '🌟 Attaque spéciale',
+    text: 'Dès le niveau 5, chaque créature a une attaque spéciale, une seule fois par combat. La jauge ●●● se remplit quand tu attaques ou que tu encaisses un coup. Réponds alors à une question de maths : juste = effet complet avec ses statuts, faux = effet réduit. Elle dépend du type et de la rareté.'
+  },
+  foeSpecial: {
+    title: '⚠️ Spéciale ennemie',
+    text: 'L’ennemi annonce un gros coup. Parer : tu prends la moitié des dégâts, c’est sûr. Esquiver : tu évites tout avec la chance indiquée, sinon tu prends tout (et un statut). Compare les chiffres : quel choix te coûte le moins en moyenne ?'
+  },
+  xp: {
+    title: '🏋️ XP et niveaux',
+    text: 'Chaque combat donne de l’XP à tes créatures. À chaque niveau : stats plus fortes, et de nouvelles techniques (la spéciale au niveau 5). Le niveau maximum dépend des étoiles : ★ niv. 5, ★★ niv. 8, ★★★ niv. 10. Fusionne pour gagner des étoiles ! Tu peux aussi t’entraîner avec des questions.'
+  },
+  incubation: {
+    title: '⏳ Durée de l’œuf',
+    text: 'Un œuf met quelques secondes à éclore : les œufs rares mettent plus longtemps. Pour raccourcir l’attente, touche ⚡ Accélérer et réponds à une question : plus elle est difficile, plus tu gagnes de temps. Une erreur ne coûte rien.'
+  },
   biome: {
     title: '🧭 La Zone',
     text: 'Chaque biome a son écran, ouvert depuis la carte une fois la route tracée : les œufs donnent les créatures de cette zone, et les exercices travaillent sa compétence. Les œufs des nouvelles zones coûtent plus cher, mais rapportent bien plus d’Éclats.'

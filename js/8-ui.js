@@ -46,8 +46,11 @@ const UI = {
     if (!root || typeof root.querySelectorAll !== 'function') return;
     const bs = [...root.querySelectorAll('[data-lock]')];
     if (!bs.length || !(ms > 0)) return;
-    bs.forEach(b => { b.disabled = true; b.classList.add('locked'); b.style.setProperty('--lock-ms', `${ms}ms`); });
-    setTimeout(() => bs.forEach(b => { b.disabled = false; b.classList.remove('locked'); }), ms);
+    bs.forEach(b => {
+      const t = Number(b.dataset && b.dataset.lockMs) || ms;   // data-lock-ms : verrou plus long pour un texte plus long
+      b.disabled = true; b.classList.add('locked'); b.style.setProperty('--lock-ms', `${t}ms`);
+      setTimeout(() => { b.disabled = false; b.classList.remove('locked'); }, t);
+    });
   },
 
   // Explication non urgente : pas pendant une question en cours, elle attend la fin (puis s'ouvre)

@@ -35,7 +35,7 @@ Object.assign(UI, {
     const back = title => `<div class="panel-header inc-head"><button class="btn btn-sm btn-ghost ah-back" data-action="inc-page" data-page="hub">← Œufs</button><div class="panel-title">${title}</div></div>`;
     if (page === 'prep') container.innerHTML = `<div class="panel">${back('🥚 Préparer un œuf')}${this._incPrepHtml(D)}</div>`;
     else if (page === 'log') container.innerHTML = `<div class="panel">${back('📒 Carnet d’éclosions')}</div>${this.hatchLogHtml(D.odds)}`;
-    else container.innerHTML = this._incHubHtml(D);
+    else { container.innerHTML = this._incHubHtml(D); if (state.stats.eggsHatched >= 1 && state.incubators.some(i => i.unlocked && i.egg && i.egg.remainingSec > 0)) this.maybeTip('incubation'); }
   },
 
   // Barre de distribution des 4 raretés (commune à l'accueil, version fine, et à la page Probabilités)

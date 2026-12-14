@@ -31,6 +31,20 @@ Object.assign(UI, {
     c.innerHTML = `<div class="panel arena-panel${boss && v === 'fight' ? ' boss-mode' : ''}">${v === 'fight' ? this._arenaFight() : v === 'result' ? (boss ? this._bossResult() : this._arenaResult()) : (boss ? this._bossPrep() : this._arenaPrep())}</div>${v === 'prep' ? (boss ? this._bossGo() : this._arenaGo()) : ''}`;
     const nw = c.querySelector('.arena-roster');
     if (nw && sl) nw.scrollLeft = sl;
+    this._arenaTips(v, boss);
+  },
+
+  // Explications au bon moment, une fois chacune (maybeTip espace les aides) : stats au 1er combat, statuts/techniques quand ils apparaissent,
+  // spéciale quand elle est prête, spéciale ennemie quand elle est annoncée, XP après le résultat
+  _arenaTips(v, boss) {
+    const f = this._ar.fight; if (!f) return;
+    if (v === 'result') { if (f.result && f.result.xp) this.maybeTip('xp'); return; }
+    if (v !== 'fight' || f.over || f.boss) return;
+    const me = f.team[f.front];
+    if (f.foePending) return void this.maybeTip('foeSpecial', true);
+    if (me && GameEngine.arenaSpecialInfo(f, me).ok) return void this.maybeTip('special', true);
+    if (f.turns === 0) return void this.maybeTip('fightStats');
+    if (me && ((me.techs || []).length && f.turns >= 3 || [...f.team, ...f.foes].some(u => (u.fx || []).some(x => ARENA_DATA.TECH[x.id])))) this.maybeTip('techs');
   },
 
   // Emplacements d'équipe + carrousel de créatures (commun à l'Arène et aux combats de boss)
@@ -207,7 +221,7 @@ Object.assign(UI, {
       ${f.foePending ? this._bossSpecialHtml(f, f.foePending, 'fspecial', foe.name) : `<div class="arena-atks${showTech ? ' techs' : ''}">${f.boss && f.boss.pending ? '' : showTech ? techs : atks}</div>`}
       ${f.foePending ? '' : special}
       <div class="arena-actions compact"${f.foePending ? ' hidden' : ''}>
-        ${f.boss || !techs ? '' : `<button class="btn btn-sm btn-ghost ${showTech ? 'on' : ''}" data-action="arena" data-do="techs" aria-pressed="${!!showTech}">${showTech ? '⚔️ Attaques' : '✨ Techniques'}</button>`}
+        ${f.boss || !techs ? '' : `<button class="btn btn-sm btn-ghost ${showTech ? 'on' : ''}" data-action="arena" data-do="techs" aria-pressed="${!!showTech}">${showTech ? '⚔️ Attaques' : '✨ Techniques'}</button>`}${f.boss ? '' : this.tipBtn(me.level >= CONFIG.ARENA.SPECIAL.LEVEL ? 'special' : techs ? 'techs' : 'fightStats')}
         <button class="btn btn-sm btn-ghost ${ar.calc ? 'on' : ''}" data-action="arena" data-do="calc" aria-label="Afficher ou masquer l’espérance de dégâts" aria-pressed="${!!ar.calc}">🔍 Calcul</button>
         <button class="btn btn-sm btn-purple" data-action="arena" data-do="boost" aria-label="Concentration : plus de précision au prochain coup" ${f.boosts > 0 && !f.boostActive ? '' : 'disabled'}>🎯 ×${f.boosts} ${f.boostActive ? '✓' : ''}</button>
         <button class="btn btn-sm btn-ghost" data-action="arena" data-do="potion" aria-label="Potion de soin" ${state.market.potions > 0 && me.hp < me.hpMax ? '' : 'disabled'}>🧪 ×${state.market.potions}</button>
@@ -295,7 +309,7 @@ Object.assign(UI, {
         return;
       }
       case 'calc': ar.calc = !ar.calc; break;
-      case 'techs': ar.techOpen = !ar.techOpen; break;
+      case 'techs': ar.techOpen = !ar.techOpen; if (ar.techOpen) this.maybeTip('techs', true); break;
       case 'attack': case 'tech': case 'swap': case 'potion':
         if (d.do === 'tech') ar.techOpen = false;
         this._arenaRunTurn(d.do === 'swap' ? { type: 'swap', index: Number(d.id) } : d.do === 'potion' ? { type: 'potion' } : d.do === 'tech' ? { type: 'tech', id: d.id } : { type: 'attack', id: d.id });

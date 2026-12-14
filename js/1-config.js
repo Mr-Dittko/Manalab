@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 237, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 238, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -325,6 +325,8 @@ const CONFIG = {
   FARM: { Q: 3, REWARD: 100, BONUS: 100 },
   // Pêche du jour du port (Lagon) : filet de poissons, 4 questions par journée de jeu
   FISH: { Q: 4, REWARD: 100, BONUS: 100 },
+  TIP_LOCK_PER_WORD_MS: 120, TIP_LOCK_MAX_MS: 6000,   // aides à la 1re lecture : le bouton se débloque après ~120 ms par mot (6 s max)
+  TIP_GAP_MS: 40000, TIP_DELAY_MS: 900,   // aides contextuelles : au moins 40 s entre deux, ouvertes 0,9 s après l'événement
   MODAL_LOCK_MS: 2000,   // boutons [data-lock] des fenêtres explicatives : inactifs ce temps-là (anti-clic réflexe)
 
   PROGRESSION: {
