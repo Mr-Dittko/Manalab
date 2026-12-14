@@ -183,3 +183,69 @@ Object.assign(UI, {
   }
 });
 
+/* --- Techniques et soins : un effet par technique (sur l'adversaire, ou sur soi pour le soin, le bouclier, la rage, les épines, la marée) --- */
+Object.assign(UI, {
+  // Aides communes (positions, anneaux, projectiles) ; un tir raté passe à côté de la cible
+  _asFxKit(from, to) {
+    const A = this._asUnit(from), B = this._asUnit(to);
+    if (!A || !B || !this._asEl('') || this._ar.skip) return null;
+    const a = this._asPt(A), b = this._asPt(B), T = (p, s = 1, r = 0) => this._asT(p.x, p.y, s, r), rnd = (n) => (Math.random() - 0.5) * n;
+    const ring = (c, p, delay = 0, big = 3) => this._asPiece('ring ' + c, '', {}, [{ opacity: 0.95, transform: T(p, 0.3) }, { opacity: 0, transform: T(p, big) }], 460, delay);
+    const radial = (text, n, dist, size, ms, delay = 0, c = b, cls = 'emo') => {
+      for (let i = 0; i < n; i++) { const ang = (i / n) * Math.PI * 2 + rnd(0.6);
+        this._asPiece(cls, text, { fontSize: size + 'px' }, [{ opacity: 1, transform: T(c, 0.6) }, { opacity: 0, transform: T({ x: c.x + Math.cos(ang) * dist, y: c.y + Math.sin(ang) * dist }, 1.2) }], ms, delay); }
+    };
+    const rise = (text, c, n, size, up, delay = 0, ms = 800) => {
+      for (let i = 0; i < n; i++) { const p = { x: c.x + rnd(60), y: c.y + 20 + rnd(12) };
+        this._asPiece('emo', text[i % text.length], { fontSize: size + 'px' }, [{ opacity: 0, transform: T(p, 0.6) }, { opacity: 1, transform: T({ x: p.x + rnd(14), y: p.y - up * 0.5 }, 1), offset: 0.4 }, { opacity: 0, transform: T({ x: p.x + rnd(26), y: p.y - up }, 1) }], ms, delay + i * 70); }
+    };
+    const fly = (text, size, hit, delay = 0, up = 18) => { const end = hit ? b : { x: b.x + (b.x > a.x ? 70 : -70), y: b.y - 30 }, m = { x: (a.x + end.x) / 2, y: (a.y + end.y) / 2 - up };
+      this._asPiece('emo', text, { fontSize: size + 'px' }, [{ opacity: 0, transform: T(a, 0.7) }, { opacity: 1, transform: T(m, 1), offset: 0.5 }, { opacity: hit ? 1 : 0.2, transform: T(end, 1.1) }], 380, delay, 'end'); };
+    const shake = (amp = 6) => this._asAnim(this._asUnit(to), [{ transform: 'translateX(0)' }, { transform: `translateX(${-amp}px)` }, { transform: `translateX(${amp}px)` }, { transform: 'translateX(0)' }], 300);
+    return { a, b, T, rnd, ring, radial, rise, fly, shake };
+  },
+
+  // e : événement 'tech'. Rend la main quand l'effet est joué (~600 ms) ; « Passer » : aucun effet
+  async _asTechFx(e) {
+    const self = e.defSide === e.side, k = this._asFxKit(e.side, e.defSide);
+    if (!k) return;
+    const { a, b, T, ring, radial, rise, fly, shake } = k, id = e.id, hit = e.hit;
+    this._asSnd(hit ? 'fx_hit' : 'fx_miss');
+    if (!hit) { if (!self) fly({ burn: '🔥', poison: '🟣', frost: '❄️', stun: '💫', bleed: '🩸' }[id] || '✨', 30, false); else radial('💨', 4, 30, 22, 450, 0, a); return this._asSleep(560); }
+    if (id === 'burn') { fly('🔥', 36, true); await this._asSleep(300); this._asFlash('Faune'); ring('orange', b); rise(['🔥', '🔥', '✨'], b, 7, 28, 70); shake(); }
+    else if (id === 'poison') { fly('🟣', 30, true, 0, 30); await this._asSleep(300); rise(['☠️', '🫧', '🟣'], b, 8, 24, 70);
+      this._asPiece('emo', '☁️', { fontSize: '62px', filter: 'hue-rotate(250deg) saturate(2)' }, [{ opacity: 0, transform: T(b, 0.6) }, { opacity: 0.8, transform: T(b, 1.2), offset: 0.5 }, { opacity: 0, transform: T({ x: b.x, y: b.y - 18 }, 1.6) }], 800); }
+    else if (id === 'frost') { for (let i = 0; i < 3; i++) fly('❄️', 28, true, i * 70, 10 + i * 6); await this._asSleep(330); this._asFlash('Marin'); ring('cyan', b); radial('❄️', 8, 56, 22, 700); shake(); }
+    else if (id === 'stun') { fly('⚡', 34, true); await this._asSleep(300); this._asFlash('Faune'); ring('yellow', b);
+      for (let i = 0; i < 5; i++) { const ang = (i / 5) * Math.PI * 2; this._asPiece('emo', '💫', { fontSize: '22px' }, [{ opacity: 0, transform: T({ x: b.x + Math.cos(ang) * 30, y: b.y - 50 + Math.sin(ang) * 10 }) }, { opacity: 1, transform: T({ x: b.x + Math.cos(ang + 1.6) * 30, y: b.y - 50 + Math.sin(ang + 1.6) * 10 }), offset: 0.4 }, { opacity: 0, transform: T({ x: b.x + Math.cos(ang + 3.2) * 30, y: b.y - 50 + Math.sin(ang + 3.2) * 10 }) }], 800); } shake(8); }
+    else if (id === 'bleed') { await this._asSleep(120); for (let i = 0; i < 3; i++) this._asPiece('slash red', '', { width: '74px' }, [{ opacity: 0, transform: T({ x: b.x + (i - 1) * 12, y: b.y + (i - 1) * 9 }, 0.2, -35) }, { opacity: 1, transform: T({ x: b.x + (i - 1) * 12, y: b.y + (i - 1) * 9 }, 1, -35), offset: 0.4 }, { opacity: 0, transform: T({ x: b.x + (i - 1) * 12, y: b.y + (i - 1) * 9 }, 1.1, -35) }], 380, i * 60);
+      radial('🩸', 6, 50, 20, 600, 120); this._asFlash('Faune'); shake(8); }
+    else if (id === 'shield') { ring('cyan', a, 0, 3.6); ring('cyan', a, 140, 2.6);
+      this._asPiece('emo', '🛡️', { fontSize: '70px' }, [{ opacity: 0, transform: T(a, 0.5) }, { opacity: 1, transform: T(a, 1.1), offset: 0.4 }, { opacity: 0, transform: T(a, 1.3) }], 800); }
+    else if (id === 'rage') { ring('red', a, 0, 4); ring('red', a, 120, 3); rise(['🔥', '💢', '🔥'], a, 8, 26, 80);
+      this._asAnim(this._asUnit(e.side), [{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) saturate(1.8) hue-rotate(-20deg)' }, { filter: 'brightness(1)' }], 700); }
+    else if (id === 'thorns') { ring('green', a, 0, 3.6); radial('🌵', 8, 56, 22, 700, 0, a); }
+    else if (id === 'tide') { this._asSea(a, b, false); fly('🌊', 56, true); await this._asSleep(380); radial('💧', 8, 60, 22, 650); ring('cyan', b); rise(['💧', '✨'], a, 5, 22, 60, 80); }
+    await this._asSleep(id === 'frost' || id === 'poison' ? 520 : 440);
+  },
+
+  // Soin (technique, Marée ou potion) : anneaux verts, cœurs et étincelles qui montent
+  async _asHealFx(side, src) {
+    const k = this._asFxKit(side, side);
+    if (!k) return;
+    this._asSnd('fx_heal');
+    k.ring('green', k.a, 0, 3.8); k.ring('green', k.a, 150, 2.8);
+    k.rise(src === 'potion' ? ['🧪', '💚', '✨'] : ['💚', '✨', '🌿'], k.a, 8, 24, 80);
+    await this._asSleep(520);
+  },
+
+  // Dégât sur la durée (brûlure, poison, saignement) : courte flamme, bulle ou goutte sur la créature
+  async _asDotFx(side, kinds) {
+    const k = this._asFxKit(side, side);
+    if (!k) return;
+    const em = { burn: ['🔥', '🔥'], poison: ['🫧', '☠️'], bleed: ['🩸', '🩸'] }, list = (kinds || []).flatMap(x => em[x] || []);
+    if (list.length) k.rise(list, k.a, 5, 24, 56, 0, 600);
+    await this._asSleep(360);
+  }
+});
+

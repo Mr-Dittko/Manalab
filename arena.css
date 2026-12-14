@@ -553,3 +553,8 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .tr-pt { font-size: 0.74rem; font-weight: 800; white-space: nowrap; } .tr-pill .tr-bar { height: 5px; }
 .tr-grp { text-align: left; } .tr-grp .tr-fig { flex-basis: 38px; width: 38px; height: 38px; }
 .tr-pills { gap: 4px; } .tr-pill { flex: 1 1 66px; min-width: 0; padding: 3px 6px; } .tr-pt { font-size: 0.68rem; }
+
+.as-p.ring.orange { border-color: #fb923c; box-shadow: 0 0 12px #f97316; }
+.as-p.ring.red { border-color: #f87171; box-shadow: 0 0 12px #ef4444; }
+.as-p.ring.yellow { border-color: #fde047; box-shadow: 0 0 12px #facc15; }
+.as-p.slash.red { background: linear-gradient(90deg, transparent, #f87171, transparent); box-shadow: 0 0 8px #ef4444; }

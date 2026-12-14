@@ -54,7 +54,8 @@ Object.assign(UI, {
       return;
     }
     if (e.t === 'heal') {
-      this._asSnd('fx_heal'); this._asPop(side, `+${e.amount} PV`, 'heal');
+      await this._asHealFx(side, e.src === 'tech' ? 'tech' : 'potion');
+      this._asPop(side, `+${e.amount} PV`, 'heal');
       this._asSetHp(side, e.hpAfter, e.hpMax);
       return this._asSleep(700);
     }
@@ -80,6 +81,7 @@ Object.assign(UI, {
       const d = ARENA_DATA.TECH[e.id], call = this._asEl('.as-call');
       if (call && !this._ar.skip) { call.textContent = `${e.att} · ${d.icon} ${d.name} (${Math.round(e.chance * 100)} %)`; this._asEl('').classList.add('calling'); }
       await this._asSleep(500);
+      await this._asTechFx(e);
       this._asPop(e.defSide, e.hit ? (e.dmg ? `${d.icon} −${e.dmg}` : `${d.icon} ${d.name}`) : 'Raté !', e.hit ? (e.dmg ? 'dmg' : 'heal') : 'miss');
       if (e.hit && e.dmg) this._asSetHp('foe', e.hpAfter, e.hpMax);
       await this._asSleep(this._asReduced() ? 700 : 700);
@@ -105,6 +107,7 @@ Object.assign(UI, {
       return;
     }
     if (e.t === 'dot') {
+      await this._asDotFx(side, e.kinds);
       this._asPop(side, `${ARENA_DATA.TECH[e.kinds[0]].icon} −${e.amount}`, 'dmg');
       this._asSetHp(side, e.hpAfter, e.hpMax);
       return this._asSleep(650);
