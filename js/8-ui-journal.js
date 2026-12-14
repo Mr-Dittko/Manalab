@@ -104,6 +104,7 @@ Object.assign(UI, {
         <button id="jb-next" class="btn btn-ghost" aria-label="Page suivante" ${jb.toc || idx >= pages.length - 1 ? 'disabled' : ''}>▶</button>
       </div>
       <button id="journal-replay" class="btn btn-sm btn-ghost" style="width:100%;margin:10px 0 0;">↻ Revoir l’introduction</button>
+      ${state.guardianDefeated || state.ending.planted || state.teacherMode ? '<button id="journal-endings" class="btn btn-sm btn-ghost" style="width:100%;margin:6px 0 0;">🎬 Revoir les fins</button>' : ''}
     </div>`;
     jb.dir = null;
 
@@ -113,6 +114,7 @@ Object.assign(UI, {
     document.getElementById('jb-toc').addEventListener('click', () => { AudioFX.play('click'); jb.toc = !jb.toc; this.renderJournal(); });
     document.getElementById('jb-close').addEventListener('click', () => { AudioFX.play('click'); jb.opened = false; this.renderJournal(); });
     document.getElementById('journal-replay').addEventListener('click', () => this.showIntro(0, true));
+    const eb = document.getElementById('journal-endings'); if (eb) eb.addEventListener('click', () => this.openEndingsReplay());
     c.querySelectorAll('[data-jb-chap]').forEach(b => b.addEventListener('click', () => { const to = pages.findIndex(p => !p.locked && p.f.chapter === b.dataset.jbChap); go(to, to > idx ? 'next' : 'prev'); }));
     c.querySelectorAll('[data-jb-page]').forEach(b => b.addEventListener('click', () => { const to = pages.findIndex(p => p.f.id === b.dataset.jbPage); go(to, to >= idx ? 'next' : 'prev'); }));
     const sw = c.querySelector('.jb-swipe');   // balayage horizontal pour tourner la page

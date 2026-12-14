@@ -2127,7 +2127,7 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     const S = U._endStats(); ok = ok && S.speciesTotal === T.SPECIES_LIST.length && typeof S.answers === 'number';
     const src = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8'), end = src('js/8-ui-ending.js'), bf = src('js/8-ui-bossfight.js');
     ok = ok && /cinePlant\(/.test(end) && /cineEnd\(b\.dataset\.choice/.test(end) && /showEndCredits\(/.test(end) && /cineSecret\(/.test(end) && /cineGuardianCalm\(/.test(bf) && /f\.biome === 'final' && r\.first/.test(bf);
-    ok = ok && /Revoir la fin/.test(end) && /prefers-reduced-motion/.test(src('cinematic.css')) && /cinematic\.css/.test(src('sw.js'));
+    ok = ok && /Revoir la fin/.test(end) && /openEndingsReplay/.test(src('js/8-ui-journal.js')) && typeof U.openEndingsReplay === 'function' && /prefers-reduced-motion/.test(src('cinematic.css')) && /cinematic\.css/.test(src('sw.js'));
     return ok; })());
   check('Techniques ennemies : au lieu d\'attaquer (selon la difficulté), jamais contre un boss, effets sur toi (brûlure, étourdissement qui te fait passer ton tour)', (() => {
     const mkF = (n, extra = {}) => ({ name: n, type: 'Faune', level: 3, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: [], fx: [], healUsed: 0, charge: 0, specialUsed: false, ...extra });

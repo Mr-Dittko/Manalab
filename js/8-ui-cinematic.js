@@ -149,6 +149,24 @@ Object.assign(UI, {
       ] }, onEnd);
   },
 
+  // Journal : revoir les scènes déjà vues (rien n'est modifié dans la partie)
+  openEndingsReplay() {
+    const e = state.ending, t = state.teacherMode, none = () => {};
+    const items = [
+      [state.guardianDefeated || t, '🐙', 'Le Gardien Alpha s’apaise', () => this.cineGuardianCalm(none)],
+      [e.planted || t, '🌱', 'Les trois germes', () => this.cinePlant(none)],
+      [e.choice === 'keep' || t, '🔬', 'Fin : garder le Mana au ManaLab', () => this.cineEnd('keep', none)],
+      [e.choice === 'return' || t, '🌺', 'Fin : rendre le Mana à l’île', () => this.cineEnd('return', none)],
+      [e.secret || t, '📡', 'Fin cachée : la réponse aux expéditeurs', () => this.cineSecret(none)],
+      [e.choice || t, '📜', 'Ton parcours (générique)', () => this.showEndCredits(e.choice || 'keep', none)]
+    ].filter(x => x[0]);
+    this.openModal(`<div class="help-box"><h2>🎬 Revoir les fins</h2><p class="help-sub">Les scènes que tu as débloquées. Toucher l’écran pendant une scène la passe.</p>
+      <div class="ending-choices">${items.map((x, i) => `<button class="ending-choice" data-rp="${i}"><span>${x[1]}</span><div><strong>${x[2]}</strong></div></button>`).join('')}</div>
+      <button id="rp-close" class="btn btn-primary" style="width:100%;margin-top:8px;">Fermer</button></div>`);
+    document.querySelectorAll('#modal-box [data-rp]').forEach(b => b.addEventListener('click', () => items[Number(b.dataset.rp)][3]()));
+    document.getElementById('rp-close').addEventListener('click', () => this.closeModal());
+  },
+
   // ---------- 4. Générique « Ton parcours » ----------
   _endStats() {
     const st = state, s = st.stats || {}, specs = Object.values(st.specimens || {});
