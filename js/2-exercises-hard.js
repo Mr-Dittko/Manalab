@@ -32,7 +32,7 @@
   } });
   add({ grade: 3, cat: 'pourcentage', make(g) {   // évolution en pourcentage
     const [A, B, val] = g._pick([[80, 100, 25], [120, 150, 25], [50, 60, 20], [200, 250, 25], [40, 50, 25], [60, 90, 50], [150, 180, 20], [250, 300, 20]]);
-    return { prompt: `Une production passe de ${A} à ${B} Éclats par minute. De quel pourcentage a-t-elle augmenté ?`, val, unit: '%', explain: `Étape 1 : hausse = ${B} − ${A} = ${B - A}. Étape 2 : on compare à la valeur de DÉPART : ${B - A} ÷ ${A} = ${val / 100}, soit ${val}%.`, deltas: D(val, [B - A, Math.round(((B - A) / B) * 100), 100 - val], '%', [5, 10]) };
+    return { prompt: `Une production passe de ${A} à ${B} Éclats par minute. De quel pourcentage a-t-elle augmenté ?`, val, unit: '%', explain: `Étape 1 : hausse = ${B} − ${A} = ${B - A}. Étape 2 : on compare à la valeur de DÉPART : ${B - A} ÷ ${A} = ${val / 100}, soit ${val}%.${Utils.mentalToPct(B - A, A)}`, deltas: D(val, [B - A, Math.round(((B - A) / B) * 100), 100 - val], '%', [5, 10]) };
   } });
   add({ grade: 4, cat: 'pourcentage', make(g) {   // deux façons de rabaisser : laquelle coûte le moins, de combien ?
     let price, a, b, val;

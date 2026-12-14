@@ -83,6 +83,10 @@ const TIPS = {
     title: '✨ Techniques et statuts',
     text: 'Une technique remplace ton attaque : elle a un % de réussite. Elle peut poser un statut pendant quelques tours : 🔥 brûlure, ☠️ poison, 🩸 saignement (perte de PV), ❄️ givre (plus lent), 😴 étourdi (tour perdu), 🛡️ bouclier et 💪 rage (renforcent). Les icônes montrent les statuts. Boss : ni étourdi ni gelé.'
   },
+  kitchen: {
+    title: '🍳 La Cuisine de Tiki',
+    text: 'Une créature fatiguée frappe moins fort : la Cuisine la remet en forme. 1) Lis la recette : elle est donnée pour un petit groupe. 2) Choisis combien de créatures tu nourris. 3) Calcule la quantité de chaque ingrédient : même coefficient pour tous (on multiplie ou on divise). 4) Verse, puis cuisine : un seul essai ! Plus le dosage est juste, plus l’énergie remonte. 💡 Le tableau de Tiki t’aide. En tête : coupe en dizaines et unités.'
+  },
   special: {
     title: '🌟 Attaque spéciale',
     text: 'Dès le niveau 5, chaque créature a une attaque spéciale, une seule fois par combat. La jauge ●●● se remplit quand tu attaques ou que tu encaisses un coup. Réponds alors à une question de maths : juste = effet complet avec ses statuts, faux = effet réduit. Elle dépend du type et de la rareté.'
@@ -114,6 +118,7 @@ const TIP_LIBRARY = [
   { icon: '🏝️', label: 'Enclos', tips: [['enclosures', s => s.unlocked.enclosures], ['reservoir', s => s.unlocked.enclosures], ['instability', s => s.unlocked.enclosures]] },
   { icon: '🧬', label: 'Fusion et ManaDex', tips: [['fusion', s => s.unlocked.fusion], ['manadex', s => s.unlocked.manadex]] },
   { icon: '🏟️', label: 'Arène et combats', tips: [['arena', s => s.unlocked.arena], ['arenaStats', s => s.unlocked.arena], ['fightStats'], ['techs'], ['special'], ['foeSpecial'], ['xp']] },
+  { icon: '🍳', label: 'Cuisine', tips: [['kitchen', s => s.unlocked.market]] },
   { icon: '👑', label: 'Boss et zones', tips: [['guardian', s => s.unlocked.guardian], ['bossPlan', s => s.unlocked.guardian], ['biome']] }
 ];
 

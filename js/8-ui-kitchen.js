@@ -52,10 +52,10 @@ Object.assign(UI, {
       <div class="panel-header"><div><div class="panel-title">🍳 Cuisine</div></div></div>
       <div class="mk-note">${hungry.length ? `⚡ ${hungry.length} créature${hungry.length > 1 ? 's ont' : ' a'} faim (moins de ${K.HUNGRY_BELOW} % d’énergie) : une créature fatiguée frappe moins fort.` : '✅ Toutes tes créatures sont en forme.'}</div>
       <div class="place-switch" style="display:flex;">${chips(KITCHEN_DATA_TYPES(), kt.type, 'kt-type')}</div>
-      <div class="arena-stats"><div>📜 <strong>Recette de Tiki</strong> pour <strong>${R.base} créatures</strong> : ${R.a} ${I.a.icon} ${I.a.name} + ${R.b} ${I.b.icon} ${I.b.name}.
+      <div class="arena-stats kt-recipe"><div>📜 <strong>Recette de Tiki</strong> pour <strong>${R.base} créatures</strong> : ${R.a} ${I.a.icon} ${I.a.name} + ${R.b} ${I.b.icon} ${I.b.name}.
         <button class="btn btn-sm btn-ghost" data-action="market" data-do="kt-other">🎲 Autre recette</button></div></div>
       <div class="arena-h">Combien de créatures nourrir ? <small>(un groupe n’est proposé que s’il est complet)</small></div>
-      <div class="place-switch" style="display:flex;">${chips(K.GROUPS.map(g => [g, String(g)]), kt.n, 'kt-n', g => !GameEngine.kitchenGroupOpen(kt.type, g))}</div>
+      <div class="place-switch kt-groups" style="display:flex;">${chips(K.GROUPS.map(g => [g, String(g)]), kt.n, 'kt-n', g => !GameEngine.kitchenGroupOpen(kt.type, g))}</div>
       <div class="arena-h">Ingrédients (${String(GameEngine.kitchenUnitCost()).replace('.', ',')} ✦ pièce) <small>— un seul essai : ce qui est versé est perdu</small></div>
       ${stepper('a', I.a)}${stepper('b', I.b)}
       ${aid}

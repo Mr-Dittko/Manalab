@@ -14,12 +14,12 @@
   // ---------------- PROBABILITÉS (Forêt) ----------------
   add('easy', { grade: 2, cat: 'proba', make(g) {
     const n = g._pick([4, 5, 10, 20]), k = g._randInt(1, n - 1), val = (k * 100) / n;
-    return { prompt: `Une roue est partagée en ${n} secteurs égaux dont ${k} sont gagnants. Probabilité de gagner ?`, val, unit: '%', explain: `${k} ÷ ${n} = ${val / 100}, soit ${val}%.`, deltas: [-20, -10, -5, 5, 10, 20], schema: MethodKit.frac(k, n) };
+    return { prompt: `Une roue est partagée en ${n} secteurs égaux dont ${k} sont gagnants. Probabilité de gagner ?`, val, unit: '%', explain: `${k} ÷ ${n} = ${val / 100}, soit ${val}%.${Utils.mentalToPct(k, n)}`, deltas: [-20, -10, -5, 5, 10, 20], schema: MethodKit.frac(k, n) };
   } });
   add('medium', { grade: 3, cat: 'proba', make(g) {
     const [n, k] = g._pick([[20, 7], [20, 3], [25, 6], [25, 11], [50, 17], [40, 14], [40, 6], [50, 9]]);
     const val = (k * 100) / n;
-    return { prompt: `On a lancé ${n} fois une graine : elle a germé ${k} fois. Fréquence observée de germination ?`, val, unit: '%', explain: `Fréquence = ${k} ÷ ${n} = ${val}%. Plus on répète, plus elle se rapproche de la probabilité.`, deltas: [-10, -5, -2, 2, 5, 10] };
+    return { prompt: `On a lancé ${n} fois une graine : elle a germé ${k} fois. Fréquence observée de germination ?`, val, unit: '%', explain: `Fréquence = ${k} ÷ ${n} = ${val}%.${Utils.mentalToPct(k, n)} Plus on répète, plus elle se rapproche de la probabilité.`, deltas: [-10, -5, -2, 2, 5, 10] };
   } });
   add('hard', { grade: 4, cat: 'proba', make(g) {
     const n = g._randInt(2, 4);
@@ -66,7 +66,7 @@
   } });
   add('medium', { grade: 2, cat: 'stats', make(g) {
     const [n, k] = g._pick([[20, 9], [20, 13], [25, 7], [25, 18], [50, 21], [40, 22], [50, 33]]), val = (k * 100) / n;
-    return { prompt: `Sur ${n} oiseaux observés, ${k} sont des tavake. Quelle est leur fréquence en pourcentage ?`, val, unit: '%', explain: `Fréquence = ${k} ÷ ${n} = ${val}%.`, deltas: [-10, -5, -2, 2, 5, 10], schema: MethodKit.frac(k, n) };
+    return { prompt: `Sur ${n} oiseaux observés, ${k} sont des tavake. Quelle est leur fréquence en pourcentage ?`, val, unit: '%', explain: `Fréquence = ${k} ÷ ${n} = ${val}%.${Utils.mentalToPct(k, n)}`, deltas: [-10, -5, -2, 2, 5, 10], schema: MethodKit.frac(k, n) };
   } });
   add('hard', { grade: 4, cat: 'stats', make(g) {
     let m, x;

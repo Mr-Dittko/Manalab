@@ -2106,6 +2106,12 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     const h = T.UI._ktExplainHtml(r, I); ok = ok && /Explication de Tiki/.test(h) && /12 ÷ 4 = 3/.test(h) && /3 × 3 = <strong>9/.test(h);
     const h2 = T.UI._ktExplainHtml({ recipe: { base: 12, a: 36, b: 60 }, n: 3, need: { a: 9, b: 15 } }, I); ok = ok && /12 ÷ 3 = 4/.test(h2) && /36 ÷ 4 = <strong>9/.test(h2);
     return ok; })());
+  check('Calcul mental : toutes les astuces (+, −, complément, double, moyenne, fraction → %, tout) finissent sur le bon résultat', (() => {
+    const U = T.Utils; let ok = true; const end = (t, v) => t === '' || new RegExp('(^|[^0-9])' + v + '([^0-9]|$)').test(t.slice(-12));
+    for (let a = 11; a <= 99; a++) { for (let b = 11; b <= 99; b++) { if (!end(U.mentalAdd(a, b), a + b) || !end(U.mentalSub(a, b), a - b)) ok = false; } if (!end(U.mentalComp(a), 100 - a) || !end(U.mentalDouble(a), 2 * a)) ok = false; }
+    for (const d of [2, 4, 5, 10, 20, 25, 50]) for (let n = 1; n < d; n++) if (!end(U.mentalToPct(n, d), n * 100 / d + ' %')) ok = false;
+    for (const p of [10, 20, 30, 40, 50, 60]) for (const part of [6, 12, 18, 24, 30]) { const t = U.mentalWhole(p, part); if (t && !t.includes(String(part * 100 / p))) ok = false; }
+    return ok && U.mentalMean2(12, 20).includes('16') && U.mentalAdd(37, 28).includes('65') && U.mentalComp(65).includes('35'); })());
   check('Techniques ennemies : au lieu d\'attaquer (selon la difficulté), jamais contre un boss, effets sur toi (brûlure, étourdissement qui te fait passer ton tour)', (() => {
     const mkF = (n, extra = {}) => ({ name: n, type: 'Faune', level: 3, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: [], fx: [], healUsed: 0, charge: 0, specialUsed: false, ...extra });
     const mk = (foeExtra = {}, diff = 'hard') => ({ boss: null, team: [mkF('a', { speed: 20 })], foes: [mkF('e', { techs: ['burn', 'stun'], ...foeExtra })], front: 0, foeFront: 0, fought: [], diff, bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });

@@ -92,11 +92,11 @@ const ExerciseGenerators = {
     easy: [
       { grade: 1, cat: 'calcul', make(g) {
         const a = g._randInt(14, 58), b = g._randInt(12, 39);
-        return { prompt: `Calcul rapide : ${a} + ${b} = ?`, val: a + b, explain: `${a} + ${b} = ${a + b}.`, deltas: [-10, -2, -1, 1, 2, 10] };
+        return { prompt: `Calcul rapide : ${a} + ${b} = ?`, val: a + b, explain: `${a} + ${b} = ${a + b}.${Utils.mentalAdd(a, b)}`, deltas: [-10, -2, -1, 1, 2, 10] };
       } },
       { grade: 1, cat: 'calcul', make(g) {
         const a = g._randInt(45, 95), b = g._randInt(12, 38);
-        return { prompt: `Calcul rapide : ${a} − ${b} = ?`, val: a - b, explain: `${a} − ${b} = ${a - b}.`, deltas: [-10, -3, -1, 1, 3, 10] };
+        return { prompt: `Calcul rapide : ${a} − ${b} = ?`, val: a - b, explain: `${a} − ${b} = ${a - b}.${Utils.mentalSub(a, b)}`, deltas: [-10, -3, -1, 1, 3, 10] };
       } },
       { grade: 1, cat: 'calcul', make(g) {
         const a = g._randInt(4, 9), b = g._randInt(4, 9);
@@ -112,7 +112,7 @@ const ExerciseGenerators = {
       } },
       { grade: 1, cat: 'calcul', make(g) {
         const a = g._randInt(11, 89);
-        return { prompt: `Combien manque-t-il à ${a} pour arriver à 100 ?`, val: 100 - a, explain: `100 − ${a} = ${100 - a}.`, deltas: [-10, -5, -1, 1, 5, 10] };
+        return { prompt: `Combien manque-t-il à ${a} pour arriver à 100 ?`, val: 100 - a, explain: `100 − ${a} = ${100 - a}.${Utils.mentalComp(a)}`, deltas: [-10, -5, -1, 1, 5, 10] };
       } }
     ],
     medium: [
@@ -128,7 +128,7 @@ const ExerciseGenerators = {
       { grade: 2, cat: 'proba', make(g) {
         const total = g._pick([10, 20, 25]), fav = g._randInt(2, total - 3);
         const val = Math.round((fav / total) * 100);
-        return { prompt: `Un bassin contient ${fav} spécimens Rares sur ${total} au total. Probabilité de tirer un Rare ?`, val, unit: '%', explain: `${fav} ÷ ${total} = ${val}%.`, deltas: [-15, -10, -5, 5, 10, 15], schema: MethodKit.frac(fav, total) };
+        return { prompt: `Un bassin contient ${fav} spécimens Rares sur ${total} au total. Probabilité de tirer un Rare ?`, val, unit: '%', explain: `${fav} ÷ ${total} = ${val}%.${Utils.mentalToPct(fav, total)}`, deltas: [-15, -10, -5, 5, 10, 15], schema: MethodKit.frac(fav, total) };
       } },
       { grade: 3, cat: 'pourcentage', make(g) {
         const base = g._pick([50, 80, 100, 120, 200]), pct = g._pick([10, 25, 50]);
@@ -137,7 +137,7 @@ const ExerciseGenerators = {
       } },
       { grade: 2, cat: 'pourcentage', make(g) {
         const [num, den, val] = g._pick([[1, 2, 50], [1, 4, 25], [3, 4, 75], [1, 5, 20], [2, 5, 40], [1, 10, 10], [3, 10, 30], [4, 5, 80]]);
-        return { prompt: `Écris la fraction ${num}/${den} en pourcentage :`, val, unit: '%', explain: `${num} ÷ ${den} = ${val / 100}, soit ${val}%.`, deltas: [-15, -10, -5, 5, 10, 15] };
+        return { prompt: `Écris la fraction ${num}/${den} en pourcentage :`, val, unit: '%', explain: `${num} ÷ ${den} = ${val / 100}, soit ${val}%.${Utils.mentalToPct(num, den)}`, deltas: [-15, -10, -5, 5, 10, 15] };
       } },
       { grade: 3, cat: 'pourcentage', make(g) {
         const price = g._pick([40, 50, 80, 100, 200]), pct = g._pick([10, 20, 25, 50]);
@@ -147,7 +147,7 @@ const ExerciseGenerators = {
       { grade: 4, cat: 'pourcentage', make(g) {
         const pct = g._pick([20, 25, 40, 50]), total = g._pick([60, 80, 100, 120, 150, 200]);
         const part = (pct * total) / 100;
-        return { prompt: `${pct}% d'une réserve de Mana vaut ${part}. Combien vaut la réserve entière (100%) ?`, val: total, explain: `Si ${pct}% = ${part}, alors 100% = (${part} × 100) ÷ ${pct} = ${total}.`, deltas: [-40, -20, -10, 10, 20, 40], schema: MethodKit.whole(pct, part) };
+        return { prompt: `${pct}% d'une réserve de Mana vaut ${part}. Combien vaut la réserve entière (100%) ?`, val: total, explain: `Si ${pct}% = ${part}, alors 100% = (${part} × 100) ÷ ${pct} = ${total}.${Utils.mentalWhole(pct, part)}`, deltas: [-40, -20, -10, 10, 20, 40], schema: MethodKit.whole(pct, part) };
       } },
       { grade: 3, cat: 'proba', make(g) {
         const epic = g._randInt(8, 24), leg = g._randInt(3, 14);
