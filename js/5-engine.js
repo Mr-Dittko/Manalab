@@ -348,6 +348,7 @@ const GameEngine = {
       const newDef = starUp ? srcDef : Utils.randomOf(outcomes), newStars = starUp ? stars + 1 : 1;
       const isNewDiscovery = !state.manadex[newDef.id]?.discovered;
       const created = this.createSpecimen(newDef.id, chromatic, newStars);
+      const bestXp = Math.max(0, ...consumed.map(c => c.xp || 0)); if (bestXp > 0) created.xp = bestXp; // le niveau le plus haut est conservé
       state.stats.fusionsWon++;
 
       AudioFX.play('hatch_' + targetRarity);

@@ -1971,6 +1971,18 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     f = mk('Faune'); f.foes[0].power = 5; f.foes[0].speed = 0; G.arenaTurn(f, { type: 'attack', id: 'sure' }); ok = ok && f.team[0].charge >= 1; // encaisser compte aussi
     f = mk('Faune', { charge: SP.CHARGE }); f.foes[0].hp = 5; ok = ok && (G.arenaTurn(f, { type: 'special', ok: true }), f.over && f.won === true); // spéciale qui achève
     G._arenaRng = old; return ok; })());
+  check('Niveaux : XP → niveau (1 à 10), plafond par étoiles (5/8/10), XP en réserve, stats d\'Arène +4 %/niveau, fusion garde le meilleur niveau', (() => {
+    const L = T.CONFIG.LEVELS; let ok = G.levelOf({ stars: 1 }) === 1 && G.levelFromXp(0) === 1 && G.levelFromXp(G.levelXpTotal(5)) === 5 && G.levelFromXp(G.levelXpTotal(5) - 1) === 4 && G.levelFromXp(1e9) === L.MAX;
+    const sp = { stars: 1, xp: 0 }; const r = G.addXp(sp, 1e6); ok = ok && r.to === 5 && G.levelOf(sp) === 5 && G.levelInfo(sp).banked === true && sp.xp === G.levelXpTotal(L.MAX); // plafonné ★, le reste en réserve
+    sp.stars = 2; ok = ok && G.levelOf(sp) === 8; sp.stars = 3; ok = ok && G.levelOf(sp) === 10 && G.levelInfo(sp).maxed; // une étoile libère la réserve
+    ok = ok && G.levelMult(1) === 1 && Math.abs(G.levelMult(6) - 1.2) < 1e-9;
+    Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = true; st.specimens.l1 = { uid: 'l1', speciesId: 'tupa_corail', chromatic: false, enclosureId: null }; st.specimens.l2 = { uid: 'l2', speciesId: 'tupa_corail', chromatic: false, enclosureId: null, xp: G.levelXpTotal(5) };
+    const f1 = G.arenaFighter('tupa_corail', false, 1, 'l1'), f5 = G.arenaFighter('tupa_corail', false, 1, 'l2');
+    ok = ok && f1.level === 1 && f5.level === 5 && f5.power > f1.power && f5.speed >= f1.speed && f5.defense > f1.defense && f5.hpMax > f1.hpMax;
+    const foes = G.arenaPreview('lagoon', 'hard'); ok = ok && foes.every(x => x.level >= 3 && x.level <= 6);
+    // gain d'XP en fin de combat (victoire > défaite)
+    ok = ok && G.arenaXp(true, 'hard') > G.arenaXp(false, 'hard') && G.arenaXp(true, 'hard') > G.arenaXp(true, 'easy');
+    return ok; })());
   check('Étoiles : une ancienne créature (sans champ stars) vaut 1★ ; une nouvelle en a 1 ; le maximum est 3', G.starsOf(old) === 1 && cs.stars === 1 && G.starsOf({ stars: 9 }) === 3 && G.starsOf({ stars: 0 }) === 1 && G.createSpecimen('tupa_corail', false, 7).stars === 3);
   const def = T.SPECIES.tupa_corail, r1 = T.Utils.specimenRate(def, false, 1);
   check('Étoiles : la production et la puissance d’Arène montent avec les étoiles (×1 / ×1,25 / ×1,6 ; ×1 / ×1,2 / ×1,45)', T.Utils.specimenRate(def, false) === r1 && Math.abs(T.Utils.specimenRate(def, false, 2) / r1 - 1.25) < 1e-9 && Math.abs(T.Utils.specimenRate(def, false, 3) / r1 - 1.6) < 1e-9 && G.arenaPower(def, false, 3) > G.arenaPower(def, false, 2) && G.arenaPower(def, false, 2) > G.arenaPower(def, false, 1));

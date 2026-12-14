@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 225, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 226, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -158,6 +158,7 @@ const CONFIG = {
     // puis une question de maths décide : juste = effet complet, fausse = effet × FAIL_MULT (jamais zéro). Faune : gros coup qui ignore la défense ;
     // Marin : coup + givre ; Flore : soigne l'équipe + poison. Dégâts = puissance × DMG (touche toujours).
     SPECIAL: { CHARGE: 3, FAIL_MULT: 0.5, DMG: { Faune: 4.5, Marin: 3 }, HEAL_PCT: 0.3 },
+    ENEMY_LEVEL: { easy: [1, 2], medium: [2, 4], hard: [3, 6] }, // niveau des ennemis (mêmes bonus que les tiens)
     ENEMY_COUNT: { easy: 2, medium: 2, hard: 3 },
     ENEMY_RARITY: { easy: { common: 80, rare: 20 }, medium: { common: 35, rare: 55, epic: 10 }, hard: { rare: 35, epic: 55, legendary: 10 } },
     ENEMY_AI: { easy: { sure: 50, std: 35, risky: 15 }, medium: { sure: 30, std: 40, risky: 30 }, hard: { sure: 20, std: 40, risky: 40 } },
@@ -279,6 +280,9 @@ const CONFIG = {
   FUSION_RISKY_COUNT: 2,
   // Étoiles ★ des créatures (1 à 3) : tirées à l'éclosion (jamais 3★ d'emblée), +1★ par fusion de 2 ou 3 identiques (même espèce, même nombre d'étoiles)
   // Une créature ★★★ identique à 2-3 autres fait monter la RARETÉ (ancienne fusion). Multiplicateurs indexés par étoile − 1.
+  // Niveaux des créatures (build 226) : XP par combat ; le niveau = XP déduite, plafonnée par les étoiles (★ 5, ★★ 8, ★★★ 10).
+  // Niveau n → n+1 coûte XP_STEP × n. Chaque niveau : +STAT_PER_LEVEL de puissance/PV/vitesse/défense en Arène.
+  LEVELS: { MAX: 10, CAP: [5, 8, 10], XP_STEP: 20, STAT_PER_LEVEL: 0.04, XP_FIGHT: { win: { easy: 15, medium: 30, hard: 60 }, lose: 5 } },
   STARS: { MAX: 3, HATCH: { 1: 85, 2: 15 }, PROD_MULT: [1, 1.25, 1.6], POWER_MULT: [1, 1.2, 1.45] },
   FUSION_RISKY_CHANCE: 0.65,
   FUSION_CROSS_SAFE_COUNT: 3,   // fusion croisée sûre : 3 exemplaires dont au moins 1 de chaque parent

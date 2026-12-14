@@ -21,15 +21,18 @@ Object.assign(GameEngine, {
   // Part des dégâts qui passe malgré la défense (1 si pas de défense : boss)
   defenseFactor(def) { return 100 / (100 + (def.defense || 0) + this.fxBonus(def, 'def')); },
 
-  arenaFighter(speciesId, chromatic, scale = 1, uid = null, starsOverride = null) {
+  arenaFighter(speciesId, chromatic, scale = 1, uid = null, starsOverride = null, levelOverride = null) {
     const def = SPECIES[speciesId], sp = uid && state.specimens[uid];
     const energy = sp ? Math.round(this.specimenEnergy(sp)) : 100; // la fatigue réduit la puissance de tes créatures
     const stars = sp ? this.starsOf(sp) : Math.min(CONFIG.STARS.MAX, Math.max(1, starsOverride || 1));
-    const power = Math.max(1, Math.round(this.arenaPower(def, chromatic, stars) * scale * this.energyFactor(energy)));
+    const level = sp ? this.levelOf(sp) : Math.max(1, levelOverride || 1), lm = this.levelMult(level);
+    const power = Math.max(1, Math.round(this.arenaPower(def, chromatic, stars) * scale * this.energyFactor(energy) * lm));
     const hpMax = power * CONFIG.ARENA.HP_MULT;
     const companion = !!uid && this.isCompanion(uid);
-    return { uid, speciesId, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, speed: this.arenaSpeed(def, stars), defense: this.arenaDefense(def, stars), techs: this.arenaTechsOf(def), fx: [], healUsed: 0, charge: 0, specialUsed: false, hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion, foe: !uid && starsOverride !== null };
+    return { uid, speciesId, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, level, speed: Math.round(this.arenaSpeed(def, stars) * lm), defense: Math.round(this.arenaDefense(def, stars) * lm), techs: this.arenaTechsOf(def), fx: [], healUsed: 0, charge: 0, specialUsed: false, hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion, foe: !uid && starsOverride !== null };
   },
+
+  _arenaFoeLevel(diff) { const [lo, hi] = CONFIG.ARENA.ENEMY_LEVEL[diff]; return lo + Math.floor(this._arenaRng() * (hi - lo + 1)); },
 
   // Tous les spécimens possédés, du plus puissant au plus faible
   arenaRoster() {
@@ -203,7 +206,7 @@ Object.assign(GameEngine, {
       const cands = pool.filter(s => s.rarity === rarity);
       const list = cands.length ? cands : pool;
       const sp = list[Math.floor(this._arenaRng() * list.length)];
-      foes.push(this.arenaFighter(sp.id, false, A.ENEMY_SCALE[diff], null, Number(this._arenaPick(A.ENEMY_STARS[diff]))));
+      foes.push(this.arenaFighter(sp.id, false, A.ENEMY_SCALE[diff], null, Number(this._arenaPick(A.ENEMY_STARS[diff])), this._arenaFoeLevel(diff)));
     }
     return foes;
   },
@@ -331,13 +334,14 @@ Object.assign(GameEngine, {
   // Fin de combat : récompenses (gagnées en jouant), points de préparation des boss
   _arenaFinish(fight) {
     if (fight.boss) return this._bossFinish(fight);
-    const A = CONFIG.ARENA, r = { won: fight.won, shards: 0, mana: null, prep: 0, tired: 0 };
+    const A = CONFIG.ARENA, r = { won: fight.won, shards: 0, mana: null, prep: 0, tired: 0, xp: this.arenaXp(fight.won, fight.diff), levels: [] };
     for (const u of fight.fought) {
       const sp = state.specimens[u];
       if (!sp) continue;
       const cost = CONFIG.ENERGY.FIGHT_COST * (this.isCompanion(u) ? 1 - this.companionBonus('rest') : 1);
       this.setSpecimenEnergy(sp, this.specimenEnergy(sp) - cost); r.tired++;
       sp.fights = (sp.fights || 0) + 1; // statistiques de vie de la créature
+      const lv = this.addXp(sp, r.xp); if (lv.to > lv.from) r.levels.push({ uid: u, name: (this.isCompanionAny(u) && sp.nick) || SPECIES[sp.speciesId].name, from: lv.from, to: lv.to });
       if (fight.won) sp.wins = (sp.wins || 0) + 1;
     }
     // Le compagnon compte la victoire dès qu'il est dans l'équipe, même s'il n'est pas entré en combat (évolution)
