@@ -70,7 +70,7 @@ const STORY = {
       text: 'Fusionner des spécimens identiques, c’est stabiliser leur ADN pour obtenir une créature plus rare. Comme en chimie, tout dépend des quantités mélangées.',
       test: s => !!s.unlocked.fusion },
     { id: 'arena', chapter: 'lagoon', title: 'L’Arène : s’entraîner avant les gardiens', hint: 'Débloque l’Arène',
-      text: 'L’Arène est ton terrain d’entraînement. Tes créatures y affrontent des spécimens sauvages : tu apprends à comparer chances de toucher et dégâts, et tu prépares tes équipes. C’est ainsi que tu te mesureras aux gardiens de zone, puis au Gardien Alpha au cœur de la Caldeira.',
+      text: 'L’Arène est ton terrain d’entraînement. Ce sont des duels d’entraînement amicaux, sans blessure grave : les créatures sont seulement fatiguées, puis se reposent. Elles y affrontent des spécimens sauvages : tu apprends à comparer chances de toucher et dégâts, et tu prépares tes équipes. C’est ainsi que tu te mesureras aux gardiens de zone, puis au Gardien Alpha au cœur de la Caldeira.',
       test: s => !!s.unlocked.arena },
     { id: 'species7', chapter: 'lagoon', title: 'Le chant s’accélère', hint: 'Découvre 7 espèces',
       text: 'Plus ton ManaDex se remplit, plus le chant de la Pierre s’accélère : elle semble sentir la diversité de la vie. Dans le lagon, une ombre immense veille : Tohorā, le Léviathan.',

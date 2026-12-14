@@ -37,8 +37,8 @@ Object.assign(UI, {
   // Recyclage d'une forme finale : explication + bouton (le moins étoilé part en premier)
   _recycleHtml(def) {
     const R = GameEngine.recycleInfo(def), n = GameEngine.recyclableCount(def.id);
-    return `<div class="fusion-odds">♻️ Recyclage : <strong>${R.pct} %</strong> du prix d’un œuf de la zone (${R.eggCost} ✦). Calcule juste : <strong>+${CONFIG.RECYCLE.BONUS_PCT} %</strong> d’Éclats !</div>
-        <button class="btn btn-ghost" data-action="recycle" data-species="${def.id}" ${n ? '' : 'disabled'}>♻️ Recycler 1 doublon (calcul du %)</button>
+    return `<div class="fusion-odds">🌿 Relâcher dans la nature : <strong>${R.pct} %</strong> du prix d’un œuf de la zone (${R.eggCost} ✦) versés en subvention de recherche. Calcule juste : <strong>+${CONFIG.RECYCLE.BONUS_PCT} %</strong> d’Éclats !</div>
+        <button class="btn btn-ghost" data-action="recycle" data-species="${def.id}" ${n ? '' : 'disabled'}>🌿 Relâcher 1 doublon (calcul du %)</button>
         ${n ? '' : '<small style="color:var(--text-muted);">Il faut un doublon non chromatique (le dernier exemplaire est gardé).</small>'}`;
   },
 
@@ -65,7 +65,7 @@ Object.assign(UI, {
           <div style="text-align:center;">
             <h2 style="color:var(--accent-danger);margin-bottom:8px;">💥 Croisement Instable (35 %)</h2>
             <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">
-              Le mélange a échoué : un <strong>${res.lostDef.name}</strong> a été perdu, l'autre est revenu en réserve.</p>
+              Le mélange a échoué : un <strong>${res.lostDef.name}</strong> s’est dissous dans le Mana, l'autre est revenu en réserve.</p>
             <button id="btn-fuse-fail-ok" class="btn btn-primary" style="width:100%;">Compris</button>
           </div>`);
         document.getElementById('btn-fuse-fail-ok').addEventListener('click', () => { this.closeModal(); this.renderDirty(); });

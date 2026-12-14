@@ -129,7 +129,7 @@ const GUIDE_STEPS = [
   // ---------- Moment clé : l'Arène s'ouvre ----------
   { id: 'c3_arena', kind: 'dialog', when: s => s.unlocked.arena,
     title: 'L’Arène s’ouvre !',
-    text: 'Tu maîtrises la boucle du ManaLab : bravo ! Tu peux maintenant entrer dans l’Arène 🏟️. Tes créatures y affrontent des spécimens sauvages pour te préparer aux gardiens de zone, puis au Gardien Alpha.',
+    text: 'Tu maîtrises la boucle du ManaLab : bravo ! Tu peux maintenant entrer dans l’Arène 🏟️. Ce sont des duels d’entraînement amicaux : personne n’est blessé, les créatures sont juste fatiguées après. Elles y affrontent des spécimens sauvages pour te préparer aux gardiens de zone, puis au Gardien Alpha.',
     button: 'Découvrir l’Arène' },
 
   { id: 'c3_arena_how', kind: 'spot', ok: true, when: s => s.unlocked.arena,

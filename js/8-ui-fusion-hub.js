@@ -48,7 +48,7 @@ Object.assign(UI, {
     const def = g.speciesDef, up = g.stars < CONFIG.STARS.MAX, next = GameEngine.fusionPool(def).targetRarity, ok = !this.fusionBlocked(def, g.stars);
     return `<button type="button" class="dex-tile res-tile rar-b-${def.rarity} ${ok ? '' : 'fu-final'}" data-action="fu-page" data-page="sheet" data-species="${g.key}" aria-label="${def.name} ${g.stars} étoile${g.stars > 1 ? 's' : ''} ×${g.list.length}">
       <span class="dex-tile-art">${Art.species(def.id, false)}</span><span class="dex-tile-name">${def.name}</span>
-      <span class="res-tile-rate">${up ? this.starsHtml(g.stars + 1).replace('class="stars', 'class="stars next') : ok ? (next ? '→ ' + CONFIG.RARITY_LABELS[next] : '') : '⭐ ♻️ recycler'}</span><span class="res-count">×${g.list.length}</span><span class="res-stars">${this.starsHtml(g.stars)}</span></button>`;
+      <span class="res-tile-rate">${up ? this.starsHtml(g.stars + 1).replace('class="stars', 'class="stars next') : ok ? (next ? '→ ' + CONFIG.RARITY_LABELS[next] : '') : '⭐ 🌿 relâcher'}</span><span class="res-count">×${g.list.length}</span><span class="res-stars">${this.starsHtml(g.stars)}</span></button>`;
   },
 
   _fuGridHtml(D) {

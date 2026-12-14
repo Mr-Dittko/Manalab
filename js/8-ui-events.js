@@ -298,11 +298,11 @@ Object.assign(UI, {
         case 'recycle': {
           const sid = el.dataset.species, def = SPECIES[sid];
           if (!def || GameEngine.recyclableCount(sid) < 1) { this.showToast(GameEngine.recycleSpecimen(sid).msg, 'cyan'); break; }
-          const done = (r, good) => { this.showToast(r.ok ? `${good ? '🎯 Bon calcul ! ' : 'Calcul raté : gain de base. '}♻️ ${r.def.name} recyclé : +${r.gain} ✦` : r.msg, r.ok && good ? 'gold' : 'cyan'); this.markDirty(['fusion', 'hud']); this.renderDirty(); };
+          const done = (r, good) => { this.showToast(r.ok ? `${good ? '🎯 Bon calcul ! ' : 'Calcul raté : gain de base. '}🌿 ${r.def.name} relâché dans la nature : +${r.gain} ✦` : r.msg, r.ok && good ? 'gold' : 'cyan'); this.markDirty(['fusion', 'hud']); this.renderDirty(); };
           EffortBridge.requestAction('RECYCLE_BONUS', 'medium',
             () => done(GameEngine.recycleSpecimen(sid, true), true),
             () => done(GameEngine.recycleSpecimen(sid, false), false),
-            { question: GameEngine.recycleQuestion(def), title: '♻️ Recyclage : calcule le pourcentage' });
+            { question: GameEngine.recycleQuestion(def), title: '🌿 Relâcher : calcule le pourcentage' });
           break;
         }
 

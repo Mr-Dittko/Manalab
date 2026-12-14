@@ -9,7 +9,7 @@ const TIPS = {
   },
   arena: {
     title: '🏟️ L’Arène',
-    text: 'Tes créatures affrontent des spécimens sauvages. Chaque attaque a une chance de toucher (en %) et des dégâts : multiplie-les pour trouver la meilleure ! Victoire = Éclats, Mana et préparation du boss. Types : touche 🧠 Types pour apprendre le triangle (Flore bat Marin, Marin bat Faune, Faune bat Flore : +25 % de dégâts). Chaque combat fatigue tes créatures : une créature fatiguée frappe moins fort ; elle récupère au repos en enclos (lentement) ou grâce à la Cuisine de Tiki, au Village : mets la recette à l’échelle, un seul essai !'
+    text: 'Ce sont des duels d’entraînement amicaux : personne n’est blessé, seulement fatigué. Tes créatures affrontent des spécimens sauvages. Chaque attaque a une chance de toucher (en %) et des dégâts : multiplie-les pour trouver la meilleure ! Victoire = Éclats, Mana et préparation du boss. Types : touche 🧠 Types pour apprendre le triangle (Flore bat Marin, Marin bat Faune, Faune bat Flore : +25 % de dégâts). Chaque combat fatigue tes créatures : une créature fatiguée frappe moins fort ; elle récupère au repos en enclos (lentement) ou grâce à la Cuisine de Tiki, au Village : mets la recette à l’échelle, un seul essai !'
   },
   arenaStats: {
     title: '🧮 Plan de bataille',

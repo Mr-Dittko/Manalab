@@ -233,7 +233,7 @@ Object.assign(UI, {
           <div style="text-align:center;">
             <h2 style="color:var(--accent-danger);margin-bottom:8px;">💥 Fusion Instable (35%)</h2>
             <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">
-              L'expérience à 65% a échoué : un <strong>${res.lostDef.name}</strong> a été perdu, le second est retourné en réserve.
+              L'expérience à 65% a échoué : un <strong>${res.lostDef.name}</strong> s’est dissous dans le Mana, le second est retourné en réserve.
             </p>
             <p style="font-size:0.8rem;color:#bae6fd;margin-bottom:16px;">
               💡 En probabilités, même avec 65% de chance de succès, le risque de 35% finit toujours par tomber environ 1 fois sur 3 !
