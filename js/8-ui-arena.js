@@ -71,7 +71,7 @@ Object.assign(UI, {
         <strong>${ARENA_DATA.DIFF_LABEL[d]}</strong><small>${A.ENEMY_COUNT[d]} ennemi${A.ENEMY_COUNT[d] > 1 ? 's' : ''}</small>
         <small>−${Utils.formatNum(GameEngine.arenaCost(ar.biome, d))} / +${Utils.formatNum(GameEngine.arenaReward(ar.biome, d))} ✦</small></button>`).join('');
     const foes = ar.foes.map(f => `<div class="arena-foe-mini"><div class="afm-fig">${art(f)}</div>
-      <strong>${f.name}</strong><small>${this.starsHtml(f.stars)}</small><small>${ARENA_DATA.TYPE_ICON[f.type] || ''} ${f.type} · Niv.${f.level}</small><small>⚔️ ${f.power}</small><small>⚡ ${f.speed} · 🛡️ ${f.defense}</small></div>`).join('');
+      <strong>${f.name}</strong><small>${this.starsHtml(f.stars)}</small><small>${ARENA_DATA.TYPE_ICON[f.type] || ''} ${f.type} · Niv.${f.level}</small><small>⚔️ ${f.power}</small><small>⚡ ${f.speed} · 🛡️ ${f.defense}</small>${f.techs.length ? `<small title="Techniques">✨ ${f.techs.map(id => ARENA_DATA.TECH[id].icon).join(' ')}</small>` : ''}</div>`).join('');
     const { slots, cards } = this._arenaTeamHtml(roster, team);
     // Accueil en scène (js/8-ui-arena-hub.js) + 3 sous-pages courtes : terrain/adversaires, équipe, plan de bataille
     const parts = {
@@ -156,6 +156,7 @@ Object.assign(UI, {
     const plan = f.plan ? `<div class="arena-adv good">🧮 Plan de bataille : +${Math.round(f.plan * 100)} % de dégâts</div>` : '';
     const banner = plan + (mult > 1 ? `<div class="arena-adv good">🔥 Avantage de type +${pct} %</div>`
       : mult < 1 ? `<div class="arena-adv bad">❄️ Désavantage de type −${pct} %</div>` : '');
+    const stunNote = !f.boss && GameEngine.fxGet(me, 'stun') ? `<div class="arena-adv bad">😴 ${me.name} est étourdi : s’il attaque, il passe son tour (change de créature pour y échapper)</div>` : '';
     const first = GameEngine.arenaFoeFirst(f), order = f.boss ? '' : `<div class="arena-adv ${first ? 'bad' : 'good'}">⚡ ${first ? 'Il frappe en premier' : 'Tu frappes en premier'} (${Math.round(GameEngine.effSpeed(me))} contre ${Math.round(GameEngine.effSpeed(foe))}) · 🛡️ il encaisse ${Math.round(GameEngine.defenseFactor(foe) * 100)} %</div>`;
     const atks = ARENA_DATA.ATTACK_ORDER.map(id => {
       const info = GameEngine.arenaAttackInfo(me, foe, id, { bonus: f.bonus, boost: f.boostActive, crit: f.crit });
@@ -186,7 +187,7 @@ Object.assign(UI, {
     const why = ar.calc && lastMine ? `<div class="why-box">🔍 <strong>${ARENA_DATA.ATTACKS[lastMine.attackId].names[lastMine.attType]}</strong> : ${Math.round(lastMine.info.hit * 100)} % × ${lastMine.info.dmg} dégâts = ${this._fx(lastMine.info.hit * lastMine.info.dmg)} en moyenne par coup${lastMine.info.crit ? ' (hors critique)' : ''}.</div>` : '';
     return `
       ${this._arenaScene(f, me, foe)}
-      ${banner}${order}
+      ${banner}${order}${stunNote}
       ${f.boss ? this._bossPanel(f) : ''}
       <div class="arena-atks${showTech ? ' techs' : ''}">${f.boss && f.boss.pending ? '' : showTech ? techs : atks}</div>
       ${special}

@@ -254,6 +254,7 @@ Object.assign(GameEngine, {
       // Attaque ou technique. Le plus rapide agit en premier (égalité : toi). S'il met ta créature K.O., tu n'agis pas ce tour-ci.
       const mineAct = () => {
         const me = fight.team[fight.front];
+        if (this._arenaMeStunned(fight, ev)) return; // étourdie par un ennemi : elle passe son tour
         if (action.type === 'special') return this._arenaSpecial(fight, !!action.ok, ev);
         if (action.type === 'tech') this._arenaTech(fight, action.id, ev); else this._arenaStrike(fight, 'me', action.id, ev);
         me.charge = Math.min(CONFIG.ARENA.SPECIAL.CHARGE, (me.charge || 0) + 1); // agir remplit la jauge de spéciale

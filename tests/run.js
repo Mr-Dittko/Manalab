@@ -705,7 +705,7 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Marché : potion en Arène rend des PV (et prend un tour)', (() => {
     st.market.potions = 2; st.specimens.p1 = { uid: 'p1', speciesId: 'tupa_corail', chromatic: false, enclosureId: null }; st.shards = 1000;
     const f = G.arenaStart(['p1'], 'lagoon', 'easy', G.arenaPreview('lagoon', 'easy')); const max = f.team[0].hpMax;
-    f.team[0].hp = 10; f.foes.forEach(x => { x.power = 1; x.hp = 1e6; });
+    f.team[0].hp = 10; f.foes.forEach(x => { x.power = 1; x.hp = 1e6; x.techs = []; });
     const ev = G.arenaTurn(f, { type: 'potion' }); const healed = ev.find(e => e.t === 'heal');
     return healed && healed.amount === Math.min(max - 10, Math.round(max * M.POTION_HEAL)) && st.market.potions === 1 && ev.some(e => e.t === 'attack' && e.side === 'foe'); })());
 }
@@ -1934,7 +1934,7 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   check('Techniques : par type (+ étourdissement dès l\'Épique, soin seulement en Forêt), chances < 100 % sauf le soin', (() => { const D = id => T.SPECIES[id]; const all = Object.values(T.SPECIES); const heal = all.filter(d => G.arenaTechsOf(d).includes('heal')), stun = all.filter(d => G.arenaTechsOf(d).includes('stun')); const TT = T.CONFIG.ARENA.TECH; return heal.length > 0 && heal.every(d => d.biome === 'forest') && all.filter(d => d.biome === 'forest').every(d => G.arenaTechsOf(d).includes('heal')) && stun.every(d => d.rarity === 'epic' || d.rarity === 'legendary') && Object.keys(TT).every(k => k === 'heal' ? TT[k].hit === 1 : TT[k].hit < 1) && all.every(d => G.arenaTechsOf(d).length >= 2 && G.arenaTechsOf(d).every(k => T.ARENA_DATA.TECH[k])); })());
   check('Techniques : brûlure/poison font des dégâts progressifs, givre ralentit, étourdi passe son tour, bouclier et rage boostent, pas de cumul', (() => {
     const mkF = (n, extra = {}) => ({ name: n, type: 'Faune', power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: ['burn', 'poison', 'frost', 'stun', 'shield', 'rage', 'heal'], fx: [], healUsed: 0, ...extra });
-    const mk = () => ({ boss: null, team: [mkF('a', { hp: 100, hpMax: 400 })], foes: [mkF('e')], front: 0, foeFront: 0, fought: [], diff: 'easy', bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });
+    const mk = () => ({ boss: null, team: [mkF('a', { hp: 100, hpMax: 400 })], foes: [mkF('e', { techs: [] })], front: 0, foeFront: 0, fought: [], diff: 'easy', bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });
     const old = G._arenaRng; G._arenaRng = () => 0; let ok = true;
     let f = mk(); let ev = G.arenaTurn(f, { type: 'tech', id: 'burn' });
     ok = ok && ev.some(e => e.t === 'tech' && e.hit) && ev.some(e => e.t === 'dot' && e.side === 'foe' && e.amount === 40) && f.foes[0].fx[0].turns === 2;
@@ -1952,7 +1952,7 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
   check('Attaque spéciale : jauge (agir/encaisser), 1 fois par créature, effet complet si juste, réduit (jamais nul) si faux, selon le type', (() => {
     const SP = T.CONFIG.ARENA.SPECIAL, TT = T.CONFIG.ARENA.TECH;
     const mkF = (n, type, extra = {}) => ({ name: n, type, level: 10, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: ['burn'], fx: [], healUsed: 0, charge: 0, specialUsed: false, ...extra });
-    const mk = (type, extra = {}) => ({ boss: null, team: [mkF('a', type, { hp: 100, ...extra }), mkF('b', type, { hp: 100 })], foes: [mkF('e', 'Faune', { defense: 100 })], front: 0, foeFront: 0, fought: [], diff: 'easy', bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });
+    const mk = (type, extra = {}) => ({ boss: null, team: [mkF('a', type, { hp: 100, ...extra }), mkF('b', type, { hp: 100 })], foes: [mkF('e', 'Faune', { techs: [],  defense: 100 })], front: 0, foeFront: 0, fought: [], diff: 'easy', bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });
     const old = G._arenaRng; G._arenaRng = () => 0; let ok = true;
     let f = mk('Faune'); ok = ok && !G.arenaSpecialInfo(f, f.team[0]).ok;
     const n0 = f.turns; G.arenaTurn(f, { type: 'special', ok: true }); ok = ok && f.turns === n0 && !f.team[0].specialUsed; // pas prête : tour non consommé
@@ -1991,7 +1991,7 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     const a = G.arenaFighter('tupa_corail', false, 1, 'k1'), b = G.arenaFighter('tupa_corail', false, 1, 'k2');
     ok = ok && a.techs.length === 1 && a.techLocked.length >= 2 && b.techs.length === G.arenaTechsOf(d).length && b.techLocked.length === 0;
     const mkF = (n, type, extra = {}) => ({ name: n, type, level: 10, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: ['bleed', 'thorns', 'tide'], fx: [], healUsed: 0, charge: 0, specialUsed: false, ...extra });
-    const mk = (extra = {}) => ({ boss: null, team: [mkF('a', 'Faune', { hp: 100, ...extra })], foes: [mkF('e', 'Faune', { power: 20 })], front: 0, foeFront: 0, fought: [], diff: 'easy', bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });
+    const mk = (extra = {}) => ({ boss: null, team: [mkF('a', 'Faune', { hp: 100, ...extra })], foes: [mkF('e', 'Faune', { techs: [],  power: 20 })], front: 0, foeFront: 0, fought: [], diff: 'easy', bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });
     const old = G._arenaRng; G._arenaRng = () => 0;
     let f = mk(), ev = G.arenaTurn(f, { type: 'tech', id: 'bleed' }); const te = ev.find(e => e.t === 'tech');
     ok = ok && te.hit && te.dmg === 10 && ev.some(e => e.t === 'dot' && e.kinds.includes('bleed')) && f.foes[0].hp < 400 - 10 && f.foes[0].fx.some(x => x.id === 'bleed');
@@ -2019,6 +2019,22 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     ok = ok && G.unlockIncubator(1) === true && st.incubators[1].unlocked === true && st.shards === 0 && G.instantHatch(1) === 0 && G.instantHatch(0) === 1 && st.incubators[0].egg.remainingSec === 0;
     st.incubators[0].egg.remainingSec = 40; st.incubators[1].egg = { remainingSec: 90, durationSec: 100 };
     ok = ok && G.instantHatch() === 2 && st.incubators[1].egg.remainingSec === 0; return ok; })());
+  check('Techniques ennemies : au lieu d\'attaquer (selon la difficulté), jamais contre un boss, effets sur toi (brûlure, étourdissement qui te fait passer ton tour)', (() => {
+    const mkF = (n, extra = {}) => ({ name: n, type: 'Faune', level: 3, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: [], fx: [], healUsed: 0, charge: 0, specialUsed: false, ...extra });
+    const mk = (foeExtra = {}, diff = 'hard') => ({ boss: null, team: [mkF('a', { speed: 20 })], foes: [mkF('e', { techs: ['burn', 'stun'], ...foeExtra })], front: 0, foeFront: 0, fought: [], diff, bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });
+    const old = G._arenaRng; let ok = true;
+    G._arenaRng = () => 0; let f = mk(); let ev = G.arenaTurn(f, { type: 'attack', id: 'sure' });
+    ok = ok && ev.some(e => e.t === 'tech' && e.side === 'foe' && e.defSide === 'me') && f.team[0].fx.length > 0;       // l'ennemi lance une technique sur toi
+    ok = ok && ev.some(e => e.t === 'dot' && e.side === 'me');                                                                    // et la brûlure te touche en fin de tour
+    G._arenaRng = () => 0.99; f = mk(); ev = G.arenaTurn(f, { type: 'attack', id: 'sure' }); ok = ok && !ev.some(e => e.t === 'tech'); // sinon il attaque
+    G._arenaRng = () => 0; f = mk({ techs: ['stun'] }); G.arenaTurn(f, { type: 'attack', id: 'sure' });
+    const hpF = f.foes[0].hp; ev = G.arenaTurn(f, { type: 'attack', id: 'sure' });
+    ok = ok && ev.some(e => e.t === 'stunned' && e.side === 'me') && f.foes[0].hp === hpF && f.team[0].fx.some(x => x.id === 'immune'); // étourdi : ton attaque est perdue
+    f = mk(); f.boss = {}; ok = ok && G.arenaTechInfo(f, f.foes[0], 'burn').ok === false;
+    G._arenaRng = old;
+    const foes = G.arenaPreview('lagoon', 'hard'); ok = ok && foes.every(x => Array.isArray(x.techs) && x.techs.every(id => x.level >= 1));
+    ok = ok && T.CONFIG.ARENA.ENEMY_TECH.easy < T.CONFIG.ARENA.ENEMY_TECH.medium && T.CONFIG.ARENA.ENEMY_TECH.medium < T.CONFIG.ARENA.ENEMY_TECH.hard;
+    return ok; })());
   check('Étoiles : une ancienne créature (sans champ stars) vaut 1★ ; une nouvelle en a 1 ; le maximum est 3', G.starsOf(old) === 1 && cs.stars === 1 && G.starsOf({ stars: 9 }) === 3 && G.starsOf({ stars: 0 }) === 1 && G.createSpecimen('tupa_corail', false, 7).stars === 3);
   const def = T.SPECIES.tupa_corail, r1 = T.Utils.specimenRate(def, false, 1);
   check('Étoiles : la production et la puissance d’Arène montent avec les étoiles (×1 / ×1,25 / ×1,6 ; ×1 / ×1,2 / ×1,45)', T.Utils.specimenRate(def, false) === r1 && Math.abs(T.Utils.specimenRate(def, false, 2) / r1 - 1.25) < 1e-9 && Math.abs(T.Utils.specimenRate(def, false, 3) / r1 - 1.6) < 1e-9 && G.arenaPower(def, false, 3) > G.arenaPower(def, false, 2) && G.arenaPower(def, false, 2) > G.arenaPower(def, false, 1));

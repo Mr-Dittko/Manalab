@@ -32,50 +32,72 @@ Object.assign(GameEngine, {
   // Vitesse réelle : le givre ralentit
   effSpeed(f) { return (f.speed || 0) * (this.fxGet(f, 'frost') ? CONFIG.ARENA.TECH.frost.speed : 1); },
 
-  // Peut-on utiliser cette technique maintenant ? { id, hit, ok, why }
+  // Peut-on utiliser cette technique maintenant ? { id, hit, ok, why } (f = ta créature ou un ennemi du devant)
   arenaTechInfo(fight, f, id) {
-    const T = CONFIG.ARENA.TECH[id], foe = fight.foes[fight.foeFront], A = CONFIG.ARENA;
-    const target = ARENA_DATA.TECH[id].target === 'self' ? f : foe;
+    const T = CONFIG.ARENA.TECH[id], A = CONFIG.ARENA, side = fight.foes.includes(f) ? 'foe' : 'me';
+    const opp = side === 'me' ? fight.foes[fight.foeFront] : fight.team[fight.front];
+    const target = ARENA_DATA.TECH[id].target === 'self' ? f : opp;
     if (fight.boss) return { id, hit: T.hit, ok: false, why: 'pas contre un boss' };
-    let hit = Math.min(1, T.hit + (fight.boostActive && T.hit < 1 ? A.BOOST_ACC : 0)), ok = true, why = '';
+    let hit = Math.min(1, T.hit + (side === 'me' && fight.boostActive && T.hit < 1 ? A.BOOST_ACC : 0)), ok = true, why = '';
     if (id === 'heal') {
       if ((f.healUsed || 0) >= T.perFight) { ok = false; why = 'déjà utilisé'; }
       else if (f.hp >= f.hpMax) { ok = false; why = 'PV pleins'; }
     } else if (id === 'tide') {
-      if (f.hp >= f.hpMax && this.fxGet(foe, 'frost')) { ok = false; why = 'inutile'; }
+      if (f.hp >= f.hpMax && this.fxGet(opp, 'frost')) { ok = false; why = 'inutile'; }
     } else if (this.fxGet(target, id)) { ok = false; why = 'déjà actif'; }
     else if (id === 'stun' && this.fxGet(target, 'immune')) { ok = false; why = 'il résiste'; }
     return { id, hit, ok, why };
   },
 
-  // Applique une technique (côté joueur). Renvoie false si elle est impossible (le tour n'est pas consommé)
-  _arenaTech(fight, id, ev) {
-    const f = fight.team[fight.front], foe = fight.foes[fight.foeFront];
+  // Applique une technique de `side` ('me' = toi, 'foe' = l'ennemi du devant). Renvoie false si impossible (le tour n'est pas consommé)
+  _arenaTech(fight, id, ev, side = 'me') {
+    const me = side === 'me', oppSide = me ? 'foe' : 'me';
+    const f = me ? fight.team[fight.front] : fight.foes[fight.foeFront], opp = me ? fight.foes[fight.foeFront] : fight.team[fight.front];
+    const fIdx = me ? fight.front : fight.foeFront, oIdx = me ? fight.foeFront : fight.front;
     if (!f || !(f.techs || []).includes(id) || !CONFIG.ARENA.TECH[id]) return false;
     const info = this.arenaTechInfo(fight, f, id), T = CONFIG.ARENA.TECH[id];
     if (!info.ok) return false;
-    const self = ARENA_DATA.TECH[id].target === 'self', target = self ? f : foe, tIdx = self ? fight.front : fight.foeFront;
+    const self = ARENA_DATA.TECH[id].target === 'self', target = self ? f : opp, tIdx = self ? fIdx : oIdx;
     if (id === 'heal') {
       const amount = Math.min(f.hpMax - f.hp, Math.round(f.hpMax * T.pct)), before = f.hp;
       f.hp += amount; f.healUsed = (f.healUsed || 0) + 1;
-      ev.push({ t: 'heal', side: 'me', src: 'tech', name: f.name, amount, idx: fight.front, hpBefore: before, hpAfter: f.hp, hpMax: f.hpMax });
+      ev.push({ t: 'heal', side, src: 'tech', name: f.name, amount, idx: fIdx, hpBefore: before, hpAfter: f.hp, hpMax: f.hpMax });
       return true;
     }
     const hit = this._arenaRng() < info.hit;
-    fight.tries++; if (hit) fight.hits++; fight.expHits += info.hit; fight.boostActive = false;
-    const e = { t: 'tech', side: 'me', id, att: f.name, def: target.name, hit, chance: info.hit, defSide: self ? 'me' : 'foe', defIdx: tIdx };
+    if (me) { fight.tries++; if (hit) fight.hits++; fight.expHits += info.hit; fight.boostActive = false; }
+    const e = { t: 'tech', side, id, att: f.name, def: target.name, hit, chance: info.hit, defSide: self ? side : oppSide, defIdx: tIdx };
     if (hit && id === 'bleed') { // coup immédiat (soumis à la défense) + saignement
-      const dmg = Math.max(1, Math.round(f.power * (1 + fight.bonus + this.fxBonus(f, 'dmg')) * T.mult * this.arenaTypeMult(f.type, foe.type) * this.defenseFactor(foe)));
-      e.hpBefore = foe.hp; foe.hp = Math.max(0, foe.hp - dmg); e.dmg = dmg; e.hpAfter = foe.hp; e.hpMax = foe.hpMax; fight.dmgDealt += dmg;
+      const dmg = Math.max(1, Math.round(f.power * (1 + (me ? fight.bonus : 0) + this.fxBonus(f, 'dmg')) * T.mult * this.arenaTypeMult(f.type, opp.type) * this.defenseFactor(opp)));
+      e.hpBefore = opp.hp; opp.hp = Math.max(0, opp.hp - dmg); e.dmg = dmg; e.hpAfter = opp.hp; e.hpMax = opp.hpMax; if (me) fight.dmgDealt += dmg;
     }
     if (hit && id !== 'tide') target.fx.push({ id, turns: T.turns, n: 0 });
     ev.push(e);
     if (hit && id === 'tide') { // soigne et gèle
       const amount = Math.min(f.hpMax - f.hp, Math.round(f.hpMax * T.pct)), before = f.hp; f.hp += amount;
-      if (amount > 0) ev.push({ t: 'heal', side: 'me', src: 'tech', name: f.name, amount, idx: fight.front, hpBefore: before, hpAfter: f.hp, hpMax: f.hpMax });
-      if (!this.fxGet(foe, 'frost')) foe.fx.push({ id: 'frost', turns: CONFIG.ARENA.TECH.frost.turns, n: 0 });
+      if (amount > 0) ev.push({ t: 'heal', side, src: 'tech', name: f.name, amount, idx: fIdx, hpBefore: before, hpAfter: f.hp, hpMax: f.hpMax });
+      if (!this.fxGet(opp, 'frost')) opp.fx.push({ id: 'frost', turns: CONFIG.ARENA.TECH.frost.turns, n: 0 });
     }
-    if (e.dmg && foe.hp <= 0) this._arenaKoAdvance(fight, 'foe', fight.foeFront, ev);
+    if (e.dmg && opp.hp <= 0) this._arenaKoAdvance(fight, oppSide, oIdx, ev);
+    return true;
+  },
+
+  // Les ennemis utilisent parfois une technique à la place de leur attaque (probabilité selon la difficulté, jamais contre/avec un boss)
+  _arenaFoeTech(fight) {
+    if (fight.boss) return null;
+    const foe = fight.foes[fight.foeFront], p = CONFIG.ARENA.ENEMY_TECH[fight.diff] || 0;
+    if (!foe || !(foe.techs || []).length || this._arenaRng() >= p) return null;
+    const ok = foe.techs.filter(id => this.arenaTechInfo(fight, foe, id).ok);
+    return ok.length ? ok[Math.floor(this._arenaRng() * ok.length)] : null;
+  },
+
+  // Ta créature étourdie passe son tour (puis 2 tours d'immunité). Renvoie true si elle est étourdie.
+  _arenaMeStunned(fight, ev) {
+    const me = fight.team[fight.front], st = me && this.fxGet(me, 'stun');
+    if (!st) return false;
+    me.fx = me.fx.filter(x => x !== st);
+    me.fx.push({ id: 'immune', turns: CONFIG.ARENA.TECH.stun.immune, n: 0 });
+    ev.push({ t: 'stunned', side: 'me', name: me.name });
     return true;
   },
 
@@ -90,6 +112,8 @@ Object.assign(GameEngine, {
       ev.push({ t: 'stunned', side: 'foe', name: foe.name });
       return;
     }
+    const tech = this._arenaFoeTech(fight);
+    if (tech) { this._arenaTech(fight, tech, ev, 'foe'); return; }
     this._arenaStrike(fight, 'foe', this._arenaFoeChoice(fight), ev);
   },
 
@@ -104,6 +128,7 @@ Object.assign(GameEngine, {
         const T = CONFIG.ARENA.TECH[x.id] || {};
         if (x.id === 'burn' || x.id === 'bleed') dmg += T.pct;
         if (x.id === 'poison') dmg += T.pct + T.step * x.n;
+        if (x.id === 'stun') continue; // l'étourdissement ne s'use qu'en faisant perdre un tour (jamais au tick)
         x.n++; x.turns--;
       }
       const kinds = u.fx.filter(x => x.id === 'burn' || x.id === 'poison' || x.id === 'bleed').map(x => x.id);

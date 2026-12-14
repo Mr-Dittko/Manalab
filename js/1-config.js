@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 230, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 231, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -157,6 +157,7 @@ const CONFIG = {
       thorns: { hit: 0.8, reflect: 0.3, turns: 3 },
       tide: { hit: 0.7, pct: 0.2 }
     },
+    ENEMY_TECH: { easy: 0.15, medium: 0.3, hard: 0.45 }, // chance qu'un ennemi utilise une technique (de son niveau) au lieu d'attaquer
     TECH_SIGNATURE: { Faune: 'bleed', Flore: 'thorns', Marin: 'tide' },
     TECH_LEVEL: { base: [1, 3], extra: 7, signature: 10 }, // niveau de déblocage : 1re et 2e technique du type, étourdissement/soin, signature
     TECH_BY_TYPE: { Faune: ['burn', 'rage'], Flore: ['poison', 'shield'], Marin: ['frost', 'shield'] },
