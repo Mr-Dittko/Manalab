@@ -178,6 +178,6 @@ Object.assign(UI, {
       ${row('👑', S.bosses, 'gardiens apaisés')}
       <div class="cc-pets">${pets}</div>
       <div class="cc-end">${ending}</div><div class="cc-end small">Merci d’avoir pris soin de Fenua. 🌴</div></div>`;
-    return this.cine({ cls: 'cine-credits', bg: 'background:linear-gradient(180deg,#041526,#0a2a3d 60%,#102f2a)', layers, lock: 1500, total: 26000 }, onEnd);
+    return this.cine({ cls: 'cine-credits', bg: "background-image:url('img/fins/credits_fond.webp'),linear-gradient(180deg,#041526,#0a2a3d 60%,#102f2a)", layers, lock: 1500, total: 26000 }, onEnd);
   }
 });
