@@ -53,19 +53,9 @@ Object.assign(UI, {
     const r = FUSION_RECIPES.find(x => x.id === recipeId);
     if (!r) return;
     const chanceText = mode === 'safe' ? '100 % (Sécurisée)' : '65 % de réussite / 35 % de perte';
-    AudioFX.play('fuse_charge');
-    this.openModal(`
-      <div style="text-align:center;">
-        <h2 style="margin-bottom:6px;">🧪 Croisement en cours...</h2>
-        <p style="font-size:0.85rem;color:var(--text-muted);">${SPECIES[r.a].name} + ${SPECIES[r.b].name} • Probabilité : <strong>${chanceText}</strong></p>
-        <div style="display:flex;justify-content:center;gap:10px;"><div class="creature-svg-md">${Art.species(r.a, false)}</div><div class="creature-svg-md">${Art.species(r.b, false)}</div></div>
-        <div class="fusion-spinner-bar"><div id="fusion-fill" class="fusion-spinner-fill"></div></div>
-        <div style="font-size:0.8rem;color:var(--accent-cyan);">Mélange des gènes de Mana...</div>
-      </div>`);
-    requestAnimationFrame(() => { const f = document.getElementById('fusion-fill'); if (f) f.style.width = '100%'; });
-    setTimeout(() => {
-      const res = GameEngine.executeCrossFusion(recipeId, mode);
-      if (!res.ok) { this.closeModal(); this.showToast(res.msg, 'danger'); this.renderDirty(); return; }
+    const res = GameEngine.executeCrossFusion(recipeId, mode);
+    if (!res.ok) { this.showToast(res.msg, 'danger'); this.renderDirty(); return; }
+    this.fusionLabScene({ a: r.a, b: r.b, title: '🧪 Croisement en cours…', sub: `${SPECIES[r.a].name} + ${SPECIES[r.b].name} • Probabilité : <strong>${chanceText}</strong>`, success: res.success }, () => {
       if (res.success) {
         this.showSpecimenRevealModal(
           { speciesDef: res.newDef, rarity: res.targetRarity, chromatic: res.chromatic, isNewDiscovery: res.isNewDiscovery, autoPlacedEnc: null },
@@ -80,6 +70,35 @@ Object.assign(UI, {
           </div>`);
         document.getElementById('btn-fuse-fail-ok').addEventListener('click', () => { this.closeModal(); this.renderDirty(); });
       }
-    }, 1450);
+    });
+  },
+
+  // Mini-scène de fusion : les deux créatures apparaissent dans les cuves du labo (2 seulement, même pour une fusion à 3), scintillent,
+  // l'énergie converge vers le cristal, un éclair blanc, puis le résultat. `res` est connu d'avance (le moteur a déjà tranché) : un échec fait craquer une cuve.
+  // a, b : ids d'espèces ; onDone() ouvre l'écran de résultat. Toucher la scène passe l'animation.
+  fusionLabScene({ a, b, title, sub, success }, onDone) {
+    const vat = (id, side) => `<div class="fh-vat ${side}"><span class="fx-hide">${Art.species(id, false)}</span></div>`;
+    this.openModal(`<div style="text-align:center;">
+      <h2 style="margin-bottom:2px;">${title}</h2><p style="font-size:0.8rem;color:var(--text-muted);margin:0 0 6px;">${sub}</p>
+      <div class="fx-lab" id="fx-lab"><img class="ah-bg" src="img/fusion/fusion_labo.webp" alt="" draggable="false" onerror="this.remove()">
+        <div class="fh-stage">${vat(a, 'a')}<span class="fh-plus">＋</span>${vat(b, 'b')}<div class="fx-core"></div></div>
+        <div class="fx-flash"></div><div class="fx-say" id="fx-say">Préparation…</div></div>
+      <div style="font-size:0.7rem;color:var(--text-muted);margin-top:4px;">Touche la scène pour passer ⏩</div></div>`);
+    const lab = document.getElementById('fx-lab'); this._fhFit(lab);
+    AudioFX.play('fuse_charge');
+    const reduced = this._asReduced && this._asReduced(), say = t => { const e = document.getElementById('fx-say'); if (e) e.textContent = t; };
+    const vats = [...lab.querySelectorAll('.fh-vat')];
+    const sparks = (v, n) => { for (let i = 0; i < n; i++) { const e = document.createElement('i'); e.className = 'fx-sp'; e.textContent = ['✨', '✦', '💠'][i % 3];
+      e.style.cssText = `left:${10 + Math.random() * 80}%;--dx:${(Math.random() - 0.5) * 40}px;animation-delay:${i * 90}ms`; v.appendChild(e); setTimeout(() => e.remove(), 1600 + i * 90); } };
+    let ended = false; const timers = [];
+    const at = (ms, fn) => timers.push(setTimeout(() => { if (!ended) fn(); }, reduced ? Math.min(ms, 700) : ms));
+    const end = () => { if (ended) return; ended = true; timers.forEach(clearTimeout); onDone(); };
+    at(250, () => { vats[0].classList.add('fx-in'); sparks(vats[0], 5); say('Première créature…'); });
+    at(850, () => { vats[1].classList.add('fx-in'); sparks(vats[1], 5); say('Seconde créature…'); });
+    at(1500, () => { lab.classList.add('fx-charge'); sparks(vats[0], 6); sparks(vats[1], 6); say('Les gènes de Mana se mélangent…'); });
+    at(2300, () => { lab.classList.add(success ? 'fx-merge' : 'fx-unstable'); say(success ? '⚡ Fusion !' : '⚠️ Instable !'); });
+    at(2950, () => { lab.classList.add('fx-white'); });
+    at(3300, end);
+    lab.addEventListener('click', end);
   }
 });

@@ -487,9 +487,9 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .en-pills .en-pill { flex-direction: row; justify-content: center; gap: 6px; padding: 5px 6px; } .en-pills .en-pill strong { font-size: 0.82rem; }
 
 /* --- Fusion : laboratoire en scène (js/8-ui-fusion-hub.js) --- */
-.fh-scene { container-type: size; }
 /* Repère = l'image du labo (1080×1680) en « cover » : les cuves suivent le décor sur tous les écrans (js/8-ui-fusion-hub.js) */
-.fh-stage { position: absolute; left: 50%; top: 50%; width: max(100cqw, calc(100cqh * 1080 / 1680)); aspect-ratio: 1080 / 1680; transform: translate(-50%, -50%); pointer-events: none; }
+/* taille fixée en px par UI._fhFit */
+.fh-stage { position: absolute; left: 50%; top: 50%; width: 100%; aspect-ratio: 1080 / 1680; transform: translate(-50%, -50%); pointer-events: none; }
 .fh-vat { position: absolute; top: 27.6%; width: 24.5%; height: 18.2%; display: flex; align-items: flex-end; justify-content: center; border-radius: 12% 12% 4% 4%; }
 .fh-vat.a { left: 8.8%; } .fh-vat.b { left: 66.9%; }
 .fh-vat > svg, .fh-vat .art-wrap { width: 98%; height: auto; max-height: 100%; display: block; margin-bottom: 1%; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35)); }
@@ -563,3 +563,26 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .as-p.ring.red { border-color: #f87171; box-shadow: 0 0 12px #ef4444; }
 .as-p.ring.yellow { border-color: #fde047; box-shadow: 0 0 12px #facc15; }
 .as-p.slash.red { background: linear-gradient(90deg, transparent, #f87171, transparent); box-shadow: 0 0 8px #ef4444; }
+
+/* Mini-scène de fusion (js/8-ui-fusion.js : fusionLabScene) */
+.fx-lab { position: relative; width: 100%; height: min(54vh, 400px); border-radius: var(--radius-md); overflow: hidden; border: 1px solid rgba(125, 211, 252, 0.4); background: #14202e; cursor: pointer; }
+.fx-lab .fh-vat .fx-hide { display: flex; width: 98%; align-items: flex-end; justify-content: center; opacity: 0; transform: scale(0.3); }
+.fx-lab .fh-vat .fx-hide > * { width: 100%; height: auto; display: block; }
+.fx-lab .fh-vat.fx-in .fx-hide { animation: fxAppear 0.75s cubic-bezier(.2,1.4,.4,1) forwards; }
+@keyframes fxAppear { 0% { opacity: 0; transform: scale(0.3) translateY(-24px); filter: brightness(4) saturate(0.2); } 60% { opacity: 1; filter: brightness(1.6); } 100% { opacity: 1; transform: scale(1); filter: brightness(1); } }
+.fx-sp { position: absolute; bottom: 10%; font-style: normal; font-size: 0.9rem; opacity: 0; pointer-events: none; animation: fxRise 1.5s ease-out forwards; }
+@keyframes fxRise { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -90px) scale(1.2); } }
+.fx-core { position: absolute; left: 50%; top: 38%; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%) scale(0.4); border-radius: 50%; opacity: 0; background: radial-gradient(circle, #fff, rgba(103, 232, 249, 0.8) 40%, transparent 70%); }
+.fx-charge .fh-vat { animation: fhGlow 0.7s ease-in-out infinite; box-shadow: 0 0 22px rgba(46, 242, 224, 0.5); }
+.fx-charge .fx-core { opacity: 0.7; transform: translate(-50%, -50%) scale(1); transition: all 0.8s; }
+.fx-merge .fx-core { opacity: 1; transform: translate(-50%, -50%) scale(2.6); transition: all 0.65s ease-in; }
+.fx-merge .fh-vat.a .fx-hide { transform: translateX(80%) scale(0.5); opacity: 0.4; transition: all 0.65s ease-in; }
+.fx-merge .fh-vat.b .fx-hide { transform: translateX(-80%) scale(0.5); opacity: 0.4; transition: all 0.65s ease-in; }
+.fx-unstable .fh-vat.b .fx-hide { animation: fxShake 0.12s linear 5; filter: hue-rotate(-40deg) saturate(2) brightness(1.2); }
+.fx-unstable .fh-vat.b { box-shadow: 0 0 26px rgba(239, 68, 68, 0.7); }
+@keyframes fxShake { 0%, 100% { transform: translateX(-4px) rotate(-3deg); } 50% { transform: translateX(4px) rotate(3deg); } }
+.fx-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.fx-white .fx-flash { opacity: 0.95; }
+.fx-unstable.fx-white .fx-flash { background: #ef4444; opacity: 0.6; }
+.fx-say { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 5px 8px; border-radius: 10px; background: rgba(5, 10, 24, 0.78); font-size: 0.8rem; font-weight: 700; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .fx-sp, .fx-charge .fh-vat { animation: none; } }

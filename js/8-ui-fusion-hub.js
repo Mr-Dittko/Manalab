@@ -40,7 +40,7 @@ Object.assign(UI, {
     else if (F.page === 'cross') {
       F.ci = Math.max(0, Math.min(D.cross.length - 1, F.ci));
       container.innerHTML = `<div class="panel">${back('🧪 Croisements', 'hub')}${this._fuCrossHtml(D.cross, F.ci)}</div>`;
-    } else container.innerHTML = this._fuHubHtml(D);
+    } else { container.innerHTML = this._fuHubHtml(D); this._fhFit(container.querySelector('.fh-scene')); }
   },
 
   // Vignette d'une espèce (créature, ×N, rareté → rareté suivante)
@@ -104,5 +104,19 @@ Object.assign(UI, {
           <button class="btn btn-lg btn-purple fh-btn" data-action="fu-page" data-page="cross" ${D.cross.length ? '' : 'disabled'}>🧪 Croisements<small>${D.crossReady.length ? D.crossReady.length + ' possible' + (D.crossReady.length > 1 ? 's' : '') : D.cross.length ? 'il manque des créatures' : 'pas encore de recette'}</small>${D.crossReady.length ? '<span class="en-dot"></span>' : ''}</button>
         </div>
       </div></div>`;
+  },
+
+  // Cadre le décor : l'image du labo (1080×1680) est affichée en « cover » ; on donne au repère des cuves la taille exacte de l'image affichée
+  // (en pixels, sans dépendre des unités de conteneur) et on le recalcule si l'écran change de taille.
+  _fhFit(scene) {
+    if (!scene) return;
+    const fit = () => {
+      const st = scene.querySelector('.fh-stage'); if (!st || !scene.isConnected) return;
+      const W = scene.clientWidth, H = scene.clientHeight, k = Math.max(W / 1080, H / 1680);
+      if (!W || !H) return;
+      st.style.width = Math.round(1080 * k) + 'px'; st.style.height = Math.round(1680 * k) + 'px';
+    };
+    fit();
+    if (!this._fhResize) { this._fhResize = () => this._fhFit(document.querySelector('.fh-scene, .fx-lab')); window.addEventListener('resize', this._fhResize); }
   }
 });

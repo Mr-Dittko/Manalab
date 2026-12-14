@@ -220,27 +220,9 @@ Object.assign(UI, {
   openFusionSuspenseModal(speciesId, mode, stars = CONFIG.STARS.MAX) {
     const def = SPECIES[speciesId];
     const chanceText = mode === 'safe' ? '100% (Sécurisée)' : '65% de réussite / 35% de perte';
-    AudioFX.play('fuse_charge');
-    this.openModal(`
-      <div style="text-align:center;">
-        <h2 style="margin-bottom:6px;">🧬 Fusion en cours...</h2>
-        <p style="font-size:0.85rem;color:var(--text-muted);">Combinaison de ${def.name} ${this.starsHtml(stars)} • Probabilité : <strong>${chanceText}</strong></p>
-        <div class="creature-svg-lg">${Art.species(def.id, false)}</div>
-        <div class="fusion-spinner-bar"><div id="fusion-fill" class="fusion-spinner-fill"></div></div>
-        <div style="font-size:0.8rem;color:var(--accent-cyan);">Stabilisation moléculaire...</div>
-      </div>
-    `);
-    requestAnimationFrame(() => {
-      const fill = document.getElementById('fusion-fill');
-      if (fill) fill.style.width = '100%';
-    });
-    setTimeout(() => {
-      const res = GameEngine.executeFusion(speciesId, mode, stars);
-      if (!res.ok) {
-        this.closeModal();
-        this.showToast(res.msg, 'danger');
-        return;
-      }
+    const res = GameEngine.executeFusion(speciesId, mode, stars);
+    if (!res.ok) { this.showToast(res.msg, 'danger'); this.renderDirty(); return; }
+    this.fusionLabScene({ a: def.id, b: def.id, title: '🧬 Fusion en cours…', sub: `${def.name} ${this.starsHtml(stars)} • Probabilité : <strong>${chanceText}</strong>`, success: res.success }, () => {
       if (res.success) {
         this.showSpecimenRevealModal(
           { speciesDef: res.newDef, rarity: res.targetRarity, chromatic: res.chromatic, stars: res.stars, isNewDiscovery: res.isNewDiscovery, autoPlacedEnc: null },
@@ -264,7 +246,7 @@ Object.assign(UI, {
           this.renderDirty();
         });
       }
-    }, 1450);
+    });
   },
 
   // (Combats de boss et Gardien Alpha : js/8-ui-biome.js)
