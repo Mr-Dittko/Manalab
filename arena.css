@@ -94,6 +94,7 @@
 .arena-special-gauge { text-align: center; font-size: 0.78rem; color: var(--text-muted); margin: 4px 0; }
 @keyframes asPulse { 50% { box-shadow: 0 0 14px rgba(250, 204, 21, 0.6); } }
 @media (prefers-reduced-motion: reduce) { .arena-special { animation: none; } }
+.arena-tech.locked { opacity: 0.55; }
 .arena-tech small { display: block; font-size: 0.7rem; color: var(--text-muted); }
 .as-hud .arena-hp { height: 9px; }
 .as-hud small { font-size: 0.66rem; color: var(--text-muted); }

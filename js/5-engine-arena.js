@@ -29,7 +29,7 @@ Object.assign(GameEngine, {
     const power = Math.max(1, Math.round(this.arenaPower(def, chromatic, stars) * scale * this.energyFactor(energy) * lm));
     const hpMax = power * CONFIG.ARENA.HP_MULT;
     const companion = !!uid && this.isCompanion(uid);
-    return { uid, speciesId, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, level, speed: Math.round(this.arenaSpeed(def, stars) * lm), defense: Math.round(this.arenaDefense(def, stars) * lm), techs: this.arenaTechsOf(def), fx: [], healUsed: 0, charge: 0, specialUsed: false, hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion, foe: !uid && starsOverride !== null };
+    return { uid, speciesId, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, level, speed: Math.round(this.arenaSpeed(def, stars) * lm), defense: Math.round(this.arenaDefense(def, stars) * lm), techs: this.arenaTechsAt(def, level), techLocked: this.arenaTechList(def).filter(t => t.lvl > level), fx: [], healUsed: 0, charge: 0, specialUsed: false, hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion, foe: !uid && starsOverride !== null };
   },
 
   _arenaFoeLevel(diff) { const [lo, hi] = CONFIG.ARENA.ENEMY_LEVEL[diff]; return lo + Math.floor(this._arenaRng() * (hi - lo + 1)); },
@@ -315,7 +315,15 @@ Object.assign(GameEngine, {
       fight.expHits += info.hit; fight.dmgDealt += dmg; fight.boostActive = false;
     }
     ev.push({ t: 'attack', side, attackId, att: att.name, attType: att.type, def: def.name, hit, crit, dmg, info, defIdx, hpBefore, hpAfter: def.hp, hpMax: def.hpMax });
-    if (def.hp > 0) return;
+    if (def.hp > 0) {
+      const th = !me && hit && dmg > 0 && this.fxGet(def, 'thorns'); // épines : une part du coup revient à l'attaquant
+      if (th) {
+        const amount = Math.max(1, Math.round(dmg * CONFIG.ARENA.TECH.thorns.reflect)), before = att.hp; att.hp = Math.max(0, att.hp - amount);
+        ev.push({ t: 'reflect', side: 'foe', name: att.name, amount, idx: fight.foeFront, hpBefore: before, hpAfter: att.hp, hpMax: att.hpMax });
+        if (att.hp <= 0) this._arenaKoAdvance(fight, 'foe', fight.foeFront, ev);
+      }
+      return;
+    }
     ev.push({ t: 'ko', side: me ? 'foe' : 'me', name: def.name, idx: defIdx });
     const arr = me ? fight.foes : fight.team;
     const next = arr.findIndex(f => f.hp > 0);

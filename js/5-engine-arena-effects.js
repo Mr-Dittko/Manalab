@@ -8,12 +8,23 @@
    Un statut est stocké dans `fighter.fx = [{ id, turns, n }]` (jamais sauvegardé : le combat ne l'est pas).
    ========================================================================== */
 Object.assign(GameEngine, {
-  // Techniques d'une espèce : 2 selon le type, étourdissement dès l'Épique, soin pour la Forêt
-  arenaTechsOf(def) {
-    const T = CONFIG.ARENA.TECH_BY_TYPE, list = (T[def.type] || []).slice();
-    if (def.rarity === 'epic' || def.rarity === 'legendary') list.push('stun');
-    if (def.biome === 'forest') list.push('heal');
-    return list;
+  // Toutes les techniques d'une espèce avec leur niveau de déblocage : 2 de base selon le type, étourdissement dès l'Épique,
+  // soin pour la Forêt (niv. 7), signature du type (niv. 10)
+  arenaTechList(def) {
+    const A = CONFIG.ARENA, L = A.TECH_LEVEL, base = (A.TECH_BY_TYPE[def.type] || []).map((id, i) => ({ id, lvl: L.base[i] || L.base[L.base.length - 1] }));
+    const extra = [];
+    if (def.rarity === 'epic' || def.rarity === 'legendary') extra.push({ id: 'stun', lvl: L.extra });
+    if (def.biome === 'forest') extra.push({ id: 'heal', lvl: L.extra });
+    const sig = A.TECH_SIGNATURE[def.type];
+    return [...base, ...extra, ...(sig ? [{ id: sig, lvl: L.signature }] : [])];
+  },
+  arenaTechsOf(def) { return this.arenaTechList(def).map(t => t.id); },
+  arenaTechsAt(def, level) { return this.arenaTechList(def).filter(t => t.lvl <= level).map(t => t.id); },
+  // Ce que débloque ce niveau (pour l'annonce après un combat) : [{ kind: 'tech'|'special', id }]
+  arenaUnlocksAt(def, level) {
+    const out = this.arenaTechList(def).filter(t => t.lvl === level).map(t => ({ kind: 'tech', id: t.id }));
+    if (CONFIG.ARENA.SPECIAL.LEVEL === level) out.push({ kind: 'special', id: def.type });
+    return out;
   },
 
   fxGet(f, id) { return (f.fx || []).find(x => x.id === id) || null; },
@@ -30,6 +41,8 @@ Object.assign(GameEngine, {
     if (id === 'heal') {
       if ((f.healUsed || 0) >= T.perFight) { ok = false; why = 'déjà utilisé'; }
       else if (f.hp >= f.hpMax) { ok = false; why = 'PV pleins'; }
+    } else if (id === 'tide') {
+      if (f.hp >= f.hpMax && this.fxGet(foe, 'frost')) { ok = false; why = 'inutile'; }
     } else if (this.fxGet(target, id)) { ok = false; why = 'déjà actif'; }
     else if (id === 'stun' && this.fxGet(target, 'immune')) { ok = false; why = 'il résiste'; }
     return { id, hit, ok, why };
@@ -50,8 +63,19 @@ Object.assign(GameEngine, {
     }
     const hit = this._arenaRng() < info.hit;
     fight.tries++; if (hit) fight.hits++; fight.expHits += info.hit; fight.boostActive = false;
-    if (hit) target.fx.push({ id, turns: T.turns, n: 0 });
-    ev.push({ t: 'tech', side: 'me', id, att: f.name, def: target.name, hit, chance: info.hit, defSide: self ? 'me' : 'foe', defIdx: tIdx });
+    const e = { t: 'tech', side: 'me', id, att: f.name, def: target.name, hit, chance: info.hit, defSide: self ? 'me' : 'foe', defIdx: tIdx };
+    if (hit && id === 'bleed') { // coup immédiat (soumis à la défense) + saignement
+      const dmg = Math.max(1, Math.round(f.power * (1 + fight.bonus + this.fxBonus(f, 'dmg')) * T.mult * this.arenaTypeMult(f.type, foe.type) * this.defenseFactor(foe)));
+      e.hpBefore = foe.hp; foe.hp = Math.max(0, foe.hp - dmg); e.dmg = dmg; e.hpAfter = foe.hp; e.hpMax = foe.hpMax; fight.dmgDealt += dmg;
+    }
+    if (hit && id !== 'tide') target.fx.push({ id, turns: T.turns, n: 0 });
+    ev.push(e);
+    if (hit && id === 'tide') { // soigne et gèle
+      const amount = Math.min(f.hpMax - f.hp, Math.round(f.hpMax * T.pct)), before = f.hp; f.hp += amount;
+      if (amount > 0) ev.push({ t: 'heal', side: 'me', src: 'tech', name: f.name, amount, idx: fight.front, hpBefore: before, hpAfter: f.hp, hpMax: f.hpMax });
+      if (!this.fxGet(foe, 'frost')) foe.fx.push({ id: 'frost', turns: CONFIG.ARENA.TECH.frost.turns, n: 0 });
+    }
+    if (e.dmg && foe.hp <= 0) this._arenaKoAdvance(fight, 'foe', fight.foeFront, ev);
     return true;
   },
 
@@ -78,11 +102,11 @@ Object.assign(GameEngine, {
       let dmg = 0;
       for (const x of u.fx) {
         const T = CONFIG.ARENA.TECH[x.id] || {};
-        if (x.id === 'burn') dmg += T.pct;
+        if (x.id === 'burn' || x.id === 'bleed') dmg += T.pct;
         if (x.id === 'poison') dmg += T.pct + T.step * x.n;
         x.n++; x.turns--;
       }
-      const kinds = u.fx.filter(x => x.id === 'burn' || x.id === 'poison').map(x => x.id);
+      const kinds = u.fx.filter(x => x.id === 'burn' || x.id === 'poison' || x.id === 'bleed').map(x => x.id);
       u.fx = u.fx.filter(x => x.turns > 0);
       if (dmg <= 0) continue;
       const amount = Math.max(1, Math.round(u.hpMax * dmg)), before = u.hp;
@@ -106,7 +130,7 @@ Object.assign(GameEngine, {
 Object.assign(GameEngine, {
   arenaSpecialInfo(fight, f) {
     const S = CONFIG.ARENA.SPECIAL, charge = Math.min(S.CHARGE, f.charge || 0);
-    const why = fight.boss ? 'pas contre un boss' : f.specialUsed ? 'déjà utilisée' : charge < S.CHARGE ? 'jauge pas pleine' : '';
+    const why = fight.boss ? 'pas contre un boss' : (f.level || 1) < S.LEVEL ? `niv. ${S.LEVEL}` : f.specialUsed ? 'déjà utilisée' : charge < S.CHARGE ? 'jauge pas pleine' : '';
     return { ok: !why, charge, need: S.CHARGE, why };
   },
 

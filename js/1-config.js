@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 226, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 227, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -151,13 +151,19 @@ const CONFIG = {
       stun: { hit: 0.5, turns: 1, immune: 3 }, // immune: 3 = 2 tours d'immunité pleins après le tour perdu (le tour en cours compte)
       shield: { hit: 0.75, def: 80, turns: 3 },
       rage: { hit: 0.75, dmg: 0.5, turns: 4 },
-      heal: { hit: 1, pct: 0.25, perFight: 1 }
+      heal: { hit: 1, pct: 0.25, perFight: 1 },
+      // Techniques signature (niveau 10) : saignement (coup immédiat + dégâts par tour), épines (renvoie une part des coups reçus), marée (soigne + givre)
+      bleed: { hit: 0.65, mult: 1, pct: 0.07, turns: 3 },
+      thorns: { hit: 0.8, reflect: 0.3, turns: 3 },
+      tide: { hit: 0.7, pct: 0.2 }
     },
+    TECH_SIGNATURE: { Faune: 'bleed', Flore: 'thorns', Marin: 'tide' },
+    TECH_LEVEL: { base: [1, 3], extra: 7, signature: 10 }, // niveau de déblocage : 1re et 2e technique du type, étourdissement/soin, signature
     TECH_BY_TYPE: { Faune: ['burn', 'rage'], Flore: ['poison', 'shield'], Marin: ['frost', 'shield'] },
     // Attaque spéciale (1 fois par créature et par combat) : la jauge se remplit (+1 par action ou coup reçu, CHARGE pour être pleine),
     // puis une question de maths décide : juste = effet complet, fausse = effet × FAIL_MULT (jamais zéro). Faune : gros coup qui ignore la défense ;
     // Marin : coup + givre ; Flore : soigne l'équipe + poison. Dégâts = puissance × DMG (touche toujours).
-    SPECIAL: { CHARGE: 3, FAIL_MULT: 0.5, DMG: { Faune: 4.5, Marin: 3 }, HEAL_PCT: 0.3 },
+    SPECIAL: { LEVEL: 5, CHARGE: 3, FAIL_MULT: 0.5, DMG: { Faune: 4.5, Marin: 3 }, HEAL_PCT: 0.3 },
     ENEMY_LEVEL: { easy: [1, 2], medium: [2, 4], hard: [3, 6] }, // niveau des ennemis (mêmes bonus que les tiens)
     ENEMY_COUNT: { easy: 2, medium: 2, hard: 3 },
     ENEMY_RARITY: { easy: { common: 80, rare: 20 }, medium: { common: 35, rare: 55, epic: 10 }, hard: { rare: 35, epic: 55, legendary: 10 } },

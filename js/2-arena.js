@@ -18,6 +18,9 @@ const ARENA_DATA = {
     stun:   { icon: '😴', name: 'Étourdissement', target: 'foe',  desc: () => 'il passe son prochain tour' },
     shield: { icon: '🛡️', name: 'Bouclier',       target: 'self', desc: p => `+${p.def} de défense, ${p.turns} tours` },
     rage:   { icon: '💪', name: 'Rage',           target: 'self', desc: p => `+${Math.round(p.dmg * 100)} % de dégâts, ${p.turns - 1} coups` },
+    bleed:  { icon: '🩸', name: 'Morsure sauvage', target: 'foe',  desc: p => `un coup immédiat, puis −${Math.round(p.pct * 100)} % de ses PV par tour, ${p.turns} tours` },
+    thorns: { icon: '🌵', name: 'Épines',         target: 'self', desc: p => `renvoie ${Math.round(p.reflect * 100)} % des dégâts reçus, ${p.turns} tours` },
+    tide:   { icon: '🌀', name: 'Marée',          target: 'self', desc: p => `te soigne de ${Math.round(p.pct * 100)} % et gèle l'ennemi` },
     heal:   { icon: '💚', name: 'Soin',           target: 'self', desc: p => `récupère ${Math.round(p.pct * 100)} % de tes PV (1 fois)` }
   },
   SPECIAL: {

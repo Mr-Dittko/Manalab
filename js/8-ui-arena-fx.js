@@ -80,7 +80,8 @@ Object.assign(UI, {
       const d = ARENA_DATA.TECH[e.id], call = this._asEl('.as-call');
       if (call && !this._ar.skip) { call.textContent = `${e.att} · ${d.icon} ${d.name} (${Math.round(e.chance * 100)} %)`; this._asEl('').classList.add('calling'); }
       await this._asSleep(500);
-      this._asPop(e.defSide, e.hit ? `${d.icon} ${d.name}` : 'Raté !', e.hit ? 'heal' : 'miss');
+      this._asPop(e.defSide, e.hit ? (e.dmg ? `${d.icon} −${e.dmg}` : `${d.icon} ${d.name}`) : 'Raté !', e.hit ? (e.dmg ? 'dmg' : 'heal') : 'miss');
+      if (e.hit && e.dmg) this._asSetHp('foe', e.hpAfter, e.hpMax);
       await this._asSleep(this._asReduced() ? 700 : 700);
       const cl = this._asEl(''); if (cl) cl.classList.remove('calling');
       return;
@@ -102,10 +103,11 @@ Object.assign(UI, {
       return;
     }
     if (e.t === 'dot') {
-      this._asPop(side, `${e.kinds.includes('poison') ? '☠️' : '🔥'} −${e.amount}`, 'dmg');
+      this._asPop(side, `${ARENA_DATA.TECH[e.kinds[0]].icon} −${e.amount}`, 'dmg');
       this._asSetHp(side, e.hpAfter, e.hpMax);
       return this._asSleep(650);
     }
+    if (e.t === 'reflect') { this._asPop('foe', `🌵 −${e.amount}`, 'dmg'); this._asSetHp('foe', e.hpAfter, e.hpMax); return this._asSleep(650); }
     if (e.t === 'stunned') { this._asPop(side, '😴 Étourdi !', 'miss'); return this._asSleep(800); }
     if (e.t === 'enter' || e.t === 'swap') return this._asEnter(e, side, dead);
   },

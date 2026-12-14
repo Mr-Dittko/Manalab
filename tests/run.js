@@ -1951,7 +1951,7 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     G._arenaRng = old; return ok; })());
   check('Attaque spéciale : jauge (agir/encaisser), 1 fois par créature, effet complet si juste, réduit (jamais nul) si faux, selon le type', (() => {
     const SP = T.CONFIG.ARENA.SPECIAL, TT = T.CONFIG.ARENA.TECH;
-    const mkF = (n, type, extra = {}) => ({ name: n, type, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: ['burn'], fx: [], healUsed: 0, charge: 0, specialUsed: false, ...extra });
+    const mkF = (n, type, extra = {}) => ({ name: n, type, level: 10, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: ['burn'], fx: [], healUsed: 0, charge: 0, specialUsed: false, ...extra });
     const mk = (type, extra = {}) => ({ boss: null, team: [mkF('a', type, { hp: 100, ...extra }), mkF('b', type, { hp: 100 })], foes: [mkF('e', 'Faune', { defense: 100 })], front: 0, foeFront: 0, fought: [], diff: 'easy', bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });
     const old = G._arenaRng; G._arenaRng = () => 0; let ok = true;
     let f = mk('Faune'); ok = ok && !G.arenaSpecialInfo(f, f.team[0]).ok;
@@ -1983,6 +1983,25 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     // gain d'XP en fin de combat (victoire > défaite)
     ok = ok && G.arenaXp(true, 'hard') > G.arenaXp(false, 'hard') && G.arenaXp(true, 'hard') > G.arenaXp(true, 'easy');
     return ok; })());
+  check('Déblocages : techniques selon le niveau (1, 3, 7, 10), spéciale au niv. 5, techniques signature (saignement, épines, marée)', (() => {
+    const A2 = T.CONFIG.ARENA, all = Object.values(T.SPECIES).filter(d => A2.TECH_BY_TYPE[d.type]);
+    let ok = all.every(d => G.arenaTechsAt(d, 1).length === 1 && G.arenaTechsAt(d, 3).length === 2 && G.arenaTechsAt(d, 10).length === G.arenaTechsOf(d).length && G.arenaTechsAt(d, 10).includes(A2.TECH_SIGNATURE[d.type]) && !G.arenaTechsAt(d, 9).includes(A2.TECH_SIGNATURE[d.type]));
+    const d = T.SPECIES.tupa_corail; ok = ok && G.arenaUnlocksAt(d, 5).some(u => u.kind === 'special') && G.arenaUnlocksAt(d, 10).some(u => u.kind === 'tech' && u.id === A2.TECH_SIGNATURE[d.type]) && G.arenaUnlocksAt(d, 2).length === 0;
+    Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = true; st.specimens.k1 = { uid: 'k1', speciesId: 'tupa_corail', chromatic: false, enclosureId: null }; st.specimens.k2 = { uid: 'k2', speciesId: 'tupa_corail', chromatic: false, enclosureId: null, stars: 3, xp: G.levelXpTotal(10) };
+    const a = G.arenaFighter('tupa_corail', false, 1, 'k1'), b = G.arenaFighter('tupa_corail', false, 1, 'k2');
+    ok = ok && a.techs.length === 1 && a.techLocked.length >= 2 && b.techs.length === G.arenaTechsOf(d).length && b.techLocked.length === 0;
+    const mkF = (n, type, extra = {}) => ({ name: n, type, level: 10, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: ['bleed', 'thorns', 'tide'], fx: [], healUsed: 0, charge: 0, specialUsed: false, ...extra });
+    const mk = (extra = {}) => ({ boss: null, team: [mkF('a', 'Faune', { hp: 100, ...extra })], foes: [mkF('e', 'Faune', { power: 20 })], front: 0, foeFront: 0, fought: [], diff: 'easy', bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });
+    const old = G._arenaRng; G._arenaRng = () => 0;
+    let f = mk(), ev = G.arenaTurn(f, { type: 'tech', id: 'bleed' }); const te = ev.find(e => e.t === 'tech');
+    ok = ok && te.hit && te.dmg === 10 && ev.some(e => e.t === 'dot' && e.kinds.includes('bleed')) && f.foes[0].hp < 400 - 10 && f.foes[0].fx.some(x => x.id === 'bleed');
+    f = mk(); G.arenaTurn(f, { type: 'tech', id: 'thorns' }); const hp = f.foes[0].hp;
+    ev = G.arenaTurn(f, { type: 'attack', id: 'sure' });
+    ok = ok && ev.some(e => e.t === 'reflect' && e.amount > 0) && f.foes[0].hp < hp;
+    f = mk(); ev = G.arenaTurn(f, { type: 'tech', id: 'tide' }); ok = ok && ev.some(e => e.t === 'heal' && e.src === 'tech') && f.foes[0].fx.some(x => x.id === 'frost');
+    f = mk({ hp: 400 }); f.foes[0].fx.push({ id: 'frost', turns: 3, n: 0 }); ok = ok && G.arenaTechInfo(f, f.team[0], 'tide').why === 'inutile';
+    f = mk({ charge: 3, level: 4 }); ok = ok && G.arenaSpecialInfo(f, f.team[0]).why === 'niv. 5';
+    G._arenaRng = old; return ok; })());
   check('Étoiles : une ancienne créature (sans champ stars) vaut 1★ ; une nouvelle en a 1 ; le maximum est 3', G.starsOf(old) === 1 && cs.stars === 1 && G.starsOf({ stars: 9 }) === 3 && G.starsOf({ stars: 0 }) === 1 && G.createSpecimen('tupa_corail', false, 7).stars === 3);
   const def = T.SPECIES.tupa_corail, r1 = T.Utils.specimenRate(def, false, 1);
   check('Étoiles : la production et la puissance d’Arène montent avec les étoiles (×1 / ×1,25 / ×1,6 ; ×1 / ×1,2 / ×1,45)', T.Utils.specimenRate(def, false) === r1 && Math.abs(T.Utils.specimenRate(def, false, 2) / r1 - 1.25) < 1e-9 && Math.abs(T.Utils.specimenRate(def, false, 3) / r1 - 1.6) < 1e-9 && G.arenaPower(def, false, 3) > G.arenaPower(def, false, 2) && G.arenaPower(def, false, 2) > G.arenaPower(def, false, 1));
