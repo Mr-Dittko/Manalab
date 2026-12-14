@@ -24,6 +24,7 @@ Object.assign(UI, {
   ],
 
   LOOP: ['⚡ Exercice', '✨ Mana', '🥚 Œuf', '🦎 Créature', '💎 Éclats', '🔓 Améliorations'],
+  LOOP2: ['🏟️ Arène ou Entraînement', '📈 XP et niveaux', '⭐ Étoiles (fusion)', '🐙 Boss et gardiens'],
 
   // Jalons du chemin vers la météorite (ordre = ordre conseillé)
   questMilestones() {
@@ -148,7 +149,10 @@ Object.assign(UI, {
         ${mission ? `<div class="help-card"><strong>🎯 À faire maintenant</strong><p>${mission.text}</p>
           <button id="help-go" class="btn btn-sm btn-primary">Y aller</button></div>` : ''}
         ${tip ? `<div class="help-card"><strong>${tip.title}</strong><p>${tip.text}</p></div>` : ''}
-        <div class="help-card"><strong>🔁 La boucle du jeu</strong><div class="help-loop">${loop}</div></div>
+        <div class="help-card"><strong>🔁 La boucle du jeu</strong><div class="help-loop">${loop}</div>
+          <small class="help-sub">Les maths te donnent du Mana et des Éclats, qui te donnent des créatures.</small></div>
+        <div class="help-card"><strong>💪 La boucle de puissance</strong><div class="help-loop">${this.LOOP2.map(s => `<span>${s}</span>`).join('<b>→</b>')}</div>
+          <small class="help-sub">Tes créatures s’entraînent, montent de niveau et d’étoiles, et deviennent assez fortes pour battre les boss.</small></div>
         <details class="help-card"><summary><strong>📚 Les mots du labo</strong></summary><dl class="help-gloss">${gloss}</dl></details>
         <button id="help-tips" class="btn btn-ghost" style="width:100%;margin-bottom:10px;">📖 Aides de Tiki</button>
         <div class="story-actions">

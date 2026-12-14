@@ -434,7 +434,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   check('Fin A : mission « plante » puis plantation', /plante/i.test(G.getMission().text) && G.plantGerms() === true && G.plantGerms() === false);
   check('Fin B : choix impossible hors liste, possible une fois', G.chooseEnding('nimporte') === false && G.chooseEnding('return') === true && G.chooseEnding('keep') === false && st.ending.choice === 'return');
   check('Fin C : débloquée par le ManaDex complet, puis mission', G.secretUnlocked() === true && /message/i.test(G.getMission().text));
-  check('Fin C : accomplie une seule fois, puis plus de mission', G.completeSecret() === true && G.completeSecret() === false && G.getMission() === null);
+  check('Fin C : accomplie une seule fois, puis plus de mission de fin (place aux défis de maître)', G.completeSecret() === true && G.completeSecret() === false && /Défi de maître/.test(G.getMission().text));
   const ms = T.UI.questMilestones();
   check('Météorite : tous les jalons de la quête accomplis', ms.every(m => m.done));
   check('Météorite : pages du Journal débloquées', T.STORY.fragments.filter(f => f.id.startsWith('meteor_') || f.id.startsWith('boss_') || (f.id.startsWith('end_') && f.id !== 'end_keep')).every(f => f.test(st)));

@@ -15,7 +15,7 @@ Une étoile filante se sépare au-dessus de Fenua : trois **germes** tombent pr�
 ## Fins
 - **A** : planter les 3 germes dans le cratère, auprès de la capsule (la Pierre) → écosystème stable.
 - **B** : choisir de garder le Mana de la capsule au ManaLab ou de le rendre à l'île (deux fins valables).
-- **C (cachée)** : répondre aux expéditeurs par un message codé en probabilités. Condition : ManaDex complet (23 espèces) après la fin principale (ou mode enseignant).
+- **C (cachée)** : répondre aux expéditeurs par un message codé en probabilités. Condition : ManaDex complet (39 espèces) après la fin principale (ou mode enseignant).
 
 ## Reste à faire (hors code)
 - Images 3D WebP pour les 12 nouvelles espèces et les 3 boss (SVG de repli en attendant) — voir `docs/monstres/prompts_images_manquantes.md`.
