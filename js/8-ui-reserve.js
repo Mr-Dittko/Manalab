@@ -117,8 +117,10 @@ Object.assign(UI, {
   _levelBoxHtml(uid) {
     const sp = state.specimens[uid]; if (!sp) return '';
     const li = GameEngine.levelInfo(sp), pct = li.need ? Math.min(100, Math.round(li.into / li.need * 100)) : 100;
+    const def = SPECIES[sp.speciesId], sd = ARENA_DATA.SPECIAL[def.type], lock = li.level < CONFIG.ARENA.SPECIAL.LEVEL ? ` <small>(niv. ${CONFIG.ARENA.SPECIAL.LEVEL})</small>` : '';
     return `<div class="res-level"><strong>Niv. ${li.level} / ${li.cap}</strong>${li.banked ? ' <small>XP en réserve : gagne une ★ pour monter</small>' : li.maxed ? ' <small>niveau max</small>' : ` <small>${li.into} / ${li.need} XP</small>`}
       <span class="progress-track tr-bar"><span class="progress-fill" style="width:${li.atCap && !li.banked ? 100 : pct}%"></span></span>
+      <small class="res-special">✨ ${sd.icon} <b>${sd.name}</b>${lock} : ${ARENA_DATA.specialText(def.type, def.rarity)}</small>
       <button type="button" class="btn btn-sm btn-ghost" id="res-train">🏋️ Entraîner</button></div>`;
   },
 

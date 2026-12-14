@@ -1983,6 +1983,28 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     // gain d'XP en fin de combat (victoire > défaite)
     ok = ok && G.arenaXp(true, 'hard') > G.arenaXp(false, 'hard') && G.arenaXp(true, 'hard') > G.arenaXp(true, 'easy');
     return ok; })());
+  check('Spéciale par rareté : 12 versions, un effet de plus à chaque palier, statuts seulement si la réponse est juste, ennemis ×0,8', (() => {
+    const SP = T.CONFIG.ARENA.SPECIAL, R = ['common', 'rare', 'epic', 'legendary'];
+    const mkF = (n, type, extra = {}) => ({ name: n, type, rarity: 'common', level: 10, power: 10, hp: 400, hpMax: 400, speed: 0, defense: 0, techs: [], fx: [], healUsed: 0, charge: SP.CHARGE, specialUsed: false, ...extra });
+    const mk = (type, rarity, foeExtra = {}) => ({ boss: null, team: [mkF('a', type, { rarity, hp: 100 }), mkF('b', type, { rarity, hp: 100 })], foes: [mkF('e', 'Faune', { level: 1, charge: 0, defense: 0, ...foeExtra })], front: 0, foeFront: 0, fought: [], diff: 'easy', bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });
+    const old = G._arenaRng; G._arenaRng = () => 0; let ok = true;
+    const has = (u, id) => u.fx.some(x => x.id === id);
+    for (const type of ['Faune', 'Marin', 'Flore']) for (const r of R) ok = ok && !!SP.BY_RARITY[type][r] && T.ARENA_DATA.specialText(type, r).length > 5;
+    // Faune : dégâts croissants, brûlure dès Rare, étourdissement Légendaire
+    const dm = r => { const f = mk('Faune', r); const ev = []; G._arenaSpecial(f, true, ev); return { f, e: ev[0] }; };
+    ok = ok && dm('common').e.dmg < dm('epic').e.dmg && dm('epic').e.dmg < dm('legendary').e.dmg && !has(dm('common').f.foes[0], 'burn') && has(dm('rare').f.foes[0], 'burn') && has(dm('legendary').f.foes[0], 'stun') && !has(dm('epic').f.foes[0], 'stun');
+    // Réponse fausse : dégâts réduits, aucun statut
+    { const f = mk('Faune', 'legendary'), ev = []; G._arenaSpecial(f, false, ev); ok = ok && ev[0].dmg > 0 && ev[0].dmg < dm('legendary').e.dmg && !has(f.foes[0], 'burn') && !has(f.foes[0], 'stun'); }
+    // Marin : givre toujours, soin du lanceur dès Rare, étourdissement Légendaire
+    { const g = r => { const f = mk('Marin', r, { hp: 100000, hpMax: 100000 }); f.team[0].hp = 50; const ev = []; G._arenaSpecial(f, true, ev); return { f, e: ev[0] }; };
+      ok = ok && has(g('common').f.foes[0], 'frost') && g('common').e.selfHeal === 0 && g('rare').e.selfHeal === 40 && g('legendary').e.selfHeal === 80 && has(g('legendary').f.foes[0], 'stun') && !has(g('rare').f.foes[0], 'stun'); }
+    // Flore : bouclier dès Rare, purification Légendaire
+    { const f = mk('Flore', 'common'), ev = []; G._arenaSpecial(f, true, ev); ok = ok && !has(f.team[0], 'shield');
+      const f2 = mk('Flore', 'rare'), e2 = []; G._arenaSpecial(f2, true, e2); ok = ok && has(f2.team[0], 'shield') && has(f2.team[1], 'shield') && has(f2.foes[0], 'poison');
+      const f3 = mk('Flore', 'legendary'); f3.team[1].fx.push({ id: 'burn', turns: 2, n: 0 }); const e3 = []; G._arenaSpecial(f3, true, e3); ok = ok && !has(f3.team[1], 'burn') && e3[0].purged === 1; }
+    // Ennemi légendaire : version de sa rareté, dégâts × 0,8
+    { const f = mk('Faune', 'common', { type: 'Faune', rarity: 'legendary', charge: SP.CHARGE }); const sp = G._arenaFoePrepareSpecial(f); ok = ok && sp.rarity === 'legendary' && sp.dmg === Math.max(1, Math.round(10 * SP.BY_RARITY.Faune.legendary.dmg * T.CONFIG.ARENA.ENEMY_SPECIAL.DMG_MULT * G.arenaTypeMult('Faune', 'Faune'))); }
+    G._arenaRng = old; return ok; })());
   check('Déblocages : techniques selon le niveau (1, 3, 7, 10), spéciale au niv. 5, techniques signature (saignement, épines, marée)', (() => {
     const A2 = T.CONFIG.ARENA, all = Object.values(T.SPECIES).filter(d => A2.TECH_BY_TYPE[d.type]);
     let ok = all.every(d => G.arenaTechsAt(d, 1).length === 1 && G.arenaTechsAt(d, 3).length === 2 && G.arenaTechsAt(d, 10).length === G.arenaTechsOf(d).length && G.arenaTechsAt(d, 10).includes(A2.TECH_SIGNATURE[d.type]) && !G.arenaTechsAt(d, 9).includes(A2.TECH_SIGNATURE[d.type]));

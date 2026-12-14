@@ -526,3 +526,4 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .inc-pod { justify-content: flex-end; background: rgba(5, 10, 24, 0.4); }
 .inc-pod.empty { flex-direction: column-reverse; justify-content: flex-start; }
 .inc-pod > .biome-pill { order: 1; } .inc-pod > .btn { order: 2; } .inc-pod > .progress-track { order: 3; } .inc-pod > .ip-nestbox { order: 4; }
+.res-special { text-align: center; line-height: 1.3; }

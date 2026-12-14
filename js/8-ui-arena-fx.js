@@ -90,13 +90,14 @@ Object.assign(UI, {
       const d = ARENA_DATA.SPECIAL[e.type], call = this._asEl('.as-call'), sc = this._asEl('');
       if (call && !this._ar.skip) { call.textContent = `✨ ${e.att} · ${d.icon} ${d.name}${e.ok ? '' : ' (réduit)'}`; if (sc) sc.classList.add('calling'); }
       this._asSnd('fx_enter'); await this._asSleep(700);
-      if (e.type === 'Flore') {
-        e.healed.forEach(h => { if (h.idx === this._ar.fight.front) { this._asPop('me', `+${h.amount} PV`, 'heal'); this._asSetHp('me', h.hpAfter, h.hpMax); } });
-        if (e.status) this._asPop('foe', '☠️ Poison', 'heal');
+      e.healed.forEach(h => { if (h.idx === this._ar.fight.front) { this._asPop('me', `+${h.amount} PV`, 'heal'); this._asSetHp('me', h.hpAfter, h.hpMax); } });
+      if (!e.dmg) {
+        (e.statuses || []).forEach(id => this._asPop(id === 'shield' ? 'me' : 'foe', `${ARENA_DATA.TECH[id].icon} ${ARENA_DATA.TECH[id].name}`, 'heal'));
       } else {
         this._asAnim(sc, [{ transform: 'translate(0,0)' }, { transform: 'translate(-7px,4px)' }, { transform: 'translate(7px,-4px)' }, { transform: 'translate(-4px,0)' }, { transform: 'translate(0,0)' }], 420, { always: true });
         this._asPop('foe', `💥 −${e.dmg}`, 'crit'); this._asSetHp('foe', e.hpAfter, e.hpMax);
-        if (e.status) this._asPop('foe', '❄️ Givre', 'heal');
+        if (e.selfHeal) { this._asPop('me', `+${e.selfHeal} PV`, 'heal'); this._asSetHp('me', e.selfHp, e.selfMax); }
+        (e.statuses || []).forEach(id => this._asPop(id === 'shield' ? 'me' : 'foe', `${ARENA_DATA.TECH[id].icon} ${ARENA_DATA.TECH[id].name}`, 'heal'));
       }
       await this._asSleep(900);
       if (sc) sc.classList.remove('calling');
@@ -120,6 +121,7 @@ Object.assign(UI, {
       if (e.dmg > 0) { this._asAnim(sc, [{ transform: 'translate(0,0)' }, { transform: 'translate(-7px,4px)' }, { transform: 'translate(7px,-4px)' }, { transform: 'translate(-4px,0)' }, { transform: 'translate(0,0)' }], 420, { always: true }); this._asPop('me', `💥 −${e.dmg}`, 'crit'); }
       else this._asPop('me', e.choice === 'parry' ? '🛡️ Paré' : '💨 Esquivé !', 'heal');
       this._asSetHp('me', e.hpAfter, e.hpMax);
+      (e.statuses || []).forEach(id => this._asPop(id === 'shield' ? 'foe' : 'me', `${ARENA_DATA.TECH[id].icon} ${ARENA_DATA.TECH[id].name}`, 'heal'));
       if (e.selfHeal) { this._asPop('foe', `+${e.selfHeal} PV`, 'heal'); this._asSetHp('foe', e.foeHpAfter, e.foeHpMax); }
       await this._asSleep(900); if (sc) sc.classList.remove('calling'); return;
     }

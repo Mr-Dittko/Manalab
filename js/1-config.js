@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 234, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 235, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -164,11 +164,18 @@ const CONFIG = {
     // Attaque spéciale (1 fois par créature et par combat) : la jauge se remplit (+1 par action ou coup reçu, CHARGE pour être pleine),
     // puis une question de maths décide : juste = effet complet, fausse = effet × FAIL[type] (jamais zéro ; Faune ×0,4 car c'est la plus forte). Faune : gros coup qui ignore la défense ;
     // Marin : coup + givre ; Flore : soigne l'équipe + poison. Dégâts = puissance × DMG (touche toujours).
-    SPECIAL: { LEVEL: 5, CHARGE: 3, FAIL: { Faune: 0.4, Marin: 0.6, Flore: 0.6 }, DMG: { Faune: 3.5, Marin: 3 }, HEAL_PCT: 0.35 },
+    SPECIAL: { LEVEL: 5, CHARGE: 3, FAIL: { Faune: 0.4, Marin: 0.6, Flore: 0.6 }, DMG: { Faune: 3.5, Marin: 3 }, HEAL_PCT: 0.35,
+      // Version par rareté (chaque palier ajoute un effet) : dmg = multiplicateur de dégâts, heal = soin d'équipe (Flore), selfHeal = soin du lanceur,
+      // burn/frost/poison/stun/shield = statuts (seulement si la réponse est juste), purge = efface les statuts de l'équipe.
+      BY_RARITY: {
+        Faune: { common: { dmg: 3.5 }, rare: { dmg: 3.5, burn: 1 }, epic: { dmg: 4, burn: 1 }, legendary: { dmg: 4.5, burn: 1, stun: 1 } },
+        Marin: { common: { dmg: 3, frost: 1 }, rare: { dmg: 3, frost: 1, selfHeal: 0.1 }, epic: { dmg: 3.3, frost: 1, selfHeal: 0.15 }, legendary: { dmg: 3.6, frost: 1, selfHeal: 0.2, stun: 1 } },
+        Flore: { common: { heal: 0.35, poison: 1 }, rare: { heal: 0.35, poison: 1, shield: 1 }, epic: { heal: 0.4, poison: 1, shield: 1 }, legendary: { heal: 0.45, poison: 1, shield: 1, purge: 1 } }
+      } },
     ENEMY_LEVEL: { easy: [1, 2], medium: [2, 4], hard: [3, 6] }, // niveau des ennemis (mêmes bonus que les tiens)
     // Spéciale ennemie (niveau ≥ SPECIAL.LEVEL, jauge pleine, 1 fois) : annoncée, tu choisis Parer (dégâts × PARRY, sûr) ou Esquiver (une chance de tout éviter).
     // Dégâts = puissance × DMG[type] × DMG_MULT (0,8 : l'ennemi n'a pas de question de maths). Marin gèle, Flore empoisonne (si tu encaisses plein tarif) et se soigne.
-    ENEMY_SPECIAL: { DMG_MULT: 0.8, DMG: { Faune: 3.5, Marin: 3, Flore: 2.5 }, PARRY: 0.5, DODGE: [0.4, 0.5, 0.6], SELF_HEAL: 0.2 },
+    ENEMY_SPECIAL: { DMG_MULT: 0.8, DMG: { Faune: 3.5, Marin: 3, Flore: 2.5 }, /* remplacé par SPECIAL.BY_RARITY[type][rareté].dmg */ PARRY: 0.5, DODGE: [0.4, 0.5, 0.6], SELF_HEAL: 0.2 },
     ENEMY_COUNT: { easy: 2, medium: 2, hard: 3 },
     ENEMY_RARITY: { easy: { common: 80, rare: 20 }, medium: { common: 35, rare: 55, epic: 10 }, hard: { rare: 35, epic: 55, legendary: 10 } },
     ENEMY_AI: { easy: { sure: 50, std: 35, risky: 15 }, medium: { sure: 30, std: 40, risky: 30 }, hard: { sure: 20, std: 40, risky: 40 } },

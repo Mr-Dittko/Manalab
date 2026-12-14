@@ -158,6 +158,14 @@ Object.assign(GameEngine, {
 
 /* --- Attaque spéciale : 1 fois par créature et par combat, jauge pleine + question de maths (réussie ou non) --- */
 Object.assign(GameEngine, {
+  // Version de la spéciale selon le type et la rareté de la créature
+  arenaSpecialDef(f) { const B = CONFIG.ARENA.SPECIAL.BY_RARITY[f.type]; return B[f.rarity] || B.common; },
+  // Applique un statut de la spéciale (sans jet : la réponse juste suffit) ; l'étourdissement respecte l'immunité
+  _specialStatus(target, id) {
+    if (this.fxGet(target, id)) return false;
+    if (id === 'stun' && this.fxGet(target, 'immune')) return false;
+    target.fx.push({ id, turns: CONFIG.ARENA.TECH[id].turns, n: 0 }); return true;
+  },
   arenaSpecialInfo(fight, f) {
     const S = CONFIG.ARENA.SPECIAL, charge = Math.min(S.CHARGE, f.charge || 0);
     const why = fight.boss ? 'pas contre un boss' : (f.level || 1) < S.LEVEL ? `niv. ${S.LEVEL}` : f.specialUsed ? 'déjà utilisée' : charge < S.CHARGE ? 'jauge pas pleine' : '';
@@ -168,21 +176,31 @@ Object.assign(GameEngine, {
   _arenaSpecial(fight, ok, ev) {
     const S = CONFIG.ARENA.SPECIAL, f = fight.team[fight.front], foe = fight.foes[fight.foeFront], k = ok ? 1 : (S.FAIL[f.type] || 0.5);
     f.specialUsed = true; f.charge = 0;
-    const e = { t: 'special', side: 'me', att: f.name, type: f.type, ok, def: foe.name, defIdx: fight.foeFront, dmg: 0, healed: [], status: null, hpBefore: foe.hp, hpAfter: foe.hp, hpMax: foe.hpMax };
-    if (f.type === 'Flore') {
+    const V = this.arenaSpecialDef(f), st = [];
+    const e = { t: 'special', side: 'me', att: f.name, type: f.type, rarity: f.rarity, ok, def: foe.name, defIdx: fight.foeFront, dmg: 0, healed: [], status: null, statuses: st, selfHeal: 0, purged: 0, hpBefore: foe.hp, hpAfter: foe.hp, hpMax: foe.hpMax };
+    if (V.heal) {
       fight.team.forEach((t, i) => {
         if (t.hp <= 0) return;
-        const amount = Math.min(t.hpMax - t.hp, Math.round(t.hpMax * S.HEAL_PCT * k)); t.hp += amount;
+        const amount = Math.min(t.hpMax - t.hp, Math.round(t.hpMax * V.heal * k)); t.hp += amount;
         if (amount > 0) e.healed.push({ name: t.name, amount, idx: i, hpAfter: t.hp, hpMax: t.hpMax });
       });
-      // équipe déjà en pleine forme : le soin ne sert à rien, le poison dure 1 tour de plus
-      if (ok && !this.fxGet(foe, 'poison')) { foe.fx.push({ id: 'poison', turns: CONFIG.ARENA.TECH.poison.turns + (e.healed.length ? 0 : 1), n: 0 }); e.status = 'poison'; }
-    } else {
-      const dmg = Math.max(1, Math.round(f.power * (1 + fight.bonus + this.fxBonus(f, 'dmg')) * S.DMG[f.type] * this.arenaTypeMult(f.type, foe.type) * k)); // ignore la défense
+    }
+    if (V.dmg) {
+      const dmg = Math.max(1, Math.round(f.power * (1 + fight.bonus + this.fxBonus(f, 'dmg')) * V.dmg * this.arenaTypeMult(f.type, foe.type) * k)); // ignore la défense
       foe.hp = Math.max(0, foe.hp - dmg); e.dmg = dmg; e.hpAfter = foe.hp;
       fight.dmgDealt += dmg;
-      if (ok && f.type === 'Marin' && foe.hp > 0 && !this.fxGet(foe, 'frost')) { foe.fx.push({ id: 'frost', turns: CONFIG.ARENA.TECH.frost.turns, n: 0 }); e.status = 'frost'; }
     }
+    if (V.selfHeal && f.hp > 0) { const a = Math.min(f.hpMax - f.hp, Math.round(f.hpMax * V.selfHeal * k)); f.hp += a; e.selfHeal = a; e.selfHp = f.hp; e.selfMax = f.hpMax; }
+    if (ok) { // effets supplémentaires : seulement si la réponse est juste
+      if (foe.hp > 0) for (const id of ['burn', 'frost', 'poison', 'stun']) if (V[id]) {
+        // équipe déjà en pleine forme : le soin ne sert à rien, le poison dure 1 tour de plus
+        if (id === 'poison' && V.heal && !e.healed.length && !this.fxGet(foe, 'poison')) { foe.fx.push({ id: 'poison', turns: CONFIG.ARENA.TECH.poison.turns + 1, n: 0 }); st.push('poison'); continue; }
+        if (this._specialStatus(foe, id)) st.push(id);
+      }
+      if (V.shield) fight.team.forEach(t => { if (t.hp > 0 && !this.fxGet(t, 'shield')) t.fx.push({ id: 'shield', turns: CONFIG.ARENA.TECH.shield.turns, n: 0 }); }), st.push('shield');
+      if (V.purge) fight.team.forEach(t => { const bad = t.fx.filter(x => ['burn', 'poison', 'bleed', 'frost', 'stun'].includes(x.id)); e.purged += bad.length; t.fx = t.fx.filter(x => !bad.includes(x)); });
+    }
+    e.status = st[0] || null;
     ev.push(e);
     if (foe.hp <= 0) this._arenaKoAdvance(fight, 'foe', fight.foeFront, ev);
     return true;
@@ -199,11 +217,12 @@ Object.assign(GameEngine, {
   _arenaFoePrepareSpecial(fight) {
     const E = CONFIG.ARENA.ENEMY_SPECIAL, foe = fight.foes[fight.foeFront], def = fight.team[fight.front];
     const dodge = E.DODGE[Math.floor(this._arenaRng() * E.DODGE.length)];
-    let dmg = foe.power * E.DMG[foe.type] * E.DMG_MULT * this.arenaTypeMult(foe.type, def.type);
+    const V = this.arenaSpecialDef(foe);
+    let dmg = foe.power * (V.dmg || E.DMG[foe.type]) * E.DMG_MULT * this.arenaTypeMult(foe.type, def.type);
     if (foe.type !== 'Faune') dmg *= this.defenseFactor(def); // seule la Faune ignore la défense
     dmg = Math.max(1, Math.round(dmg));
     const parry = Math.round(dmg * E.PARRY);
-    return { name: ARENA_DATA.SPECIAL[foe.type].name, type: foe.type, dmg, parry, dodge, expParry: parry, expDodge: Math.round(dmg * (1 - dodge) * 10) / 10, best: dodge > E.PARRY ? 'dodge' : 'parry', foeIdx: fight.foeFront };
+    return { name: ARENA_DATA.SPECIAL[foe.type].name, type: foe.type, rarity: foe.rarity, dmg, parry, dodge, expParry: parry, expDodge: Math.round(dmg * (1 - dodge) * 10) / 10, best: dodge > E.PARRY ? 'dodge' : 'parry', foeIdx: fight.foeFront };
   },
 
   // choice : 'parry' | 'dodge'. Renvoie les événements joués.
@@ -216,11 +235,18 @@ Object.assign(GameEngine, {
     const dmg = choice === 'parry' ? sp.parry : dodged ? 0 : sp.dmg, hpBefore = def.hp;
     def.hp = Math.max(0, def.hp - dmg);
     const e = { t: 'foespecial', side: 'foe', att: foe.name, name: sp.name, type: sp.type, choice, dodged, dmg, def: def.name, defIdx: fight.front, hpBefore, hpAfter: def.hp, hpMax: def.hpMax, status: null, selfHeal: 0 };
-    if (choice === 'dodge' && !dodged && dmg > 0 && def.hp > 0) { // plein tarif : le statut s'applique
-      const id = sp.type === 'Marin' ? 'frost' : sp.type === 'Flore' ? 'poison' : null;
-      if (id && !this.fxGet(def, id)) { def.fx.push({ id, turns: CONFIG.ARENA.TECH[id].turns, n: 0 }); e.status = id; }
+    const V = this.arenaSpecialDef(foe), st = [];
+    if (choice === 'dodge' && !dodged && dmg > 0) { // plein tarif : les statuts s'appliquent
+      if (def.hp > 0) for (const id of ['burn', 'frost', 'poison', 'stun']) if (V[id]) {
+        if (id === 'stun' && def.fx.some(x => x.id === 'immune')) continue;
+        if (!this.fxGet(def, id)) { def.fx.push({ id, turns: CONFIG.ARENA.TECH[id].turns, n: 0 }); st.push(id); }
+      }
+      if (V.shield) { fight.foes.forEach(t => { if (t.hp > 0 && !this.fxGet(t, 'shield')) t.fx.push({ id: 'shield', turns: CONFIG.ARENA.TECH.shield.turns, n: 0 }); }); st.push('shield'); }
     }
-    if (sp.type === 'Flore' && foe.hp > 0) { const a = Math.min(foe.hpMax - foe.hp, Math.round(foe.hpMax * E.SELF_HEAL)); foe.hp += a; e.selfHeal = a; e.foeHpAfter = foe.hp; e.foeHpMax = foe.hpMax; }
+    e.status = st[0] || null; e.statuses = st;
+    const heal = V.selfHeal || (V.heal ? E.SELF_HEAL * V.heal / 0.35 : 0);
+    if (heal && foe.hp > 0) { const a = Math.min(foe.hpMax - foe.hp, Math.round(foe.hpMax * heal)); foe.hp += a; e.selfHeal = a; e.foeHpAfter = foe.hp; e.foeHpMax = foe.hpMax; }
+    if (V.purge) foe.fx = foe.fx.filter(x => !['burn', 'poison', 'bleed', 'frost', 'stun'].includes(x.id));
     ev.push(e);
     if (def.hp <= 0) this._arenaKoAdvance(fight, 'me', fight.front, ev);
     if (fight.over) this._arenaFinish(fight);

@@ -24,9 +24,19 @@ const ARENA_DATA = {
     heal:   { icon: '💚', name: 'Soin',           target: 'self', desc: p => `récupère ${Math.round(p.pct * 100)} % de tes PV (1 fois)` }
   },
   SPECIAL: {
-    Faune: { icon: '🐾', name: 'Assaut final',  desc: p => `un énorme coup qui touche toujours et ignore la défense (×${String(p.DMG.Faune).replace('.', ',')})` },
-    Flore: { icon: '🌸', name: 'Floraison',     desc: p => `soigne toute l'équipe de ${Math.round(p.HEAL_PCT * 100)} % et empoisonne l'ennemi (1 tour de plus si l'équipe est en forme)` },
-    Marin: { icon: '🌊', name: 'Déferlante',    desc: p => `un gros coup (×${p.DMG.Marin}) qui touche toujours et gèle l'ennemi` }
+    Faune: { icon: '🐾', name: 'Assaut final' },
+    Flore: { icon: '🌸', name: 'Floraison' },
+    Marin: { icon: '🌊', name: 'Déferlante' }
+  },
+  // Description de la version (type + rareté) de la spéciale, lue dans CONFIG.ARENA.SPECIAL.BY_RARITY
+  specialText(type, rarity) {
+    const B = CONFIG.ARENA.SPECIAL.BY_RARITY[type], V = B[rarity] || B.common, n = x => String(x).replace('.', ','), pc = x => Math.round(x * 100) + ' %', o = [];
+    if (V.dmg) o.push(`un gros coup ×${n(V.dmg)} qui touche toujours${type === 'Faune' ? ' et ignore la défense' : ''}`);
+    if (V.heal) o.push(`soigne l'équipe de ${pc(V.heal)}`);
+    if (V.selfHeal) o.push(`te soigne de ${pc(V.selfHeal)}`);
+    if (V.frost) o.push('❄️ gèle l\'ennemi'); if (V.burn) o.push('🔥 brûle l\'ennemi'); if (V.poison) o.push('☠️ empoisonne l\'ennemi');
+    if (V.stun) o.push('😴 étourdit l\'ennemi'); if (V.shield) o.push('🛡️ bouclier à l\'équipe'); if (V.purge) o.push('✨ purifie les statuts de l\'équipe');
+    return o.join(' + ');
   },
   ATTACK_ORDER: ['sure', 'std', 'risky'],
   // Triangle : la clé bat la valeur (Flore > Marin > Faune > Flore)

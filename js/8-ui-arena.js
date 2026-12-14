@@ -100,10 +100,15 @@ Object.assign(UI, {
     const me = e.side === 'me', ic = me ? '🟦' : '🟥';
     if (e.t === 'heal') return e.src === 'tech' ? `💚 ${e.name} se soigne : +${e.amount} PV.` : `🧪 ${e.name} récupère ${e.amount} PV.`;
     if (e.t === 'tech') { const d = ARENA_DATA.TECH[e.id]; return `${ic} ${e.att} · ${d.icon} ${d.name} (${Math.round(e.chance * 100)} %) : ${e.hit ? (e.dmg ? `${e.def} est touché ! −${e.dmg} PV` : d.target === 'self' ? 'réussi !' : `${e.def} est touché !`) : 'raté…'}`; }
-    if (e.t === 'special') { const d = ARENA_DATA.SPECIAL[e.type]; return `✨ ${e.att} · ${d.icon} ${d.name}${e.ok ? '' : ' (effet réduit)'} : ${e.type === 'Flore' ? (e.healed.length ? `l'équipe récupère ${e.healed.map(h => h.amount).reduce((a, b) => a + b, 0)} PV` : 'équipe déjà en forme') : `−${e.dmg} PV`}${e.status ? ` · ${ARENA_DATA.TECH[e.status].icon} ${ARENA_DATA.TECH[e.status].name}` : ''}`; }
+    if (e.t === 'special') { const d = ARENA_DATA.SPECIAL[e.type], T = ARENA_DATA.TECH, parts = [];
+      if (e.dmg) parts.push(`−${e.dmg} PV`);
+      if (e.healed.length) parts.push(`l'équipe récupère ${e.healed.map(h => h.amount).reduce((a, b) => a + b, 0)} PV`); else if (e.type === 'Flore') parts.push('équipe déjà en forme');
+      if (e.selfHeal) parts.push(`se soigne de ${e.selfHeal} PV`);
+      (e.statuses || []).forEach(id => parts.push(`${T[id].icon} ${T[id].name}`)); if (e.purged) parts.push('✨ statuts purifiés');
+      return `✨ ${e.att} · ${d.icon} ${d.name}${e.ok ? '' : ' (effet réduit)'} : ${parts.join(' · ')}`; }
     if (e.t === 'dot') return `${ARENA_DATA.TECH[e.kinds[0]].icon} ${e.name} perd ${e.amount} PV.`;
     if (e.t === 'charge') return `⚠️ ${e.name} prépare ${e.special} !`;
-    if (e.t === 'foespecial') return `⚡ ${e.att} · ${e.name}${e.choice === 'parry' ? ' (paré)' : e.dodged ? ' (esquivé)' : ''} : ${e.dmg > 0 ? `−${e.dmg} PV` : 'aucun dégât'}${e.status ? ` · ${ARENA_DATA.TECH[e.status].icon} ${ARENA_DATA.TECH[e.status].name}` : ''}${e.selfHeal ? ` · se soigne de ${e.selfHeal} PV` : ''}`;
+    if (e.t === 'foespecial') return `⚡ ${e.att} · ${e.name}${e.choice === 'parry' ? ' (paré)' : e.dodged ? ' (esquivé)' : ''} : ${e.dmg > 0 ? `−${e.dmg} PV` : 'aucun dégât'}${(e.statuses || []).map(id => ` · ${ARENA_DATA.TECH[id].icon} ${ARENA_DATA.TECH[id].name}`).join('')}${e.selfHeal ? ` · se soigne de ${e.selfHeal} PV` : ''}`;
     if (e.t === 'reflect') return `🌵 ${e.name} subit ${e.amount} PV de contre-coup.`;
     if (e.t === 'stunned') return `😴 ${e.name} est étourdi : il passe son tour !`;
     if (e.t === 'rage') return e.phase ? `${e.label} : ${e.name} devient ${e.to} (phase ${e.phase}/3) !` : `🔥 ${e.name} entre en RAGE : il devient ${e.to} !`;
@@ -188,7 +193,7 @@ Object.assign(UI, {
     const showTech = !f.boss && ar.techOpen && techs;
     const sp = f.boss ? null : GameEngine.arenaSpecialInfo(f, me), sd = ARENA_DATA.SPECIAL[me.type], S = CONFIG.ARENA.SPECIAL;
     const special = !sp ? '' : sp.ok
-      ? `<button class="btn btn-gold arena-special" data-action="arena" data-do="special">✨ ${sd.icon} ${sd.name} — prête !<small>${sd.desc(S)} · une question de maths : bonne réponse = effet complet, sinon moitié</small></button>`
+      ? `<button class="btn btn-gold arena-special" data-action="arena" data-do="special">✨ ${sd.icon} ${sd.name} — prête !<small>${ARENA_DATA.specialText(me.type, me.rarity)} · une question de maths : bonne réponse = effet complet, sinon effets réduits et sans statut</small></button>`
       : `<div class="arena-special-gauge" aria-label="Jauge de spéciale ${sp.charge} sur ${sp.need}">✨ ${sd.name} : ${f.team[f.front].specialUsed ? 'déjà utilisée' : (me.level || 1) < S.LEVEL ? `🔒 niveau ${S.LEVEL}` : `${'●'.repeat(sp.charge)}${'○'.repeat(sp.need - sp.charge)} (attaque ou encaisse pour la charger)`}</div>`;
     const bench = f.team.map((t, i) => i === f.front ? '' :
       `<button class="arena-bench" data-action="arena" data-do="swap" data-id="${i}" ${t.hp <= 0 ? 'disabled' : ''}>
