@@ -54,8 +54,8 @@ const MapArt = {
 
   // Carte : l'illustration 3D (si elle charge) recouvre le dessin SVG de repli, avec les sentiers dynamiques par-dessus.
   // Si l'image manque (onerror), la classe `no-img` du .map-wrap remet le dessin SVG, ses sentiers et ses positions.
-  svg(open) {
-    return `${this.baseSvg(open)}<img class="map-photo" src="img/carte/carte_ile.webp" alt="" draggable="false" decoding="async" onerror="this.closest('.map-wrap').classList.add('no-img')">
+  svg(open, color = '') {
+    return `${this.baseSvg(open)}<img class="map-photo" src="img/carte/carte_ile.webp" alt="" draggable="false" decoding="async" onerror="this.closest('.map-wrap').classList.add('no-img')">${color}
       <svg class="map-svg map-trails" viewBox="0 0 ${this.W} ${this.H}" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">${this.trails(open, true)}</svg>`;
   },
 

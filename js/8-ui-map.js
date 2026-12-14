@@ -91,9 +91,28 @@ Object.assign(UI, {
 
   mapSignature() {
     const ids = this.PLACES.map(p => { const i = this.placeInfo(p.id); return `${i.status}${i.badge}`; });
+    ids.push(`k${Object.values(this.mapColorLevels()).join('')}${state.guardianDefeated ? 'g' : ''}`);
     const m = GameEngine.getMission();
     const sp = GameEngine.companionSpecimen();
     return ids.join('|') + `|c${sp ? sp.speciesId + (sp.nick || '') : ''}${GameEngine.companionQuest() ? 'q' : ''}${GameEngine.companionReadyCount()}` + `|t${GameEngine.travelPending()}|z${GameEngine.treasureGridOpen() ? 1 : 0}${state.treasure.cur ? 1 : 0}` + (m ? this.placeOfTab(m.tab) : '');
+  },
+
+  // Couleurs de l'île : grise au départ, elle reprend ses couleurs zone après zone (ouverte = pâle, gardien apaisé = pleine)
+  mapColorLevels() {
+    const calmed = id => id === 'volcano' ? !!state.guardianDefeated : !!state.bosses[id];
+    const lv = { village: 1 };
+    ['lagoon', 'forest', 'plain', 'volcano'].forEach(id => { lv[id] = calmed(id) ? 1 : (this.placeInfo(id).status === 'locked' ? 0 : 0.4); });
+    lv.arena = GameEngine.germCount() > 0 ? 1 : 0.4;
+    return lv;
+  },
+  mapColorHtml() {
+    const lv = this.mapColorLevels(), full = !!state.guardianDefeated || state.teacherMode;
+    if (full) return '';
+    return Object.keys(lv).filter(id => lv[id] > 0).map(id => {
+      const p = MapArt.spotsImg[id], r = id === 'village' ? 105 : 92;
+      return `<img class="map-photo map-color" src="img/carte/carte_ile.webp" alt="" draggable="false" decoding="async" aria-hidden="true"
+        style="opacity:${lv[id]};--mx:${(p.x / MapArt.W * 100).toFixed(1)}%;--my:${(p.y / MapArt.H * 100).toFixed(1)}%;--mrx:${(r / MapArt.W * 100).toFixed(1)}%;--mry:${(r / MapArt.H * 100).toFixed(1)}%">`;
+    }).join('');
   },
 
   _fogPrev: {},   // zones qui étaient fermées au dernier affichage (la brume se dissipe quand elles s'ouvrent)
@@ -162,7 +181,7 @@ Object.assign(UI, {
     container.innerHTML = `
       <div class="panel map-panel">
         ${this.questChipHtml()}${this.travelCardHtml()}
-        <div class="map-wrap${this._mapGrid ? ' grid' : ''}${this.treasureOn() ? ' tr-on' : ''}${state.treasure.cur ? ' tr-hunt' : ''}">${MapArt.svg(open)}${this.mapFogHtml()}${this.mapScaleHtml()}${this.treasureWrapHtml()}${spots}</div>
+        <div class="map-wrap${state.guardianDefeated || state.teacherMode ? ' restored' : ''}${this._mapGrid ? ' grid' : ''}${this.treasureOn() ? ' tr-on' : ''}${state.treasure.cur ? ' tr-hunt' : ''}">${MapArt.svg(open, this.mapColorHtml())}${this.mapFogHtml()}${this.mapScaleHtml()}${this.treasureWrapHtml()}${spots}</div>
         ${this.treasurePanelHtml()}
       </div>`;
     this._mapSig = this.mapSignature();

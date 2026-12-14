@@ -1455,6 +1455,9 @@ html[data-place="map"] #chip-streak, html[data-place="map"] #chip-dex, html[data
 .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .map-photo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
 .map-wrap:not(.no-img) .map-svg-fb { display: none; }   /* l'illustration 3D est là : le dessin SVG ne sert que de repli */
+.map-wrap:not(.restored) > .map-photo:not(.map-color) { filter: grayscale(0.88) brightness(0.82); }
+.map-photo.map-color { filter: none; transition: opacity 1.2s ease; -webkit-mask-image: radial-gradient(ellipse var(--mrx) var(--mry) at var(--mx) var(--my), #000 45%, transparent 100%); mask-image: radial-gradient(ellipse var(--mrx) var(--mry) at var(--mx) var(--my), #000 45%, transparent 100%); pointer-events: none; }
+.map-wrap.no-img .map-color { display: none; }
 .map-wrap.no-img .map-photo, .map-wrap.no-img .map-trails, .map-wrap.no-img .map-fog { display: none; }
 .map-fog { position: absolute; transform: translate(-50%, -50%); pointer-events: none; opacity: 0.95; filter: drop-shadow(0 0 10px rgba(125, 211, 252, 0.45)); }
 .map-fog.lift { animation: map-fog-lift 1.8s ease-out forwards; }
