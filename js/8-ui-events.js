@@ -233,6 +233,10 @@ Object.assign(UI, {
           this.hatchLogAction(el.dataset.do, el.dataset.n);
           break;
 
+        case 'instant-egg':
+          GameEngine.instantHatch(el.dataset.inc === undefined ? null : Number(el.dataset.inc));
+          break;
+
         case 'accelerate-egg':
           this.openAccelerateChoice(Number(el.dataset.inc));
           break;

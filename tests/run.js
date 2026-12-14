@@ -2011,6 +2011,14 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     st.training.day = G.bankDayNum() - 1; ok = ok && G.trainingLeft() === L2.PER_DAY; // nouveau jour
     const o = T.createDefaultState(); delete o.training; const m = T.Storage.migrate(o); ok = ok && m.training.day === -1 && m.training.used === 0;
     return ok; })());
+  check('Mode test : éclosion instantanée et incubateurs gratuits seulement en mode enseignant', (() => {
+    Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.shards = 0;
+    st.incubators[0].unlocked = true; st.incubators[0].egg = { remainingSec: 500, durationSec: 600 };
+    let ok = G.instantHatch() === 0 && st.incubators[0].egg.remainingSec === 500 && G.unlockIncubator(1) === false; // joueur normal : rien
+    st.teacherMode = true;
+    ok = ok && G.unlockIncubator(1) === true && st.incubators[1].unlocked === true && st.shards === 0 && G.instantHatch(1) === 0 && G.instantHatch(0) === 1 && st.incubators[0].egg.remainingSec === 0;
+    st.incubators[0].egg.remainingSec = 40; st.incubators[1].egg = { remainingSec: 90, durationSec: 100 };
+    ok = ok && G.instantHatch() === 2 && st.incubators[1].egg.remainingSec === 0; return ok; })());
   check('Étoiles : une ancienne créature (sans champ stars) vaut 1★ ; une nouvelle en a 1 ; le maximum est 3', G.starsOf(old) === 1 && cs.stars === 1 && G.starsOf({ stars: 9 }) === 3 && G.starsOf({ stars: 0 }) === 1 && G.createSpecimen('tupa_corail', false, 7).stars === 3);
   const def = T.SPECIES.tupa_corail, r1 = T.Utils.specimenRate(def, false, 1);
   check('Étoiles : la production et la puissance d’Arène montent avec les étoiles (×1 / ×1,25 / ×1,6 ; ×1 / ×1,2 / ×1,45)', T.Utils.specimenRate(def, false) === r1 && Math.abs(T.Utils.specimenRate(def, false, 2) / r1 - 1.25) < 1e-9 && Math.abs(T.Utils.specimenRate(def, false, 3) / r1 - 1.6) < 1e-9 && G.arenaPower(def, false, 3) > G.arenaPower(def, false, 2) && G.arenaPower(def, false, 2) > G.arenaPower(def, false, 1));

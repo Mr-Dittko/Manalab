@@ -19,8 +19,9 @@ Object.assign(GameEngine, {
   unlockIncubator(incId) {
     const inc = state.incubators[incId];
     const cost = CONFIG.INCUBATOR_COSTS[incId];
-    if (!inc || inc.unlocked || state.shards < cost || !this.getUnlockRequirement('incubator', incId).met) return false;
-    state.shards -= cost;
+    const free = !!state.teacherMode; // mode test : incubateurs ouverts sans condition ni coût
+    if (!inc || inc.unlocked || (!free && (state.shards < cost || !this.getUnlockRequirement('incubator', incId).met))) return false;
+    if (!free) state.shards -= cost;
     inc.unlocked = true;
     AudioFX.play('correct');
     this.emit('toast', { text: `🥚 Incubateur #${incId + 1} activé !`, tone: 'gold' });
@@ -90,6 +91,15 @@ Object.assign(GameEngine, {
     this.emit('toast', { text: inc.egg.remainingSec <= 0 ? '⚡ Incubation terminée instantanément !' : `⚡ −${cut} s : il reste ${Math.ceil(inc.egg.remainingSec)} s.`, tone: 'gold' });
     this.emit('stateChanged', { areas: ['incubator', 'nav'] });
     return { cut, left: inc.egg.remainingSec };
+  },
+
+  // MODE TEST (enseignant) : termine tout de suite l'incubation d'un œuf (incId) ou de tous (sans argument), sans question. Renvoie le nombre d'œufs terminés.
+  instantHatch(incId = null) {
+    if (!state.teacherMode) return 0;
+    let n = 0;
+    state.incubators.forEach(inc => { if ((incId === null || inc.id === incId) && inc.unlocked && inc.egg && inc.egg.remainingSec > 0) { inc.egg.remainingSec = 0; n++; } });
+    if (n) { this.emit('toast', { text: `⚡ Mode test : ${n} œuf${n > 1 ? 's' : ''} prêt${n > 1 ? 's' : ''} !`, tone: 'gold' }); this.emit('stateChanged', { areas: ['incubator', 'nav'] }); }
+    return n;
   },
 
   applyOverchargeResult(incId, won) {

@@ -98,6 +98,7 @@ Object.assign(UI, {
       <div class="ip-nestbox"><img class="ip-nest" src="img/oeufs/nid_vide.webp" alt="" draggable="false" onerror="this.remove()"><div class="egg-visual ${ready ? 'egg-wobble' : ''}">${Art.egg(inc.egg.overchargeWon, Art.eggStage(pct, ready))}</div></div>
       <div class="progress-track"><div class="progress-fill" data-inc-bar="${inc.id}" style="width:${pct}%;background:${ready ? 'linear-gradient(90deg,#facc15,#fef08a)' : 'linear-gradient(90deg,#14b8a6,#38bdf8)'};"></div></div>
       ${ready ? `<button class="btn btn-sm btn-gold" data-action="open-hatch-modal" data-inc="${inc.id}">✨ Ouvrir</button>`
+        : state.teacherMode ? `<button class="btn btn-sm btn-gold" data-action="instant-egg" data-inc="${inc.id}" aria-label="Mode test : terminer l’œuf tout de suite">⚡ Éclore (test)</button>`
         : `<button class="btn btn-sm btn-purple" data-action="accelerate-egg" data-inc="${inc.id}" aria-label="Accélérer en répondant à une question">⚡ Accélérer</button>`}</div>`;
   },
 
@@ -125,7 +126,8 @@ Object.assign(UI, {
 
   _incHubHtml(D) {
     const nextLocked = state.incubators.find(i => !i.unlocked);
-    const unlock = nextLocked ? `<div class="inc-unlock"><button class="btn btn-sm btn-gold" data-action="unlock-incubator" data-inc="${nextLocked.id}" ${(state.shards >= CONFIG.INCUBATOR_COSTS[nextLocked.id] && GameEngine.getUnlockRequirement('incubator', nextLocked.id).met) ? '' : 'disabled'}>🔓 Incubateur #${nextLocked.id + 1} (${Utils.formatNum(CONFIG.INCUBATOR_COSTS[nextLocked.id])} ✦)</button>${this._incReq(nextLocked.id)}</div>` : '';
+    const testAll = state.teacherMode && state.incubators.some(i => i.unlocked && i.egg && i.egg.remainingSec > 0) ? `<button class="btn btn-sm btn-gold" data-action="instant-egg">⚡ Tout éclore (mode test)</button>` : '';
+    const unlock = (testAll || nextLocked) ? `<div class="inc-unlock">${testAll}${nextLocked ? `<button class="btn btn-sm btn-gold" data-action="unlock-incubator" data-inc="${nextLocked.id}" ${(state.teacherMode || (state.shards >= CONFIG.INCUBATOR_COSTS[nextLocked.id] && GameEngine.getUnlockRequirement('incubator', nextLocked.id).met)) ? '' : 'disabled'}>🔓 Incubateur #${nextLocked.id + 1} (${Utils.formatNum(CONFIG.INCUBATOR_COSTS[nextLocked.id])} ✦)</button>${this._incReq(nextLocked.id)}` : ''}</div>` : '';
     const main = D.simple
       ? `<button class="btn btn-lg btn-gold ih-main" data-action="start-incubation" ${D.startWhy ? 'disabled' : ''}>🥚 Lancer l’œuf<small>${D.sec}s • ${Utils.formatNum(D.eggCost)} ✦</small></button>`
       : `<button class="btn btn-lg btn-gold ih-main" data-action="inc-page" data-page="prep">🥚 Préparer un œuf<small>Mana et origine</small></button>`;
