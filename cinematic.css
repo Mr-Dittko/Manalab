@@ -151,3 +151,28 @@
   .cine-bg { animation: none !important; } .cine-sp { display: none; }
   .cine-credits .cc-roll { animation: none !important; top: 0; bottom: 0; overflow-y: auto; padding-top: 4vh; }
 }
+
+/* --- Rituel de la Pierre : trois créatures se confondent, Fe'e Ora s'éveille --- */
+.cine-ritual .cine-bg { filter: brightness(0.35) saturate(0.8); transition: filter 3s ease-in-out; }
+.cine-ritual.stone .cine-bg { filter: brightness(0.55) saturate(1.2) hue-rotate(-10deg); }
+.cine-ritual.bloom .cine-bg { filter: brightness(1) saturate(1.5) hue-rotate(-20deg); }
+.cine-ritual .rt-stone { position: absolute; left: 50%; top: 46%; width: 70vmin; height: 70vmin; margin: -35vmin 0 0 -35vmin; border-radius: 50%; background: radial-gradient(circle, rgba(125, 211, 252, 0.55), rgba(167, 139, 250, 0.25) 45%, transparent 68%); opacity: 0; transition: opacity 2s; }
+.cine-ritual.stone .rt-stone { opacity: 1; animation: rt-pulse 2.4s ease-in-out infinite; }
+.cine-ritual.merge .rt-stone { animation-duration: 0.7s; }
+.cine-ritual.bloom .rt-stone { background: radial-gradient(circle, rgba(254, 240, 138, 0.9), rgba(125, 211, 252, 0.4) 50%, transparent 70%); }
+.cine-ritual .rt-rings i { position: absolute; left: 50%; top: 46%; width: 30vmin; height: 30vmin; margin: -15vmin 0 0 -15vmin; border-radius: 50%; border: 2px solid rgba(254, 240, 138, 0.85); opacity: 0; }
+.cine-ritual.merge .rt-rings i, .cine-ritual.bloom .rt-rings i { animation: cg-ring 2.4s ease-out infinite; }
+.cine-ritual .rt-rings i:nth-child(2) { animation-delay: 0.8s !important; } .cine-ritual .rt-rings i:nth-child(3) { animation-delay: 1.6s !important; }
+.cine-ritual .rt-c { position: absolute; width: 30vmin; height: 30vmin; margin: -15vmin 0 0 -15vmin; opacity: 0; transform: scale(0.4); transition: opacity 1.2s, transform 2.4s cubic-bezier(0.6, 0, 0.3, 1), left 2.4s cubic-bezier(0.6, 0, 0.3, 1), top 2.4s cubic-bezier(0.6, 0, 0.3, 1); filter: drop-shadow(0 0 14px var(--h)); }
+.cine-ritual .rt-c svg, .cine-ritual .rt-c img { width: 100%; height: 100%; display: block; position: relative; }
+.cine-ritual .rt-halo { position: absolute; inset: -18%; border-radius: 50%; background: radial-gradient(circle, var(--h), transparent 68%); opacity: 0.55; }
+.cine-ritual .rt-c0 { left: 20%; top: 36%; } .cine-ritual .rt-c1 { left: 80%; top: 36%; } .cine-ritual .rt-c2 { left: 50%; top: 66%; }
+.cine-ritual.trio .rt-c { opacity: 1; transform: scale(1); animation: rt-float 3.4s ease-in-out infinite; }
+.cine-ritual.merge .rt-c { left: 50%; top: 46%; transform: scale(0.35) rotate(300deg); opacity: 0.9; animation: none; }
+.cine-ritual.bloom .rt-c { opacity: 0; transition: opacity 0.5s; }
+.cine-ritual .rt-octo { position: absolute; left: 50%; top: 44%; width: min(80vw, 56vh); transform: translate(-50%, -50%) scale(0.5); opacity: 0; filter: brightness(3) blur(10px); transition: opacity 2s, transform 2.6s ease-out, filter 2.4s ease-out; }
+.cine-ritual .rt-octo svg, .cine-ritual .rt-octo img { width: 100%; height: auto; display: block; }
+.cine-ritual.bloom .rt-octo { opacity: 0.6; transform: translate(-50%, -50%) scale(0.8); }
+.cine-ritual.octo .rt-octo { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: drop-shadow(0 0 26px rgba(125, 211, 252, 0.8)); animation: cg-float 4.5s ease-in-out infinite; }
+@keyframes rt-pulse { 0%, 100% { transform: scale(0.94); } 50% { transform: scale(1.08); } }
+@keyframes rt-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5vmin); } }

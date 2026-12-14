@@ -63,14 +63,24 @@ Object.assign(UI, {
     document.getElementById('rit-back').addEventListener('click', () => this.openMeteorModal());
     document.querySelectorAll('#modal-box [data-rit]').forEach(b => b.addEventListener('click', () => { sel[b.dataset.rit] = b.dataset.uid; this.openRitualModal(sel); }));
     document.getElementById('rit-go').addEventListener('click', () => {
+      const seen = types.map(([t]) => { const sp = state.specimens[sel[t]]; return sp ? { speciesId: sp.speciesId, chromatic: sp.chromatic } : null; }).filter(Boolean);
       const r = GameEngine.performRitual(types.map(([t]) => sel[t]));
       if (!r.ok) { this.showToast(r.msg, 'danger'); return; }
       Storage.save();
+      this.closeModal();
+      this.cineRitual(seen, r.chromatic, () => this._ritualDone(r));
+    });
+  },
+
+  // Écran de résultat du rituel (après la scène)
+  _ritualDone(r) {
+    const R = CONFIG.RITUAL;
+    {
       this.openModal(`<div style="text-align:center;"><span class="chromatic-badge">✨ RITUEL ACCOMPLI</span><h2 style="margin:10px 0;">${r.speciesDef.name}</h2>
         <div style="width:160px;height:160px;margin:6px auto;">${Art.species(R.RESULT, r.chromatic)}</div>
         <p style="font-size:0.85rem;">${r.speciesDef.desc}</p><button id="rit-ok" class="btn btn-lg btn-gold" style="width:100%;">Retour à la Pierre</button></div>`);
       document.getElementById('rit-ok').addEventListener('click', () => { this.openMeteorModal(); this.markDirty(['hud', 'enclosures', 'arena']); this.renderDirty(); });
-    });
+    }
   },
 
   // Message final : fin de l'enquête, début de la suite

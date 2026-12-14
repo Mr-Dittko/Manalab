@@ -116,6 +116,23 @@ Object.assign(UI, {
       ] }, onEnd);
   },
 
+  // Rituel de la Pierre : les trois créatures offertes se confondent, puis Fe'e Ora s'éveille (picked = [{speciesId, chromatic}] relevés AVANT le rituel)
+  cineRitual(picked, chromatic, onEnd) {
+    const hue = ['#38bdf8', '#4ade80', '#fb923c'];
+    const trio = picked.slice(0, 3).map((sp, i) => `<div class="rt-c rt-c${i}" style="--h:${hue[i]}"><span class="rt-halo"></span>${Art.species(sp.speciesId, sp.chromatic)}</div>`).join('');
+    const layers = `<div class="rt-stone"></div><div class="rt-rings"><i></i><i></i><i></i></div>${trio}
+      <div class="rt-octo">${Art.species(CONFIG.RITUAL.RESULT, chromatic)}</div>`;
+    return this.cine({ cls: 'cine-ritual', bg: `background-image:url('img/gardien/intro_stone.webp'),url('img/gardien/gardien_alpha_scene.webp')`, layers, lock: 2200, total: 13500,
+      steps: [
+        [0, a => { a.say('Devant la Pierre, le silence tombe…'); a.cls('stone'); a.snd('cine_rumble'); }],
+        [1800, a => { a.say('Trois fils de Mana se tendent vers elle.'); a.cls('trio'); a.snd('cine_chime'); a.sparks(10, ['✨', '💠'], { x: [15, 85], y: [30, 70] }); }],
+        [4600, a => { a.say('Marin, Flore, Faune : ils se confondent…'); a.cls('merge'); a.cls('shake'); a.snd('cine_grow'); }],
+        [7400, a => { a.uncls('shake'); a.say('Une lumière jaillit de la Pierre !'); a.cls('bloom'); a.flash(); a.snd('chromatic'); }],
+        [9000, a => { a.say('Trois cœurs battent à l’unisson…'); a.cls('octo'); a.sparks(14, ['✨', '💙', '🫧'], { x: [20, 80], y: [35, 80] }); }],
+        [11000, a => { a.say('🐙 Fe’e Ora, la pieuvre du Gardien, te rejoint !'); a.cls('title'); a.snd('cine_calm'); }]
+      ] }, onEnd);
+  },
+
   _cineReturn(onEnd) {
     const pets = this._cinePets(5).map((sp, i) => this._cinePetHtml(sp, 'cr-pet', `--i:${i};--top:${i % 2 ? 62 : 70}%`)).join('');
     const orbs = [...Array(14)].map((_, i) => `<i class="cr-orb" style="--a:${(i / 14) * 360}deg;--d:${i * 120}ms">✨</i>`).join('');
