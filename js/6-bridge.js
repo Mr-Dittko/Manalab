@@ -38,6 +38,10 @@ const EffortBridge = {
       // Question fournie par l'appelant (ex. calcul d'une remise au Marché), sans chrono
       question = opts.question;
       title = opts.title || title;
+    } else if (actionType === 'TRAIN' && ['easy', 'medium', 'hard'].includes(difficulty)) {
+      // Entraînement d'une créature : question de la difficulté choisie, sans chrono ; une erreur ne coûte rien
+      question = ExerciseGenerators[difficulty](state.questionHistory);
+      title = `🏋️ Entraînement — ${{ easy: 'Facile', medium: 'Moyen', hard: 'Difficile' }[difficulty]} (+${CONFIG.LEVELS.TRAIN.XP[difficulty]} XP si juste)`;
     } else if (actionType === 'ARENA_SPECIAL' && ['easy', 'medium', 'hard'].includes(difficulty)) {
       // Attaque spéciale de l'Arène : question de la difficulté du combat, sans chrono ; une erreur réduit l'effet de moitié
       question = ExerciseGenerators[difficulty](state.questionHistory);

@@ -80,7 +80,7 @@ Object.assign(UI, {
         <div class="arena-foes">${foes}</div>${this.typeLegendHtml(ar.foes)}</div>`,
       team: `<div class="arena-step"><h3 class="arena-h">Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto" title="Les plus puissantes, celle qui a l’avantage de type en premier">⭐ Conseillée</button></h3>
         <div class="arena-slots">${slots}</div>
-        <div class="arena-pickrow">${cards}</div></div>`,
+        <div class="arena-pickrow">${cards}<button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="train" style="margin-top:6px;">🏋️ Entraîner mes créatures</button></div></div>`,
       plan: this._arenaPlan(team, ar.foes, sy)
     };
     return this._arenaPage(parts, { team, foes: ar.foes, sy });
@@ -249,6 +249,7 @@ Object.assign(UI, {
       }
       case 'types': this.typesLesson(); return;
       case 'teamopen': this.arenaTeamOpen(); return;
+      case 'train': this.openTraining(); return;
       case 'mv': { const i = ar.team.indexOf(d.id), j = i + Number(d.dir); if (i >= 0 && j >= 0 && j < ar.team.length) [ar.team[i], ar.team[j]] = [ar.team[j], ar.team[i]]; ar.teamSet = true; break; }
       case 'lead': { const i = ar.team.indexOf(d.id); if (i > 0) ar.team.unshift(ar.team.splice(i, 1)[0]); break; }
       case 'bstart': case 'bweak': case 'bspecial': case 'bplan': case 'banalyse': return this.bossAction(d);

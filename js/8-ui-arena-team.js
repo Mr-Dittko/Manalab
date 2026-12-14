@@ -17,10 +17,10 @@ Object.assign(UI, {
     const map = new Map();
     roster.forEach(r => {
       if (F.type !== 'all' && r.type !== F.type) return;
-      const key = r.companion || !F.group ? r.uid : r.speciesId + (r.chromatic ? '*' : '');
+      const key = r.companion || !F.group ? r.uid : r.speciesId + (r.chromatic ? '*' : '') + ':' + r.stars + ':' + r.level;
       if (!map.has(key)) {
         const m = GameEngine.arenaMatch(r, foes);
-        map.set(key, { speciesId: r.speciesId, name: r.name, type: r.type, rarity: SPECIES[r.speciesId].rarity, chromatic: r.chromatic, companion: r.companion, power: r.power, energy: r.energy, adv: m.adv, dis: m.dis, uids: [] });
+        map.set(key, { speciesId: r.speciesId, name: r.name, type: r.type, rarity: SPECIES[r.speciesId].rarity, stars: r.stars, level: r.level, chromatic: r.chromatic, companion: r.companion, power: r.power, energy: r.energy, adv: m.adv, dis: m.dis, uids: [] });
       }
       map.get(key).uids.push(r.uid); // le roster est déjà trié par puissance : le 1er uid est le meilleur
     });
@@ -48,7 +48,7 @@ Object.assign(UI, {
     return `<button type="button" class="dex-tile res-tile atp-tile rar-b-${it.rarity} ${k ? 'sel' : ''} ${it.chromatic ? 'chromatic-card' : ''}" data-atp-pick="${i}" aria-label="${it.name}, ${it.type}, puissance ${it.power}">
       <span class="dex-tile-art">${Art.species(it.speciesId, it.chromatic)}</span>
       <span class="dex-tile-name">${it.name}</span>${it.companion ? '' : `<span class="res-stars">${this.starsHtml(it.stars)}</span>`}
-      <span class="res-tile-rate">${I[it.type]} ⚔️ ${it.power}${it.energy < 100 ? ` ⚡${it.energy}%` : ''}</span>
+      <span class="res-tile-rate">${I[it.type]} ⚔️ ${it.power} · Niv.${it.level}${it.energy < 100 ? ` ⚡${it.energy}%` : ''}</span>
       ${m ? `<span class="atp-ms">${m}</span>` : ''}
       ${it.uids.length > 1 ? `<span class="res-count">×${it.uids.length}</span>` : ''}
       ${k ? `<span class="atp-sel">✓${k > 1 ? k : ''}</span>` : ''}
@@ -77,7 +77,7 @@ Object.assign(UI, {
       </div>
       <div class="dex-count">▲ avantage de type · ▼ désavantage · touche une vignette pour l'ajouter, un emplacement pour la retirer</div>
       <div class="dex-grid res-grid atp-grid">${items.length ? items.map((it, i) => this.atpTileHtml(it, i, team, foes.length)).join('') : '<p class="dex-empty">Aucune créature avec ce filtre.</p>'}</div>
-      <div class="atp-actions"><button type="button" class="btn btn-ghost" id="atp-auto" title="Les plus puissantes ; celle qui a l'avantage de type sur le 1er ennemi passe en premier">⭐ Conseillée</button><button type="button" class="btn btn-primary" id="atp-done">✔ Terminé</button></div>
+      <div class="atp-actions"><button type="button" class="btn btn-ghost" id="atp-train">🏋️ Entraîner</button><button type="button" class="btn btn-ghost" id="atp-auto" title="Les plus puissantes ; celle qui a l'avantage de type sur le 1er ennemi passe en premier">⭐ Conseillée</button><button type="button" class="btn btn-primary" id="atp-done">✔ OK</button></div>
     </div>`;
   },
 
@@ -95,6 +95,7 @@ Object.assign(UI, {
     document.getElementById('atp-auto').addEventListener('click', () => {
       AudioFX.play('click'); ar.teamSet = true; ar.team = GameEngine.arenaAutoTeam(GameEngine.arenaRoster(), this.atpFoes()); this.renderArena(); this.atpRender();
     });
+    const tr = document.getElementById('atp-train'); if (tr) tr.addEventListener('click', () => { AudioFX.play('click'); this.openTraining(); });
     document.getElementById('atp-done').addEventListener('click', () => { AudioFX.play('click'); this.closeModal(); });
   },
 
@@ -120,5 +121,52 @@ Object.assign(UI, {
   arenaTeamOpen() {
     this.openModal(this.atpHtml());
     this.atpBind();
+  },
+
+  // --- Entraînement : une bonne réponse = de l'XP pour la créature choisie (limité par jour, une erreur ne coûte rien) ---
+  openTraining() {
+    const left = GameEngine.trainingLeft(), roster = GameEngine.arenaRoster();
+    const rows = roster.map(r => {
+      const sp = state.specimens[r.uid], li = GameEngine.levelInfo(sp), pct = li.need ? Math.min(100, Math.round(li.into / li.need * 100)) : 100;
+      return `<button type="button" class="tr-row" data-tr="${r.uid}" ${left > 0 ? '' : 'disabled'} aria-label="Entraîner ${r.name}, niveau ${li.level}">
+        <span class="tr-fig">${Art.species(r.speciesId, r.chromatic)}</span>
+        <span class="tr-main"><strong>${r.name}</strong> ${r.companion ? '' : this.starsHtml(r.stars)}<small>Niv. ${li.level} / ${li.cap}${li.banked ? ' · XP en réserve (gagne une ★)' : li.maxed ? ' · max' : ''}</small>
+        <span class="progress-track tr-bar"><span class="progress-fill" style="width:${li.atCap && !li.banked ? 100 : pct}%"></span></span></span></button>`;
+    }).join('');
+    this.openModal(`<div class="res-modal"><div class="panel-title" style="margin-bottom:4px;">🏋️ Entraînement</div>
+      <p class="ac-help" style="margin:0 0 8px;">Choisis une créature, réponds juste à une question : elle gagne de l’XP. Une erreur ne coûte rien. <strong>${left} entraînement${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''} aujourd’hui.</strong></p>
+      <div class="tr-list">${rows || '<p class="dex-empty">Aucune créature.</p>'}</div>
+      <button type="button" class="btn" id="tr-close" style="width:100%;margin-top:10px;">Fermer</button></div>`);
+    document.querySelectorAll('#modal-box [data-tr]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); this.openTrainChoice(b.dataset.tr); }));
+    document.getElementById('tr-close').addEventListener('click', () => { this.closeModal(); this.renderArena(); });
+  },
+
+  openTrainChoice(uid) {
+    const sp = state.specimens[uid]; if (!sp) return;
+    const def = SPECIES[sp.speciesId], li = GameEngine.levelInfo(sp), X = CONFIG.LEVELS.TRAIN.XP;
+    const rows = [['easy', 'Facile', '🟢'], ['medium', 'Moyen', '🔵'], ['hard', 'Difficile', '🟣']].map(([k, label, ic]) =>
+      `<button class="btn btn-primary ord-row" data-diff="${k}"><span class="ord-top"><strong>${ic} ${label}</strong></span><small>+${X[k]} XP si la réponse est juste</small></button>`).join('');
+    this.openModal(`<h2 style="text-align:center;margin-bottom:6px;">🏋️ ${def.name} <small>Niv. ${li.level}</small></h2>
+      <p style="text-align:center;margin-bottom:10px;">${li.atCap && !li.maxed ? 'Au plafond de ses étoiles : l’XP sera gardée en réserve et libérée par une étoile (fusion).' : 'Plus la question est difficile, plus il gagne d’XP.'}</p>
+      ${rows}<button class="btn btn-ghost" style="width:100%;" id="tr-back">← Retour</button>`);
+    document.getElementById('tr-back').addEventListener('click', () => this.openTraining());
+    document.querySelectorAll('#modal-box [data-diff]').forEach(b => b.addEventListener('click', () => {
+      const diff = b.dataset.diff; this.closeModal();
+      EffortBridge.requestAction('TRAIN', diff,
+        () => {
+          const r = GameEngine.trainSpecimen(uid, diff);
+          if (!r.ok) { this.showToast('Plus d’entraînement aujourd’hui.', 'cyan'); return; }
+          this.showToast(r.to > r.from ? `🎉 ${def.name} passe niveau ${r.to} !${this.unlockText(def, r.from, r.to)}` : `🏋️ ${def.name} : +${r.gained} XP`, 'gold');
+          this.openTraining();
+        },
+        () => { this.showToast('Raté… pas d’XP, mais rien de perdu : réessaie !', 'cyan'); this.openTraining(); });
+    }));
+  },
+
+  // Texte des déblocages entre deux niveaux (« · Débloque : Poison, la spéciale »)
+  unlockText(def, from, to) {
+    const names = [];
+    for (let l = from + 1; l <= to; l++) GameEngine.arenaUnlocksAt(def, l).forEach(u => names.push(u.kind === 'special' ? `la spéciale (${ARENA_DATA.SPECIAL[def.type].name})` : ARENA_DATA.TECH[u.id].name));
+    return names.length ? ` Débloque : ${names.join(', ')}.` : '';
   }
 });

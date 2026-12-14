@@ -28,6 +28,20 @@ Object.assign(GameEngine, {
     return { from, to: this.levelOf(sp), gained: sp.xp - before };
   },
 
+  // --- Entraînement : une bonne réponse donne de l'XP à la créature choisie (limité par jour) ---
+  trainingLeft() { const t = state.training, P = CONFIG.LEVELS.TRAIN.PER_DAY; return t.day === this.bankDayNum() ? Math.max(0, P - t.used) : P; },
+  // Appelé après une BONNE réponse. Renvoie { ok, gained, from, to } ou { ok: false }
+  trainSpecimen(uid, diff) {
+    const sp = state.specimens[uid], X = CONFIG.LEVELS.TRAIN.XP[diff];
+    if (!sp || !X || this.trainingLeft() <= 0) return { ok: false };
+    const t = state.training, today = this.bankDayNum();
+    if (t.day !== today) { t.day = today; t.used = 0; }
+    t.used++;
+    const r = this.addXp(sp, X);
+    this.emit('stateChanged', { areas: ['arena'] });
+    return { ok: true, ...r };
+  },
+
   // XP gagnée à la fin d'un combat normal
   arenaXp(won, diff) { const X = CONFIG.LEVELS.XP_FIGHT; return won ? X.win[diff] : X.lose; }
 });

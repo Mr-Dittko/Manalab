@@ -94,6 +94,14 @@
 .arena-special-gauge { text-align: center; font-size: 0.78rem; color: var(--text-muted); margin: 4px 0; }
 @keyframes asPulse { 50% { box-shadow: 0 0 14px rgba(250, 204, 21, 0.6); } }
 @media (prefers-reduced-motion: reduce) { .arena-special { animation: none; } }
+.tr-list { display: grid; gap: 6px; max-height: 52vh; overflow-y: auto; }
+.tr-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 8px; text-align: left; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; }
+.tr-row:disabled { opacity: 0.5; }
+.tr-fig { width: 40px; height: 40px; flex-shrink: 0; display: block; }
+.tr-fig svg, .tr-fig img { width: 100%; height: 100%; }
+.tr-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.tr-main small { font-size: 0.7rem; color: var(--text-muted); }
+.tr-bar { height: 6px; }
 .arena-tech.locked { opacity: 0.55; }
 .arena-tech small { display: block; font-size: 0.7rem; color: var(--text-muted); }
 .as-hud .arena-hp { height: 9px; }
@@ -366,7 +374,9 @@ html[data-arena="fight"] .art-wrap.chroma::after { display: none; }
 .arena-slot.full.slot-rare { border-color: rgba(56, 189, 248, 0.7); }
 .arena-slot.full.slot-epic { border-color: rgba(192, 132, 252, 0.8); }
 .arena-slot.full.slot-legendary { border-color: rgba(250, 204, 21, 0.9); box-shadow: 0 0 10px rgba(250, 204, 21, 0.25); }
-.atp-actions .btn { white-space: nowrap; }
+.atp-actions .btn { white-space: nowrap; min-width: 0; padding: 8px 6px; font-size: 0.82rem; }
+.tr-bar { display: block; }
+.tr-bar .progress-fill { display: block; height: 100%; background: linear-gradient(90deg, #2ef2e0, #14b8a6); border-radius: 4px; }
 .atp-actions .btn:first-child { flex: 0 0 40%; }
 
 /* Leçon des types (build 124) */

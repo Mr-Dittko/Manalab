@@ -40,6 +40,7 @@ function createDefaultState() {
     camp: { day: -1, done: false, score: 0 },   // Plan du camp de la Forêt : dernière journée jouée
     bank: { principal: 0, interest: 0, day: 0, seen: 0, up: 0, log: [] }, // Banque : dépôt, intérêts cumulés, dernier jour compté / vu, relevé
     backup: { at: 0, bosses: 0, nag: 0 },   // dernière sauvegarde exportée (date, boss vaincus à ce moment-là, dernier jour de rappel)
+    training: { day: -1, used: 0 }, // entraînement des créatures : jour (bankDayNum) et nombre de bonnes réponses du jour
     market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '', conv: { day: -1, raw: 0, pure: 0 }, offer: { day: -1, pick: '', bought: false }, chest: { day: -1, pick: '', opened: false, win: false, gain: 0 } }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu, achats de Mana du jour
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
@@ -217,6 +218,7 @@ const Storage = {
       meteor: { trials: { ...((saved.meteor && saved.meteor.trials) || {}) }, done: !!(saved.meteor && saved.meteor.done) },
       arena: { ...def.arena, ...(saved.arena || {}), prep: { ...def.arena.prep, ...((saved.arena && saved.arena.prep) || {}) }, cleared: { lagoon: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.lagoon) || {}) }, forest: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.forest) || {}) }, plain: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.plain) || {}) } } },
       backup: Storage._migrateBackup(saved.backup),
+      training: { day: Number.isFinite(saved.training && saved.training.day) ? saved.training.day : -1, used: Math.max(0, (saved.training && saved.training.used) | 0) },
       market: Storage._migrateMarket(saved.market),
       bank: Storage._migrateBank(saved.bank),
       camp: Storage._migrateCamp(saved.camp),

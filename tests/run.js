@@ -2002,6 +2002,15 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     f = mk({ hp: 400 }); f.foes[0].fx.push({ id: 'frost', turns: 3, n: 0 }); ok = ok && G.arenaTechInfo(f, f.team[0], 'tide').why === 'inutile';
     f = mk({ charge: 3, level: 4 }); ok = ok && G.arenaSpecialInfo(f, f.team[0]).why === 'niv. 5';
     G._arenaRng = old; return ok; })());
+  check('Entraînement : XP selon la difficulté, limité par jour, ancienne sauvegarde sans bloc training valide', (() => {
+    Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.specimens.t1 = { uid: 't1', speciesId: 'tupa_corail', chromatic: false, enclosureId: null };
+    const L2 = T.CONFIG.LEVELS.TRAIN; let ok = G.trainingLeft() === L2.PER_DAY;
+    const r = G.trainSpecimen('t1', 'hard'); ok = ok && r.ok && r.gained === L2.XP.hard && st.specimens.t1.xp === L2.XP.hard && G.trainingLeft() === L2.PER_DAY - 1;
+    for (let i = 0; i < L2.PER_DAY + 3; i++) G.trainSpecimen('t1', 'easy');
+    ok = ok && G.trainingLeft() === 0 && G.trainSpecimen('t1', 'easy').ok === false && !G.trainSpecimen('zz', 'easy').ok && !G.trainSpecimen('t1', 'nope').ok;
+    st.training.day = G.bankDayNum() - 1; ok = ok && G.trainingLeft() === L2.PER_DAY; // nouveau jour
+    const o = T.createDefaultState(); delete o.training; const m = T.Storage.migrate(o); ok = ok && m.training.day === -1 && m.training.used === 0;
+    return ok; })());
   check('Étoiles : une ancienne créature (sans champ stars) vaut 1★ ; une nouvelle en a 1 ; le maximum est 3', G.starsOf(old) === 1 && cs.stars === 1 && G.starsOf({ stars: 9 }) === 3 && G.starsOf({ stars: 0 }) === 1 && G.createSpecimen('tupa_corail', false, 7).stars === 3);
   const def = T.SPECIES.tupa_corail, r1 = T.Utils.specimenRate(def, false, 1);
   check('Étoiles : la production et la puissance d’Arène montent avec les étoiles (×1 / ×1,25 / ×1,6 ; ×1 / ×1,2 / ×1,45)', T.Utils.specimenRate(def, false) === r1 && Math.abs(T.Utils.specimenRate(def, false, 2) / r1 - 1.25) < 1e-9 && Math.abs(T.Utils.specimenRate(def, false, 3) / r1 - 1.6) < 1e-9 && G.arenaPower(def, false, 3) > G.arenaPower(def, false, 2) && G.arenaPower(def, false, 2) > G.arenaPower(def, false, 1));

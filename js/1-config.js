@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 227, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 228, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -288,7 +288,7 @@ const CONFIG = {
   // Une créature ★★★ identique à 2-3 autres fait monter la RARETÉ (ancienne fusion). Multiplicateurs indexés par étoile − 1.
   // Niveaux des créatures (build 226) : XP par combat ; le niveau = XP déduite, plafonnée par les étoiles (★ 5, ★★ 8, ★★★ 10).
   // Niveau n → n+1 coûte XP_STEP × n. Chaque niveau : +STAT_PER_LEVEL de puissance/PV/vitesse/défense en Arène.
-  LEVELS: { MAX: 10, CAP: [5, 8, 10], XP_STEP: 20, STAT_PER_LEVEL: 0.04, XP_FIGHT: { win: { easy: 15, medium: 30, hard: 60 }, lose: 5 } },
+  LEVELS: { TRAIN: { XP: { easy: 10, medium: 20, hard: 40 }, PER_DAY: 10 }, MAX: 10, CAP: [5, 8, 10], XP_STEP: 20, STAT_PER_LEVEL: 0.04, XP_FIGHT: { win: { easy: 15, medium: 30, hard: 60 }, lose: 5 } },
   STARS: { MAX: 3, HATCH: { 1: 85, 2: 15 }, PROD_MULT: [1, 1.25, 1.6], POWER_MULT: [1, 1.2, 1.45] },
   FUSION_RISKY_CHANCE: 0.65,
   FUSION_CROSS_SAFE_COUNT: 3,   // fusion croisée sûre : 3 exemplaires dont au moins 1 de chaque parent
