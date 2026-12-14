@@ -586,3 +586,8 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .fx-unstable.fx-white .fx-flash { background: #ef4444; opacity: 0.6; }
 .fx-say { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 5px 8px; border-radius: 10px; background: rgba(5, 10, 24, 0.78); font-size: 0.8rem; font-weight: 700; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .fx-sp, .fx-charge .fh-vat { animation: none; } }
+
+/* Boss : la liste des techniques garde son icône et sa description (2 colonnes, lisible à 360 px) */
+.boss-mode .arena-atks.techs { grid-template-columns: 1fr 1fr; }
+.boss-mode .arena-atks.techs .arena-atk .atk-ic { display: block; font-size: 1.3rem; }
+.boss-mode .arena-atks.techs .arena-atk small:not(.atk-exp) { display: block; font-size: 0.7rem; line-height: 1.2; }
