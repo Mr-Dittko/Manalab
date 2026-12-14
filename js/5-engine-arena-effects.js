@@ -161,7 +161,7 @@ Object.assign(GameEngine, {
 
   // ok = la question de maths a été réussie (effet complet) ; sinon effet réduit (jamais zéro)
   _arenaSpecial(fight, ok, ev) {
-    const S = CONFIG.ARENA.SPECIAL, f = fight.team[fight.front], foe = fight.foes[fight.foeFront], k = ok ? 1 : S.FAIL_MULT;
+    const S = CONFIG.ARENA.SPECIAL, f = fight.team[fight.front], foe = fight.foes[fight.foeFront], k = ok ? 1 : (S.FAIL[f.type] || 0.5);
     f.specialUsed = true; f.charge = 0;
     const e = { t: 'special', side: 'me', att: f.name, type: f.type, ok, def: foe.name, defIdx: fight.foeFront, dmg: 0, healed: [], status: null, hpBefore: foe.hp, hpAfter: foe.hp, hpMax: foe.hpMax };
     if (f.type === 'Flore') {
@@ -170,7 +170,8 @@ Object.assign(GameEngine, {
         const amount = Math.min(t.hpMax - t.hp, Math.round(t.hpMax * S.HEAL_PCT * k)); t.hp += amount;
         if (amount > 0) e.healed.push({ name: t.name, amount, idx: i, hpAfter: t.hp, hpMax: t.hpMax });
       });
-      if (ok && !this.fxGet(foe, 'poison')) { foe.fx.push({ id: 'poison', turns: CONFIG.ARENA.TECH.poison.turns, n: 0 }); e.status = 'poison'; }
+      // équipe déjà en pleine forme : le soin ne sert à rien, le poison dure 1 tour de plus
+      if (ok && !this.fxGet(foe, 'poison')) { foe.fx.push({ id: 'poison', turns: CONFIG.ARENA.TECH.poison.turns + (e.healed.length ? 0 : 1), n: 0 }); e.status = 'poison'; }
     } else {
       const dmg = Math.max(1, Math.round(f.power * (1 + fight.bonus + this.fxBonus(f, 'dmg')) * S.DMG[f.type] * this.arenaTypeMult(f.type, foe.type) * k)); // ignore la défense
       foe.hp = Math.max(0, foe.hp - dmg); e.dmg = dmg; e.hpAfter = foe.hp;

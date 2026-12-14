@@ -25,7 +25,7 @@ const ARENA_DATA = {
   },
   SPECIAL: {
     Faune: { icon: '🐾', name: 'Assaut final',  desc: p => `un énorme coup qui touche toujours et ignore la défense (×${String(p.DMG.Faune).replace('.', ',')})` },
-    Flore: { icon: '🌸', name: 'Floraison',     desc: p => `soigne toute l'équipe de ${Math.round(p.HEAL_PCT * 100)} % et empoisonne l'ennemi` },
+    Flore: { icon: '🌸', name: 'Floraison',     desc: p => `soigne toute l'équipe de ${Math.round(p.HEAL_PCT * 100)} % et empoisonne l'ennemi (1 tour de plus si l'équipe est en forme)` },
     Marin: { icon: '🌊', name: 'Déferlante',    desc: p => `un gros coup (×${p.DMG.Marin}) qui touche toujours et gèle l'ennemi` }
   },
   ATTACK_ORDER: ['sure', 'std', 'risky'],

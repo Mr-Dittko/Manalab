@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 232, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 233, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -162,9 +162,9 @@ const CONFIG = {
     TECH_LEVEL: { base: [1, 3], extra: 7, signature: 10 }, // niveau de déblocage : 1re et 2e technique du type, étourdissement/soin, signature
     TECH_BY_TYPE: { Faune: ['burn', 'rage'], Flore: ['poison', 'shield'], Marin: ['frost', 'shield'] },
     // Attaque spéciale (1 fois par créature et par combat) : la jauge se remplit (+1 par action ou coup reçu, CHARGE pour être pleine),
-    // puis une question de maths décide : juste = effet complet, fausse = effet × FAIL_MULT (jamais zéro). Faune : gros coup qui ignore la défense ;
+    // puis une question de maths décide : juste = effet complet, fausse = effet × FAIL[type] (jamais zéro ; Faune ×0,4 car c'est la plus forte). Faune : gros coup qui ignore la défense ;
     // Marin : coup + givre ; Flore : soigne l'équipe + poison. Dégâts = puissance × DMG (touche toujours).
-    SPECIAL: { LEVEL: 5, CHARGE: 3, FAIL_MULT: 0.5, DMG: { Faune: 4.5, Marin: 3 }, HEAL_PCT: 0.3 },
+    SPECIAL: { LEVEL: 5, CHARGE: 3, FAIL: { Faune: 0.4, Marin: 0.6, Flore: 0.6 }, DMG: { Faune: 3.5, Marin: 3 }, HEAL_PCT: 0.35 },
     ENEMY_LEVEL: { easy: [1, 2], medium: [2, 4], hard: [3, 6] }, // niveau des ennemis (mêmes bonus que les tiens)
     ENEMY_COUNT: { easy: 2, medium: 2, hard: 3 },
     ENEMY_RARITY: { easy: { common: 80, rare: 20 }, medium: { common: 35, rare: 55, epic: 10 }, hard: { rare: 35, epic: 55, legendary: 10 } },

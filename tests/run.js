@@ -2044,6 +2044,17 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     const xp1 = st.specimens.b1.xp, f2 = fightOnce(true); ok = ok && f2.won && f2.result.xp === XB.win && st.specimens.b1.xp === xp1 + XB.win;
     const xp2 = st.specimens.b1.xp, f3 = fightOnce(false); ok = ok && f3.won === false && f3.result.xp === XB.lose && st.specimens.b1.xp === xp2 + XB.lose;
     return ok; })());
+  check('Spéciale équilibrée : Faune ×3,5, échec plus sévère pour Faune (×0,4) que Marin/Flore (×0,6), poison plus long si l\'équipe est en forme', (() => {
+    const SP = T.CONFIG.ARENA.SPECIAL; let ok = SP.DMG.Faune === 3.5 && SP.FAIL.Faune < SP.FAIL.Marin && SP.FAIL.Faune < 0.5 && SP.FAIL.Flore === 0.6 && SP.HEAL_PCT === 0.35;
+    const mkF = (n, type, extra = {}) => ({ name: n, type, level: 10, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: [], fx: [], healUsed: 0, charge: 0, specialUsed: false, ...extra });
+    const mk = (type, hp) => ({ boss: null, team: [mkF('a', type, { hp, charge: 3 })], foes: [mkF('e', 'Faune', { techs: [] })], front: 0, foeFront: 0, fought: [], diff: 'easy', bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });
+    const old = G._arenaRng; G._arenaRng = () => 0;
+    const dmg = (type, good) => { const f = mk(type, 400); G.arenaTurn(f, { type: 'special', ok: good }); return 400 - f.foes[0].hp; };
+    ok = ok && Math.abs(dmg('Faune', true) - 35) <= 1 && Math.abs(dmg('Faune', false) - 14) <= 1 && Math.abs(dmg('Marin', false) - 22.5) <= 1;
+    let f = mk('Flore', 400); G.arenaTurn(f, { type: 'special', ok: true }); const tFull = f.foes[0].fx.find(x => x.id === 'poison');
+    f = mk('Flore', 100); G.arenaTurn(f, { type: 'special', ok: true }); const tHurt = f.foes[0].fx.find(x => x.id === 'poison');
+    ok = ok && tFull && tHurt && tFull.turns === tHurt.turns + 1; // équipe en pleine forme : le poison dure 1 tour de plus
+    G._arenaRng = old; return ok; })());
   check('Étoiles : une ancienne créature (sans champ stars) vaut 1★ ; une nouvelle en a 1 ; le maximum est 3', G.starsOf(old) === 1 && cs.stars === 1 && G.starsOf({ stars: 9 }) === 3 && G.starsOf({ stars: 0 }) === 1 && G.createSpecimen('tupa_corail', false, 7).stars === 3);
   const def = T.SPECIES.tupa_corail, r1 = T.Utils.specimenRate(def, false, 1);
   check('Étoiles : la production et la puissance d’Arène montent avec les étoiles (×1 / ×1,25 / ×1,6 ; ×1 / ×1,2 / ×1,45)', T.Utils.specimenRate(def, false) === r1 && Math.abs(T.Utils.specimenRate(def, false, 2) / r1 - 1.25) < 1e-9 && Math.abs(T.Utils.specimenRate(def, false, 3) / r1 - 1.6) < 1e-9 && G.arenaPower(def, false, 3) > G.arenaPower(def, false, 2) && G.arenaPower(def, false, 2) > G.arenaPower(def, false, 1));
