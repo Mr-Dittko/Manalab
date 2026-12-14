@@ -121,9 +121,11 @@ Object.assign(UI, {
         <h2 style="margin-bottom:10px;">${tip.title}</h2>
         <p style="font-size:0.95rem;line-height:1.45;margin-bottom:16px;">${tip.text}</p>
         <button id="btn-tip-ok" class="btn btn-primary" data-lock data-lock-ms="${ms}" style="width:100%;">OK, compris !</button>
+        <button id="btn-tip-lib" class="btn btn-sm btn-ghost" style="width:100%;margin-top:8px;">📖 Toutes les aides</button>
       </div>
     `);
     document.getElementById('btn-tip-ok').addEventListener('click', () => this.closeModal());
+    document.getElementById('btn-tip-lib').addEventListener('click', () => this.openTipLibrary('tip'));
   },
 
   // Explication contextuelle, une seule fois, au moment où la mécanique apparaît. Jamais pendant un guide ou une autre fenêtre,

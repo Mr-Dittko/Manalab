@@ -1923,3 +1923,11 @@ button.locked::after {
 .hud-stats-grid .stat-chip { min-height: 32px; padding: 2px 8px; }
 .mission-bubble { min-height: 0; margin-bottom: 6px; padding: 5px 10px; font-size: 0.84rem; gap: 8px; }
 .mission-bubble .tiki { width: 34px; height: 34px; }
+/* Bibliothèque d'aides de Tiki */
+.tip-lib-lead { font-size: 0.82rem; color: var(--text-muted); margin: 0 0 8px; text-align: center; }
+.tip-row { margin-top: 6px; font-size: 0.86rem; }
+.tip-row summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.tip-row summary em { font-style: normal; font-size: 0.68rem; padding: 1px 6px; border-radius: 8px; background: var(--accent-amber); color: #1a1200; }
+.tip-row p { margin: 0 0 8px; font-size: 0.82rem; line-height: 1.45; color: var(--text-muted); }
+.tip-row.locked { min-height: 44px; display: flex; align-items: center; gap: 6px; opacity: 0.5; flex-wrap: wrap; }
+.tip-row.locked small { font-size: 0.7rem; }

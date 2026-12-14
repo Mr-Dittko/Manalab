@@ -150,6 +150,7 @@ Object.assign(UI, {
         ${tip ? `<div class="help-card"><strong>${tip.title}</strong><p>${tip.text}</p></div>` : ''}
         <div class="help-card"><strong>🔁 La boucle du jeu</strong><div class="help-loop">${loop}</div></div>
         <details class="help-card"><summary><strong>📚 Les mots du labo</strong></summary><dl class="help-gloss">${gloss}</dl></details>
+        <button id="help-tips" class="btn btn-ghost" style="width:100%;margin-bottom:10px;">📖 Aides de Tiki</button>
         <div class="story-actions">
           <button id="help-session" class="btn btn-ghost">📊 Bilan de la séance</button>
           ${canResume ? '<button id="help-guide" class="btn btn-ghost">▶ Reprendre le guide</button>' : ''}
@@ -159,8 +160,24 @@ Object.assign(UI, {
     document.getElementById('help-close').addEventListener('click', () => this.closeModal());
     const go = document.getElementById('help-go');
     if (go) go.addEventListener('click', () => { this.closeModal(); this.goToTab(mission.tab); });
+    document.getElementById('help-tips').addEventListener('click', () => this.openTipLibrary());
     document.getElementById('help-session').addEventListener('click', () => this.openSessionModal());
     const g = document.getElementById('help-guide');
     if (g) g.addEventListener('click', () => { this.closeModal(); Guide.turnOn(); });
+  },
+
+  // Bibliothèque d'aides : lecture seule, par écran. Les aides pas encore ouvertes (et pas encore utiles) restent grisées.
+  openTipLibrary(from = 'help') {
+    const open = (k, cond) => !!(state.seenTips[k] || state.teacherMode || !cond || cond(state));
+    const groups = TIP_LIBRARY.map(g => {
+      const rows = g.tips.map(([k, cond]) => open(k, cond)
+        ? `<details class="tip-row"><summary>${TIPS[k].title}${state.seenTips[k] ? '' : ' <em>nouveau</em>'}</summary><p>${TIPS[k].text}</p></details>`
+        : `<div class="tip-row locked">🔒 ${TIPS[k].title.replace(/^\S+\s/, '')} <small>à découvrir en jouant</small></div>`).join('');
+      return `<div class="help-card"><strong>${g.icon} ${g.label}</strong>${rows}</div>`;
+    }).join('');
+    this.openModal(`<div class="help-box"><div class="tiki tiki-lg" data-mood="happy">${Art.tiki()}</div>
+      <h2>📖 Aides de Tiki</h2><p class="tip-lib-lead">Touche un titre pour relire l’explication.</p>${groups}
+      <button id="tiplib-back" class="btn btn-primary" style="width:100%;">${from === 'help' ? '← Retour' : 'Fermer'}</button></div>`);
+    document.getElementById('tiplib-back').addEventListener('click', () => from === 'help' ? this.openHelpModal() : this.closeModal());
   }
 });

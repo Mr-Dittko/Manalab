@@ -105,6 +105,18 @@ const TIPS = {
   }
 };
 
+// Bibliothèque d'aides (💡 Aide → 📖 Aides de Tiki) : rangées par écran. [clé, condition d'ouverture] ; une aide déjà vue est toujours lisible.
+// Toute nouvelle aide de TIPS doit être rangée ici (un test le vérifie).
+const TIP_LIBRARY = [
+  { icon: '🗺️', label: 'Carte et Village', tips: [['map'], ['market', s => s.unlocked.market], ['journal']] },
+  { icon: '⚡', label: 'Exercices', tips: [['exercises'], ['streak', s => s.unlocked.producer]] },
+  { icon: '🥚', label: 'Œufs', tips: [['incubator'], ['mana'], ['incubation'], ['pity', s => s.unlocked.producer], ['overcharge', s => s.unlocked.producer]] },
+  { icon: '🏝️', label: 'Enclos', tips: [['enclosures', s => s.unlocked.enclosures], ['reservoir', s => s.unlocked.enclosures], ['instability', s => s.unlocked.enclosures]] },
+  { icon: '🧬', label: 'Fusion et ManaDex', tips: [['fusion', s => s.unlocked.fusion], ['manadex', s => s.unlocked.manadex]] },
+  { icon: '🏟️', label: 'Arène et combats', tips: [['arena', s => s.unlocked.arena], ['arenaStats', s => s.unlocked.arena], ['fightStats'], ['techs'], ['special'], ['foeSpecial'], ['xp']] },
+  { icon: '👑', label: 'Boss et zones', tips: [['guardian', s => s.unlocked.guardian], ['bossPlan', s => s.unlocked.guardian], ['biome']] }
+];
+
 // Onglets dont l'aide s'ouvre automatiquement à la 1re visite
 const FIRST_VISIT_TIPS = ['enclosures', 'fusion', 'manadex', 'arena', 'market'];
 

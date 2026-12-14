@@ -42,7 +42,7 @@ const ctx = {
 ctx.window = ctx; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 const src = scripts.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;this.__t = { TIPS, Recovery, SaveCode, StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, __swap: s => { state = s; }, GameEngine, ProbaEngine, ExerciseGenerators, Storage, TestLab, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART, HATCH_LESSON, TREASURE, BiomeArt };', ctx);
+vm.runInContext(src + '\n;this.__t = { TIPS, TIP_LIBRARY, Recovery, SaveCode, StoryArt, VillageArt, MethodKit, METHODS, ARENA_DATA, CONFIG, state: () => state, __swap: s => { state = s; }, GameEngine, ProbaEngine, ExerciseGenerators, Storage, TestLab, Utils, UI, ACHIEVEMENTS, SPECIES_LIST, FAMILIES, FUSION_RECIPES, createDefaultState, Vivarium, Mascot, SPECIES, STORY, Story, MapArt, Guide, GUIDE_STEPS, METEOR, Art, BIOMES, BIOME_ORDER, SKILLS, ENDINGS, getBossSVG, EXTRA_SPECIES_ART, HATCH_LESSON, TREASURE, BiomeArt };', ctx);
 const T = ctx.__t;
 check('Les 13+ scripts se chargent sans erreur', true);
 
@@ -1674,6 +1674,10 @@ check('Aides de combat : 6 nouvelles aides, verrou plus long à la 1re lecture, 
   st.seenTips.techs = true; U._lastAutoTip = 0; ok = ok && U.maybeTip('techs') === false;   // déjà vue : jamais redonnée
   U.showTip = realShow; Object.keys(st.seenTips).forEach(k => delete st.seenTips[k]); Object.assign(st.seenTips, saved.seen); U._modalOpen = saved.modal; U._lastAutoTip = saved.last;
   return ok; })());
+
+check('Bibliothèque d\'aides : chaque aide est rangée une seule fois, par écran ; ouverte depuis 💡 Aide et depuis chaque aide', (() => {
+  const all = T.TIP_LIBRARY.flatMap(g => g.tips.map(t => t[0])), src = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
+  return Object.keys(T.TIPS).every(k => all.filter(x => x === k).length === 1) && all.every(k => T.TIPS[k]) && /openTipLibrary/.test(src('js/8-ui-help.js')) && /btn-tip-lib/.test(src('js/8-ui-progress.js')) && /help-tips/.test(src('js/8-ui-help.js')); })());
 
 check('Anti-clic réflexe : [data-lock] inactifs puis actifs ; explication différée pendant une question', (() => {
   const mk = () => { const cls = new Set(); return { disabled: false, classList: { add: c => cls.add(c), remove: c => cls.delete(c), has: c => cls.has(c) }, style: { setProperty() {} } }; };
