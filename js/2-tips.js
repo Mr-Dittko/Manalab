@@ -81,7 +81,7 @@ const TIPS = {
   },
   techs: {
     title: '✨ Techniques et statuts',
-    text: 'Une technique remplace ton attaque : elle a un % de réussite. Elle peut poser un statut pendant quelques tours : 🔥 brûlure, ☠️ poison, 🩸 saignement (perte de PV), ❄️ givre (plus lent), 😴 étourdi (tour perdu), 🛡️ bouclier et 💪 rage (renforcent). Les icônes sous le nom montrent les statuts actifs.'
+    text: 'Une technique remplace ton attaque : elle a un % de réussite. Elle peut poser un statut pendant quelques tours : 🔥 brûlure, ☠️ poison, 🩸 saignement (perte de PV), ❄️ givre (plus lent), 😴 étourdi (tour perdu), 🛡️ bouclier et 💪 rage (renforcent). Les icônes montrent les statuts. Boss : ni étourdi ni gelé.'
   },
   special: {
     title: '🌟 Attaque spéciale',
