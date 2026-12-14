@@ -35,35 +35,46 @@ Object.assign(UI, {
     const chips = (items, cur, act, off) => items.map(([v, label]) => `<button class="place-tab ${v === cur ? 'active' : ''}" data-action="market" data-do="${act}" data-id="${v}" ${off && off(v) ? 'disabled' : ''}>${label}</button>`).join('');
     const hungry = GameEngine.kitchenHungry(), canCook = targets.length > 0 && GameEngine.kitchenGroupOpen(kt.type, kt.n) && cost > 0;
     const stepper = (key, ing) => kt.given === key
-      ? `<div class="kt-row given"><span>${ing.icon} ${ing.name}</span><span><strong>🔒 ${kt[key]}</strong> <small>déjà versé par Tiki</small></span></div>`
-      : `<div class="kt-row"><span>${ing.icon} ${ing.name}</span>
-      <button class="stepper-btn" data-action="market" data-do="kt-step" data-id="${key}" data-d="-1">−</button><strong>${kt[key]}</strong>
-      <button class="stepper-btn" data-action="market" data-do="kt-step" data-id="${key}" data-d="1">+</button></div>`;
-    const r = kt.result;
-    let res = '';
-    if (r && !r.ok) res = `<div class="why-box">${r.msg}</div>`;
-    else if (r) {
-      const rr = r.recipe, tables = ['a', 'b'].map(k => this._ktTable(rr, r.n, k, I[k].icon, 'full')).join('');
-      res = `<div class="why-box">${r.quality >= 1 ? '🌟 Ration parfaite !' : `🍲 Qualité du dosage : ${Math.round(r.quality * 100)} %.`} Énergie +${r.restore} % pour ${r.fed.join(', ')}.<br>
-        Il fallait <strong>${r.need.a} ${I.a.icon}</strong> et <strong>${r.need.b} ${I.b.icon}</strong> : la recette est pour ${rr.base} créatures (${rr.a} et ${rr.b}), donc ${r.n > rr.base ? `× ${this._ktFmt(r.n / rr.base)}` : `÷ ${this._ktFmt(rr.base / r.n)}`} pour ${r.n} créatures.</div>${this._ktExplainHtml(r, I)}${tables}`;
-    }
-    const aid = kt.aid ? ['a', 'b'].filter(k => k !== kt.given).map(k => this._ktTable(R, kt.n, k, I[k].icon, 'aid')).join('') : '';
+      ? `<div class="kt-row given"><span class="kt-ing-name">${ing.icon} ${ing.name}</span><span><strong>🔒 ${kt[key]}</strong> <small>versé par Tiki</small></span></div>`
+      : `<div class="kt-row"><span class="kt-ing-name">${ing.icon} ${ing.name}</span>
+      <button class="stepper-btn" aria-label="Moins de ${ing.name}" data-action="market" data-do="kt-step" data-id="${key}" data-d="-1">−</button><strong>${kt[key]}</strong>
+      <button class="stepper-btn" aria-label="Plus de ${ing.name}" data-action="market" data-do="kt-step" data-id="${key}" data-d="1">+</button></div>`;
+    const sick = GameEngine.kitchenTargets(kt.type, 99);
+    const pets = sick.length ? `<div class="kt-pets">${sick.slice(0, 8).map((sp, i) => { const e = Math.round(GameEngine.specimenEnergy(sp));
+      return `<div class="kt-pet ${i < kt.n ? 'fed' : ''}" title="${SPECIES[sp.speciesId].name}"><div class="kt-pet-fig">${Art.species(sp.speciesId, sp.chromatic)}</div><div class="kt-pet-bar"><i style="width:${e}%"></i></div><small>⚡${e} %</small></div>`; }).join('')}</div>`
+      : `<div class="kt-ok">✅ Aucune créature ${kt.type} n’a faim.</div>`;
+    const aid = kt.aid ? `<div class="kt-aid">${['a', 'b'].filter(k => k !== kt.given).map(k => this._ktTable(R, kt.n, k, I[k].icon, 'aid')).join('')}</div>` : '';
     return `<div class="panel kitchen-panel" style="margin-top:12px;">
-      <div class="panel-header"><div><div class="panel-title">🍳 Cuisine</div></div></div>
-      <div class="mk-note">${hungry.length ? `⚡ ${hungry.length} créature${hungry.length > 1 ? 's ont' : ' a'} faim (moins de ${K.HUNGRY_BELOW} % d’énergie) : une créature fatiguée frappe moins fort.` : '✅ Toutes tes créatures sont en forme.'}</div>
+      <div class="kt-head"><div class="kt-title">🍳 Cuisine de Tiki</div>
+        <div class="kt-sub">${hungry.length ? `⚡ ${hungry.length} créature${hungry.length > 1 ? 's ont' : ' a'} faim` : '✅ Tout le monde est en forme'} <small>(sous ${K.HUNGRY_BELOW} % d’énergie, elles frappent moins fort)</small></div></div>
       <div class="place-switch" style="display:flex;">${chips(KITCHEN_DATA_TYPES(), kt.type, 'kt-type')}</div>
-      <div class="arena-stats kt-recipe"><div>📜 <strong>Recette de Tiki</strong> pour <strong>${R.base} créatures</strong> : ${R.a} ${I.a.icon} ${I.a.name} + ${R.b} ${I.b.icon} ${I.b.name}.
-        <button class="btn btn-sm btn-ghost" data-action="market" data-do="kt-other">🎲 Autre recette</button></div></div>
-      <div class="arena-h">Combien de créatures nourrir ? <small>(un groupe n’est proposé que s’il est complet)</small></div>
+      ${pets}
+      <div class="kt-recipe"><div class="kt-recipe-h"><span>📜 Recette de Tiki</span><span class="kt-for">pour ${R.base} créatures</span><button class="btn btn-sm btn-ghost kt-dice" data-action="market" data-do="kt-other" aria-label="Autre recette">🎲 Autre</button></div>
+        <div class="kt-recipe-body"><span class="kt-chip">${I.a.icon} <b>${R.a}</b> <small>${I.a.name}</small></span><span class="kt-plus">+</span><span class="kt-chip">${I.b.icon} <b>${R.b}</b> <small>${I.b.name}</small></span></div></div>
+      <div class="kt-step-h">👥 Combien de créatures nourris-tu ?</div>
       <div class="place-switch kt-groups" style="display:flex;">${chips(K.GROUPS.map(g => [g, String(g)]), kt.n, 'kt-n', g => !GameEngine.kitchenGroupOpen(kt.type, g))}</div>
-      <div class="arena-h">Ingrédients (${String(GameEngine.kitchenUnitCost()).replace('.', ',')} ✦ pièce) <small>— un seul essai : ce qui est versé est perdu</small></div>
+      <div class="kt-step-h">🧮 Dose pour ${kt.n} créatures <small>(${String(GameEngine.kitchenUnitCost()).replace('.', ',')} ✦ la pièce · un seul essai)</small></div>
       ${stepper('a', I.a)}${stepper('b', I.b)}
       ${aid}
-      <details class="mk-note"><summary>📖 Comment calculer ?</summary>1) Compare le nombre de créatures de la recette et le nombre que tu nourris : calcule le <strong>coefficient</strong> (plus de créatures : on multiplie ; moins : on divise). 2) Applique ce même coefficient à chaque ingrédient. 🧠 En tête : coupe en dizaines et unités (ex. 7 × 34 = 7 × 30 + 7 × 4).</details>
-      <div class="arena-actions">${kt.aid ? '' : '<button class="btn btn-sm btn-ghost" data-action="market" data-do="kt-aid">💡 Aide de Tiki : le tableau</button>'}</div>
-      <div class="mk-note">Créatures ${kt.type} qui ont besoin de manger : ${targets.length ? targets.map(sp => `${SPECIES[sp.speciesId].name} ⚡${Math.round(GameEngine.specimenEnergy(sp))} %`).join(', ') : 'aucune pour le moment'}.</div>
-      <div class="arena-actions"><button class="btn ${canCook && state.shards >= cost ? 'btn-gold' : 'btn-ghost'}" ${canCook ? '' : 'disabled'} data-action="market" data-do="kt-cook">🍳 Cuisiner (−${Utils.formatNum(cost)} ✦)</button></div>
-      ${res}</div>`;
+      <details class="kt-how"><summary>📖 Comment calculer ?</summary>Compare le nombre de créatures de la recette et le nombre que tu nourris : c’est le <strong>coefficient</strong> (plus de créatures : on multiplie ; moins : on divise). Applique-le à chaque ingrédient. 🧠 En tête : coupe en dizaines et unités (7 × 34 = 7 × 30 + 7 × 4).</details>
+      <div class="kt-actions">${kt.aid ? '' : '<button class="btn btn-sm btn-ghost" data-action="market" data-do="kt-aid">💡 Aide : le tableau</button>'}
+        <button class="btn btn-lg ${canCook && state.shards >= cost ? 'btn-gold' : 'btn-ghost'}" ${canCook ? '' : 'disabled'} data-action="market" data-do="kt-cook">🍳 Cuisiner <small>−${Utils.formatNum(cost)} ✦</small></button></div>
+    </div>`;
+  },
+
+  // Résultat d'une cuisson : fenêtre animée (créatures revigorées, jauge d'énergie qui monte), calcul détaillé replié
+  showKitchenResult(r) {
+    const I = KITCHEN_DATA.INGREDIENTS[this._kt.type], perfect = r.quality >= 1;
+    const pets = (r.fedList || []).map((p, i) => `<div class="kf-pet" style="--d:${i * 0.18}s"><div class="kf-fig">${Art.species(p.speciesId, p.chromatic)}<span class="kf-spark s1">✨</span><span class="kf-spark s2">💚</span><span class="kf-spark s3">✨</span></div>
+      <div class="kf-bar"><i style="--from:${p.from}%;--to:${p.to}%;width:${p.to}%"></i></div><small>⚡ ${p.from} → <strong>${p.to} %</strong></small></div>`).join('');
+    this.openModal(`<div class="kf-box${perfect ? ' perfect' : ''}">
+      <h2>${perfect ? '🌟 Ration parfaite !' : '🍲 Bon appétit !'}</h2>
+      <p class="kf-sub">${perfect ? 'Dosage exact : énergie au maximum !' : `Dosage juste à ${Math.round(r.quality * 100)} % : énergie +${r.restore} %.`}</p>
+      <div class="kf-pets">${pets}</div>
+      <p class="kf-need">Il fallait <strong>${r.need.a} ${I.a.icon}</strong> et <strong>${r.need.b} ${I.b.icon}</strong>.</p>
+      <details class="kf-calc"><summary>📖 Voir le calcul</summary>${this._ktExplainHtml(r, I)}${['a', 'b'].map(k => this._ktTable(r.recipe, r.n, k, I[k].icon, 'full')).join('')}</details>
+      <button id="kf-ok" class="btn btn-primary" style="width:100%;margin-top:10px;">Super !</button></div>`);
+    const b = document.getElementById('kf-ok'); if (b) b.addEventListener('click', () => this.closeModal());
   },
 
   // Explication pas à pas du dosage (après la cuisson) : coefficient entre les deux groupes, puis chaque ingrédient, avec astuces de tête
@@ -90,7 +101,8 @@ Object.assign(UI, {
     else if (d.do === 'kt-cook') {
       const n = kt.n;
       kt.result = GameEngine.kitchenCook(kt.type, n, kt.a, kt.b, kt.rid, { given: kt.given, aid: kt.aid });
-      if (kt.result.ok) { kt.result.n = n; AudioFX.play('correct'); this._ktReset(); }
+      if (kt.result.ok) { kt.result.n = n; AudioFX.play('correct'); this._ktReset(); const res = kt.result; kt.result = null; this.renderMarket(); this.showKitchenResult(res); return; }
+      if (kt.result && !kt.result.ok) { this.showToast(kt.result.msg, 'cyan'); kt.result = null; }
     }
     this.renderMarket();
   }

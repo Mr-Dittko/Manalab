@@ -73,7 +73,7 @@ const TIPS = {
   },
   guardian: {
     title: '👑 Les boss de biome',
-    text: 'Chaque biome a son boss : 3 défis chronométrés d’affilée. Il faut découvrir des espèces du biome, beaucoup de bonnes réponses et un bon taux de réussite. Chaque victoire donne un germe, puis il faut tracer la route sur la carte (échelle, vitesse, temps) pour ouvrir le nouveau lieu. Avec les 3 germes, la route de la Caldeira se trace !'
+    text: '1) Prépare-toi : découvre des espèces du biome, réponds juste (les victoires d’Arène comptent) et garde un bon taux de réussite. 2) Combat : ton équipe de 3 affronte un boss énorme. Le Plan 🧮 donne un bonus de dégâts, le point faible 🎯 un coup critique, et son attaque spéciale est annoncée : Pare ou Esquive. À mi-vie, il entre en rage ! 3) Victoire : un germe, puis trace la route sur la carte (échelle, vitesse, temps). Avec les 3 germes, la Caldeira s’ouvre.'
   },
   fightStats: {
     title: '⚡ Vitesse, défense et niveau',

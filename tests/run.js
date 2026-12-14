@@ -2112,6 +2112,14 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     for (const d of [2, 4, 5, 10, 20, 25, 50]) for (let n = 1; n < d; n++) if (!end(U.mentalToPct(n, d), n * 100 / d + ' %')) ok = false;
     for (const p of [10, 20, 30, 40, 50, 60]) for (const part of [6, 12, 18, 24, 30]) { const t = U.mentalWhole(p, part); if (t && !t.includes(String(part * 100 / p))) ok = false; }
     return ok && U.mentalMean2(12, 20).includes('16') && U.mentalAdd(37, 28).includes('65') && U.mentalComp(65).includes('35'); })());
+  check('Cuisine : résultat en fenêtre animée (créatures nourries, énergie avant → après), calcul replié, écran principal compact', (() => {
+    const U = T.UI, st = T.state(), id = 'tupa_corail'; Object.assign(st, T.createDefaultState()); st.teacherMode = true; st.shards = 1e6; G.createSpecimen(id, false); G.createSpecimen(id, false);
+    Object.values(st.specimens).forEach(sp => G.setSpecimenEnergy(sp, 20));
+    const R = T.CONFIG.KITCHEN.RECIPES.Faune.find((r, i) => G.kitchenFits(r, 2)), need = G.kitchenNeeds(R, 2), rid = T.CONFIG.KITCHEN.RECIPES.Faune.indexOf(R);
+    const res = G.kitchenCook('Faune', 2, need.a, need.b, rid);
+    let html = ''; const old = U.openModal; U.openModal = h => { html = h; }; U._kt.type = 'Faune'; U.showKitchenResult({ ...res, n: 2 }); U.openModal = old;
+    const main = U.kitchenHtml();
+    return res.ok && res.fedList.length === 2 && res.fedList[0].to > res.fedList[0].from && /Ration parfaite/.test(html) && /kf-pet/.test(html) && /<details class="kf-calc">/.test(html) && !/Il fallait/.test(main) && /kt-recipe/.test(main) && /kt-groups/.test(main); })());
   check('Techniques ennemies : au lieu d\'attaquer (selon la difficulté), jamais contre un boss, effets sur toi (brûlure, étourdissement qui te fait passer ton tour)', (() => {
     const mkF = (n, extra = {}) => ({ name: n, type: 'Faune', level: 3, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: [], fx: [], healUsed: 0, charge: 0, specialUsed: false, ...extra });
     const mk = (foeExtra = {}, diff = 'hard') => ({ boss: null, team: [mkF('a', { speed: 20 })], foes: [mkF('e', { techs: ['burn', 'stun'], ...foeExtra })], front: 0, foeFront: 0, fought: [], diff, bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });

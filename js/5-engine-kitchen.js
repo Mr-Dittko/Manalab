@@ -66,13 +66,15 @@ Object.assign(GameEngine, {
     if (state.shards < paid) return { ok: false, msg: `Il te faut ${Utils.formatNum(paid)} ✦ pour ces ingrédients.` };
     const quality = this.kitchenQuality(recipe, n, a, b), restore = Math.round(K.MIN_RESTORE + (100 - K.MIN_RESTORE) * quality);
     state.shards -= paid;
+    const fedList = targets.map(sp => ({ speciesId: sp.speciesId, chromatic: !!sp.chromatic, from: Math.round(this.specimenEnergy(sp)) }));
     for (const sp of targets) this.setSpecimenEnergy(sp, this.specimenEnergy(sp) + restore);
+    targets.forEach((sp, i) => { fedList[i].to = Math.round(this.specimenEnergy(sp)); });
     // Le dosage est un vrai calcul de proportionnalité : il compte pour l'étoile d'or du Carnet (sauf avec l'aide du tableau)
     if (!opts.aid) {
       const sc = MethodKit.rate(recipe.base, recipe[opts.given === 'a' ? 'b' : 'a'], n, '', '');
       if (sc) this.recordMethodResult({ method: 'propor', schema: sc }, quality >= 1);
     }
     this.emit('stateChanged', { areas: ['hud', 'market', 'arena', 'map'] });
-    return { ok: true, paid, quality, restore, fed: targets.map(sp => SPECIES[sp.speciesId].name), need: this.kitchenNeeds(recipe, n), recipe };
+    return { ok: true, paid, quality, restore, fed: targets.map(sp => SPECIES[sp.speciesId].name), fedList, need: this.kitchenNeeds(recipe, n), recipe };
   }
 });
