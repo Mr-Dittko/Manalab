@@ -41,15 +41,16 @@ Object.assign(UI, {
       document.getElementById('end-next').addEventListener('click', () => this.showEndingChoice());
   },
 
-  showEndingChoice() {
+  showEndingChoice(change = false) {
     const cards = Object.entries(ENDINGS.choices).map(([k, c]) => `
-      <button class="ending-choice" data-choice="${k}"><span>${c.icon}</span><div><strong>${c.label}</strong><small>${c.desc}</small></div></button>`).join('');
+      <button class="ending-choice ${change && state.ending.choice === k ? 'current' : ''}" data-choice="${k}"><span>${c.icon}</span><div><strong>${c.label}</strong><small>${c.desc}</small></div></button>`).join('');
     this._endingBox(`
       <h2>L’avenir du Mana</h2>
-      <p class="help-sub">Les deux choix sont bons : il n’y a pas de mauvaise réponse. Que décides-tu ?</p>
-      <div class="ending-choices">${cards}</div>`);
+      <p class="help-sub">Faire confiance aux enseignants de l’espace, ou rester prudent ? Les deux choix sont bons : il n’y a pas de mauvaise réponse.${change ? ' Tu peux changer d’avis : ton choix actuel est marqué ✓.' : ' Que décides-tu ?'}</p>
+      <div class="ending-choices">${cards}</div>${change ? '<button id="end-cancel" class="btn btn-ghost" style="width:100%;margin-top:8px;">Garder ma décision</button>' : ''}`);
+    const cancel = document.getElementById('end-cancel'); if (cancel) cancel.addEventListener('click', () => this.showEpilogue(false));
     document.querySelectorAll('#modal-box [data-choice]').forEach(b => b.addEventListener('click', () => {
-      GameEngine.chooseEnding(b.dataset.choice);
+      GameEngine.chooseEnding(b.dataset.choice, change);
       Storage.save();
       this.markDirty(['hud', 'nav', 'map', 'journal']);
       this.closeModal();
@@ -62,7 +63,8 @@ Object.assign(UI, {
     const secretOk = GameEngine.secretUnlocked();
     const secretBtn = e.secret ? '<button id="end-secret" class="btn btn-ghost" style="width:100%;">📡 Relire la réponse aux expéditeurs</button>'
       : secretOk ? '<button id="end-secret" class="btn btn-gold" style="width:100%;">📡 Un message mystérieux : y répondre</button>'
-      : '<p class="help-sub" style="font-size:0.78rem;">🔒 Une autre fin se cache peut-être… Les expéditeurs écoutent ceux qui ont tout observé : complète le ManaDex de chaque biome.</p>';
+      : e.choice === 'return' ? '<p class="help-sub" style="font-size:0.78rem;">🔒 Une autre fin se cache peut-être… Les enseignants de l’espace répondent à ceux qui leur font confiance et ont tout observé : complète le ManaDex de chaque biome.</p>'
+      : '<p class="help-sub" style="font-size:0.78rem;">🔒 Une autre fin existe, mais les enseignants de l’espace ne répondent qu’à ceux qui leur font confiance : rends le Mana à l’île (bouton « Changer ma décision ») puis complète le ManaDex.</p>';
     this._endingBox(`
       ${fresh ? '<span class="chromatic-badge">🌺 FIN DE L’HISTOIRE</span>' : ''}
       ${fresh && Story.heroName() ? `<p class="help-sub">Bravo ${Story.heroName()} !</p>` : ''}
@@ -73,11 +75,13 @@ Object.assign(UI, {
       <div class="story-actions">
         <button id="end-replay" class="btn btn-ghost">🎬 Revoir la fin</button>
         <button id="end-credits" class="btn btn-ghost">📜 Ton parcours</button>
+        <button id="end-change" class="btn btn-ghost">🔁 Changer ma décision</button>
         <button id="end-journal" class="btn btn-ghost">📖 Journal</button>
         <button id="end-close" class="btn btn-primary">Continuer</button>
       </div>`);
     document.getElementById('end-close').addEventListener('click', () => { this.closeModal(); this.renderDirty(); });
     document.getElementById('end-replay').addEventListener('click', () => this.cineEnd(e.choice, () => {}));
+    document.getElementById('end-change').addEventListener('click', () => this.showEndingChoice(true));
     document.getElementById('end-credits').addEventListener('click', () => this.showEndCredits(e.choice, () => {}));
     document.getElementById('end-journal').addEventListener('click', () => { this.closeModal(); this.goToTab('journal'); });
     const sb = document.getElementById('end-secret');

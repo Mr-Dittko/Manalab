@@ -251,7 +251,7 @@ Object.assign(GameEngine, {
       const top = Object.values(state.specimens).filter(s => (s.stars || 1) >= 3).length;
       if (top < 3) return { text: `Défi de maître : monte 3 créatures à ★★★ (${top}/3) en les fusionnant.`, tab: 'fusion' };
       const all = SPECIES_LIST.length, got = this.getDiscoveredCount();
-      if (got < all) return { text: `Défi de maître : complète le ManaDex (${got}/${all} espèces).`, tab: 'incubator' };
+      if (got < all) return { text: `Défi de maître : complète le ManaDex (${got}/${all} espèces).${state.ending.choice === 'return' ? ' Les enseignants de l’espace écoutent ceux qui leur font confiance…' : ''}`, tab: 'incubator' };
     }
     return null;
   },

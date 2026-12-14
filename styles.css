@@ -1973,3 +1973,6 @@ button.locked::after {
 @keyframes kf-up { 0% { opacity: 0; transform: translateY(60px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
 @keyframes kf-fill { from { width: var(--from); } to { width: var(--to); } }
 @media (prefers-reduced-motion: reduce) { .kf-pet, .kf-fig, .kf-spark, .kf-bar i { animation: none !important; } .kf-spark { display: none; } }
+.ending-choice.current { border-color: var(--accent-amber); box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35); }
+.ending-choice.current::after { content: '✓'; position: absolute; right: 14px; color: var(--accent-amber); font-weight: 800; }
+.ending-choice { position: relative; }

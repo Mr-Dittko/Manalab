@@ -433,6 +433,11 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   check('Météorite : décodage OK', G.decodeMeteor() === true && st.meteor.done === true);
   check('Fin A : mission « plante » puis plantation', /plante/i.test(G.getMission().text) && G.plantGerms() === true && G.plantGerms() === false);
   check('Fin B : choix impossible hors liste, possible une fois', G.chooseEnding('nimporte') === false && G.chooseEnding('return') === true && G.chooseEnding('keep') === false && st.ending.choice === 'return');
+  check('Fin B : on peut revenir sur sa décision ; la fin cachée exige « Rendre » + ManaDex complet (jamais avec « Garder »)', (() => {
+    const e = st.ending, sec = e.secret; e.secret = false;
+    let ok = G.chooseEnding('keep') === false && G.chooseEnding('keep', true) === true && e.choice === 'keep' && G.secretUnlocked() === false;
+    const mis = G.getMission(); ok = ok && !/message mystérieux/.test(mis ? mis.text : '');
+    ok = ok && G.chooseEnding('return', true) === true && e.choice === 'return' && G.secretUnlocked() === true; e.secret = sec; return ok; })());
   check('Fin C : débloquée par le ManaDex complet, puis mission', G.secretUnlocked() === true && /message/i.test(G.getMission().text));
   check('Fin C : accomplie une seule fois, puis plus de mission de fin (place aux défis de maître)', G.completeSecret() === true && G.completeSecret() === false && /Défi de maître/.test(G.getMission().text));
   const ms = T.UI.questMilestones();
@@ -2129,6 +2134,11 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     ok = ok && /cinePlant\(/.test(end) && /cineEnd\(b\.dataset\.choice/.test(end) && /showEndCredits\(/.test(end) && /cineSecret\(/.test(end) && /cineGuardianCalm\(/.test(bf) && /f\.biome === 'final' && r\.first/.test(bf);
     ok = ok && /Revoir la fin/.test(end) && /openEndingsReplay/.test(src('js/8-ui-journal.js')) && typeof U.openEndingsReplay === 'function' && /prefers-reduced-motion/.test(src('cinematic.css')) && /cinematic\.css/.test(src('sw.js'));
     return ok; })());
+  check('Récit : plus de contradiction (le Mana n’est pas « un danger »), écosystèmes perturbés annoncés, enseignants de l’espace, confiance vs prudence', (() => {
+    const f = id => T.STORY.fragments.find(x => x.id === id).text, intro = T.STORY.intro.map(x => x.text).join(' ');
+    return !/cesse d’être un danger|aucune menace/.test(T.STORY.fragments.map(x => typeof x.text === 'string' ? x.text : '').join(' '))
+      && /écosystèmes/.test(intro) && /dérègle/.test(f('prologue') + intro) && /enseignants/.test(f('meteor_final')) && /confiance/.test(f('end_return')) && /prudence/.test(f('end_keep'))
+      && /onfiance/.test(T.ENDINGS.choices.return.desc) && /Prudence/.test(T.ENDINGS.choices.keep.desc); })());
   check('Techniques ennemies : au lieu d\'attaquer (selon la difficulté), jamais contre un boss, effets sur toi (brûlure, étourdissement qui te fait passer ton tour)', (() => {
     const mkF = (n, extra = {}) => ({ name: n, type: 'Faune', level: 3, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: [], fx: [], healUsed: 0, charge: 0, specialUsed: false, ...extra });
     const mk = (foeExtra = {}, diff = 'hard') => ({ boss: null, team: [mkF('a', { speed: 20 })], foes: [mkF('e', { techs: ['burn', 'stun'], ...foeExtra })], front: 0, foeFront: 0, fought: [], diff, bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });

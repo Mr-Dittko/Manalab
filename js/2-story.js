@@ -11,9 +11,9 @@ const STORY = {
     { title: 'La Pierre qui chante', scene: 'meteor',
       text: 'Une étoile filante s’est écrasée dans la caldeira de Mou’a Ora, un ancien volcan effondré sur lui-même. Depuis, une Pierre chante la nuit : un message que personne ne sait lire.' },
     { title: 'Le Mana et les créatures', scene: 'creatures',
-      text: 'Une poussière bleue, le Mana, s’échappe de la Pierre. Partout, des créatures mutantes naissent d’œufs. Le ManaLab t’appelle pour les étudier.' },
+      text: 'Une poussière bleue, le Mana, s’échappe de la Pierre. Il dérègle les écosystèmes : des créatures mutantes naissent d’œufs. Le ManaLab t’appelle pour les observer.' },
     { title: 'Ta mission', scene: 'lab',
-      text: 'Un Gardien veille sur la Pierre, troublé par le Mana. Apaise-le pour déchiffrer ses mystères : élève des créatures, étudie leurs probabilités et forme ta meilleure équipe.' }
+      text: 'Un Gardien veille sur la Pierre, troublé par le Mana. Apaise-le pour déchiffrer le message de la Pierre et aider l’île à retrouver son équilibre : élève des créatures et forme ta meilleure équipe.' }
   ],
 
 
@@ -37,13 +37,13 @@ const STORY = {
   // Pages du Journal : se débloquent avec la progression. test(state) -> bool
   fragments: [
     { id: 'prologue', chapter: 'start', title: 'Mou’a Ora, minuit', hint: '',
-      text: 'Minuit. Une étoile filante traverse le ciel de Fenua : sa traînée de feu se sépare en plusieurs points lumineux, que les habitants prennent pour un feu d’artifice. Puis le silence. Au matin, la roche de la caldeira est analysée : ni radioactive, ni dangereuse. Pourtant, le sol vibre légèrement, comme un cœur qui bat.',
+      text: 'Minuit. Une étoile filante traverse le ciel de Fenua : sa traînée de feu se sépare en plusieurs points lumineux, que les habitants prennent pour un feu d’artifice. Puis le silence. Au matin, la roche de la caldeira est analysée : ni radioactive, ni dangereuse. Pourtant, le sol vibre légèrement, comme un cœur qui bat. Et déjà, l’île se dérègle : des récifs pâlissent, des plantes poussent trop vite, des animaux quittent leur territoire.',
       test: () => true },
     { id: 'first_egg', chapter: 'start', title: 'Premier échantillon', hint: 'Fais éclore ton premier œuf',
       text: 'Ton premier œuf s’est ouvert : une mutation ! Note bien le résultat, mais une seule observation ne prouve rien. Il faudra en faire des dizaines.',
       test: s => s.stats.eggsHatched >= 1 },
     { id: 'stone_sings', chapter: 'start', title: 'La Pierre qui chante', hint: 'Fais éclore 2 œufs',
-      text: 'Pendant des semaines, rien. Seulement un son grave et régulier, que l’on entend la nuit près de la caldeira. Les habitants l’appellent la Pierre qui chante.',
+      text: 'Pendant des semaines, rien. Seulement un son grave et régulier, que l’on entend la nuit près de la caldeira. Les habitants l’appellent la Pierre qui chante. Pendant ce temps, l’équilibre de l’île vacille : récifs, forêts et plaines ne se répondent plus comme avant.',
       test: s => s.stats.eggsHatched >= 2 },
     { id: 'blue_dust', chapter: 'start', title: 'La poussière bleue', hint: 'Fais éclore 4 œufs',
       text: 'Puis une poussière bleue, le Mana, s’est mise à s’échapper de la Pierre. Partout où elle se pose, les coraux, les fleurs et les animaux brillent… et mutent. Mais dans le lagon, la forêt et la plaine, les mutations sont bien plus fortes. Pourquoi ?',
@@ -97,7 +97,7 @@ const STORY = {
       text: 'Le Gardien Alpha n’était pas un ennemi : c’est une pieuvre ancienne qui vivait dans la caldeira de Mou’a Ora, là où la mer entre dans le lac. Quand la Pierre s’est posée tout près d’elle, son Mana concentré l’a touchée la première et la plus fort : ses longs tentacules ont grandi à travers les trois biomes, la mer, la forêt et la plaine, et elle est restée auprès de la Pierre pour la protéger. Elle voulait être sûre que tu avais compris les calculs, les pourcentages, les probabilités et les statistiques. Elle reconnaît ta maîtrise et s’écarte de la Pierre.',
       test: s => !!s.guardianDefeated },
     { id: 'meteor_final', chapter: 'volcano', title: 'Le message de la Pierre', hint: 'Décode le message de la Pierre',
-      text: 'Tu décodes le signal : trois battements courts, un long… trois germes et une capsule. « Nous avons envoyé un germe de vie, en trois parties : la mer, la forêt et la plaine. Seule, aucune ne peut grandir. Réunies avec la capsule, elles feront naître un écosystème stable. Ceux qui les ont observées et respectées décideront de leur avenir. » La Pierre est cette capsule, vide mais encore pleine de Mana : son carburant. Tes trois germes brillent : il est temps de les planter.',
+      text: 'Tu décodes le signal : trois battements courts, un long… trois germes et une capsule. « Nous sommes des enseignants venus d’ailleurs. Nous avons envoyé un germe de vie, en trois parties : la mer, la forêt et la plaine. L’arrivée de la Pierre a troublé les écosystèmes de Fenua : c’est une épreuve. Seule, aucune partie ne peut grandir. Réunies avec la capsule, elles rétabliront l’équilibre. Ceux qui les ont observées et respectées décideront de la suite. » La Pierre est cette capsule, vide mais encore pleine de Mana : son carburant. Tes trois germes brillent : il est temps de les planter.',
       test: s => !!(s.meteor && s.meteor.done) },
     { id: 'treasure_clue', chapter: 'treasure', title: 'Un éclat de l’étoile', hint: 'Continue d’explorer l’île : un message de la Pierre se prépare…',
       text: s => s.treasure && s.treasure.cur
@@ -114,22 +114,22 @@ const STORY = {
       text: 'Le troisième éclat pulse comme un cœur. Au labo, les trois cristaux s’alignent d’eux-mêmes, pointe contre pointe, et dessinent un arc de lumière. Conclusion : l’étoile filante était un seul grand cristal, et chaque éclat en garde la mémoire. Les distances de ses indices étaient données en kilomètres : pour retrouver un éclat, il fallait passer des kilomètres aux carreaux avec l’échelle. Il en reste un, le plus loin, près de la caldeira.',
       test: s => !!(s.treasure && s.treasure.found.includes('t3')) },
     { id: 'treasure_t4', chapter: 'treasure', title: 'L’étoile est reformée', hint: 'Trouve le dernier éclat',
-      text: 'Le dernier éclat rejoint les trois autres : l’étoile est entière, et elle brille d’une lumière douce. Le labo conclut que ses cristaux ne portaient aucune menace, seulement un souvenir de voyage, et que tu l’as reconstitué en comptant, en mesurant et en te repérant, même autour d’une origine qu’on déplace : de l’autre côté du zéro, les nombres deviennent négatifs. Le labo t’inscrit ce titre : Chasseur de trésors.',
+      text: 'Le dernier éclat rejoint les trois autres : l’étoile est entière, et elle brille d’une lumière douce. Le labo conclut que ses cristaux n’étaient pas dangereux en eux-mêmes, seulement un souvenir de voyage, et que tu l’as reconstitué en comptant, en mesurant et en te repérant, même autour d’une origine qu’on déplace : de l’autre côté du zéro, les nombres deviennent négatifs. Le labo t’inscrit ce titre : Chasseur de trésors.',
       test: s => !!(s.treasure && s.treasure.found.includes('t4')) },
     { id: 'egg_pi', chapter: 'treasure', title: 'Le secret du cercle', hint: 'Une case de la grille cache un secret…',
       text: 'Tu as trouvé la case secrète ! Tiki l’explique : mesure le tour d’un cercle, puis sa largeur. Le tour fait toujours un peu plus de 3 fois la largeur, quelle que soit la taille du cercle : 3,14159… C’est le nombre π, et il ne finit jamais. Les cristaux ont dû le graver ici pour les curieux qui lisent les marges.',
       test: s => !!(s.treasure && s.treasure.egg) },
     { id: 'end_planted', chapter: 'end', title: 'Les trois germes', hint: 'Plante les trois germes',
-      text: 'Le germe de corail, la graine d’Ora et la graine des vents s’enfoncent dans la caldeira, auprès de la capsule. Une onde bleue parcourt l’île : les récifs, la forêt et la plaine s’équilibrent, chacun nourrissant les autres. Le Mana cesse d’être un danger : l’écosystème de Fenua est stable.',
+      text: 'Le germe de corail, la graine d’Ora et la graine des vents s’enfoncent dans la caldeira, auprès de la capsule. Une onde bleue parcourt l’île : les récifs, la forêt et la plaine retrouvent leur équilibre, chacun nourrissant les autres. L’épreuve des enseignants de l’espace est réussie : l’écosystème de Fenua est stable. Reste à décider ce que deviendra le Mana de la capsule.',
       test: s => !!(s.ending && s.ending.planted) },
     { id: 'end_keep', chapter: 'end', title: 'Chercheur de Fenua', hint: 'Choisis l’avenir du Mana',
-      text: 'Tu décides de garder au ManaLab le Mana de la capsule. Sous ta direction, le labo étudie la vie, mesure, compte et compare. Chaque nouvelle espèce enrichit le ManaDex. Tu es désormais chercheur permanent de Fenua.',
+      text: 'Tu décides de garder le Mana de la capsule au ManaLab. Les enseignants de l’espace ont tenu parole, mais la prudence est aussi une forme de respect : si l’équilibre vacille un jour, le labo sera prêt. Il étudie la vie, mesure, compte et compare. Chaque nouvelle espèce enrichit le ManaDex. Tu es désormais chercheur permanent de Fenua, et gardien vigilant.',
       test: s => !!(s.ending && s.ending.choice === 'keep') },
     { id: 'end_return', chapter: 'end', title: 'Le Mana retourne à l’île', hint: 'Choisis l’avenir du Mana',
-      text: 'Tu décides de rendre à l’île le Mana de la capsule. Il se disperse dans la terre et la mer, et la vie de Fenua poursuit seule son chemin. Le labo ne garde que ses carnets : les tiens sont pleins de découvertes.',
+      text: 'Tu fais confiance aux enseignants de l’espace : l’épreuve est réussie, l’île n’a plus besoin d’aide. Tu rends à la terre et à la mer le Mana de la capsule. Il se disperse, et la vie de Fenua poursuit seule son chemin, en équilibre. Le labo ne garde que ses carnets : les tiens sont pleins de découvertes.',
       test: s => !!(s.ending && s.ending.choice === 'return') },
     { id: 'end_secret', chapter: 'end', title: 'Réponse aux expéditeurs', hint: 'Une fin cachée t’attend…',
-      text: 'Avec le dernier Mana de la capsule, tu renvoies un message codé en probabilités : « Germe reçu. Vie stable. Merci. » Un long silence, puis la Pierre répond d’une seule pulsation douce : un point, un trait, un point. Quelque part, très loin, on a compris que le hasard bien utilisé peut aussi dire bonjour.',
+      text: 'Avec le dernier Mana de la capsule, tu renvoies un message codé en probabilités : « Germe reçu. Vie stable. Merci de nous avoir fait confiance. » Un long silence, puis la Pierre répond d’une seule pulsation douce : un point, un trait, un point. Quelque part, très loin, on a compris que le hasard bien utilisé peut aussi dire bonjour.',
       test: s => !!(s.ending && s.ending.secret) }
   ],
 

@@ -171,18 +171,19 @@ Object.assign(GameEngine, {
     return true;
   },
 
-  chooseEnding(choice) {
-    if (!(state.ending.planted || state.teacherMode) || state.ending.choice || !ENDINGS.choices[choice]) return false;
+  // change = true : on revient sur sa décision (Journal / épilogue). La fin cachée déjà accomplie reste acquise.
+  chooseEnding(choice, change = false) {
+    if (!(state.ending.planted || state.teacherMode) || (state.ending.choice && !change) || !ENDINGS.choices[choice]) return false;
     state.ending.choice = choice;
     this.emit('stateChanged', { areas: ['hud', 'nav', 'journal', 'map'] });
     return true;
   },
 
-  // Fin cachée : ManaDex complet (toutes les espèces) après la fin principale (ou mode enseignant)
+  // Fin cachée : on a fait confiance aux enseignants de l'espace (choix « Rendre le Mana à l'île ») ET le ManaDex est complet (ou mode enseignant)
   secretUnlocked() {
     if (state.ending.secret) return true;
     const dex = SPECIES_LIST.every(s => state.manadex[s.id] && state.manadex[s.id].discovered);
-    return state.teacherMode || (dex && !!state.ending.choice);
+    return state.teacherMode || (dex && state.ending.choice === 'return');
   },
 
   completeSecret() {

@@ -46,9 +46,9 @@ const ENDINGS = {
   finalBoss: { id: 'guardian', name: 'Gardien Alpha', short: 'le Gardien Alpha' },
   choices: {
     keep: { icon: '🔬', label: 'Garder le Mana au ManaLab',
-      desc: 'Le laboratoire étudiera le Mana pour comprendre la vie. Tu deviens chercheur permanent de Fenua.' },
+      desc: 'Prudence : le labo garde le Mana pour continuer à l’étudier, au cas où l’équilibre vacillerait. Tu deviens chercheur permanent de Fenua.' },
     return: { icon: '🌺', label: 'Rendre le Mana à l’île',
-      desc: 'Le Mana retourne à la terre et à la mer. L’île guérira seule, et le labo ne gardera que ses carnets.' }
+      desc: 'Confiance : tu crois les enseignants de l’espace, l’épreuve est réussie et l’île se gérera seule. Le labo ne garde que ses carnets.' }
   },
   secret: { icon: '📡', title: 'Un message pour les expéditeurs' }
 };

@@ -104,7 +104,7 @@ Object.assign(UI, {
     const layers = `<div class="ck-dusk"></div><div class="ck-glow"></div>
       <div class="ck-crystals"><i>💎</i><i>🔷</i><i>💠</i><i>💎</i></div><div class="ck-pets">${pets}</div>
       <div class="ck-book"><div class="ck-book-t">📖 Carnet de terrain</div><div class="ck-book-n">${name}, chercheur de Fenua</div>
-        <div class="ck-line l1">🥚 ${S.eggs} œufs éclos</div><div class="ck-line l2">🦎 ${S.species} / ${S.speciesTotal} espèces observées</div><div class="ck-line l3">👑 3 gardiens apaisés, 1 île sauvée</div></div>`;
+        <div class="ck-line l1">🥚 ${S.eggs} œufs éclos</div><div class="ck-line l2">🦎 ${S.species} / ${S.speciesTotal} espèces observées</div><div class="ck-line l3">👑 3 gardiens apaisés, un équilibre à surveiller</div></div>`;
     return this.cine({ cls: 'cine-keep', bg: this._cineBg('labo_crepuscule', 'img/fusion/fusion_labo.webp'), layers, lock: 2000, total: 15000,
       steps: [
         [0, a => { a.say('Le soir tombe sur le ManaLab…'); }],
@@ -112,7 +112,7 @@ Object.assign(UI, {
         [4200, a => { a.say('Les cristaux de Mana continuent de briller.'); a.cls('crystals'); a.sparks(14, ['✨', '💠'], { x: [15, 85], y: [30, 70] }); }],
         [6600, a => { a.say('Tes créatures veillent sur l’établi.'); a.cls('pets'); }],
         [9000, a => { a.say('Tu ouvres ton carnet. Il reste tant à découvrir.'); a.cls('book'); a.snd('cine_grow'); }],
-        [12300, a => { a.say('🔬 Chercheur permanent de Fenua.'); a.cls('title'); a.flash(); a.snd('cine_calm'); }]
+        [12300, a => { a.say('🔬 Chercheur et gardien vigilant de Fenua.'); a.cls('title'); a.flash(); a.snd('cine_calm'); }]
       ] }, onEnd);
   },
 
@@ -124,13 +124,13 @@ Object.assign(UI, {
       <div class="cr-book">📖<small>Le labo ne garde que ses carnets.</small></div>`;
     return this.cine({ cls: 'cine-return', bg: this._cineBg('ile_revit', 'img/carte/carte_ile.webp'), layers, lock: 2000, total: 15000,
       steps: [
-        [0, a => { a.say('Le Mana quitte les cristaux, doucement.'); a.cls('orbs'); a.snd('cine_chime'); }],
+        [0, a => { a.say('Tu fais confiance : le Mana quitte les cristaux.'); a.cls('orbs'); a.snd('cine_chime'); }],
         [2500, a => { a.say('Il retourne à la mer…'); a.cls('b0'); a.sparks(10, ['🌊', '✨'], { x: [10, 40], y: [55, 85] }); }],
         [4600, a => { a.say('…à la forêt…'); a.cls('b1'); a.sparks(10, ['🍃', '✨'], { x: [35, 65], y: [40, 75] }); }],
         [6700, a => { a.say('…et aux plaines.'); a.cls('b2'); a.sparks(10, ['🌾', '✨'], { x: [60, 90], y: [50, 85] }); }],
         [8600, a => { a.say('L’île reprend toutes ses couleurs.'); a.cls('alive'); a.flash(); a.snd('cine_grow'); }],
         [10500, a => { a.say('Ses créatures courent, libres et heureuses.'); a.cls('pets'); }],
-        [12800, a => { a.say('🌺 L’île guérit seule.'); a.cls('title'); a.snd('cine_calm'); }]
+        [12800, a => { a.say('🌺 L’île s’équilibre seule.'); a.cls('title'); a.snd('cine_calm'); }]
       ] }, onEnd);
   },
 
@@ -141,7 +141,7 @@ Object.assign(UI, {
       <div class="cs-reply"><i></i><i></i><i></i><span>📡</span></div>`;
     return this.cine({ cls: 'cine-secret', bg: this._cineBg('ciel_expediteurs', 'img/intro/intro_meteor.webp'), layers, lock: 2000, total: 13000,
       steps: [
-        [0, a => { a.say('La nuit est claire. Les expéditeurs écoutent.'); }],
+        [0, a => { a.say('La nuit est claire. Les enseignants de l’espace écoutent.'); }],
         [1800, a => { a.say('Ton message part, codé en probabilités…'); a.cls('code'); a.snd('cine_chime'); }],
         [5200, a => { a.say('Il traverse le ciel étoilé.'); a.cls('fly'); }],
         [7500, a => { a.say('…un signal répond.'); a.cls('reply'); a.flash(); a.snd('cine_grow'); }],
@@ -158,6 +158,7 @@ Object.assign(UI, {
       [e.choice === 'keep' || t, '🔬', 'Fin : garder le Mana au ManaLab', () => this.cineEnd('keep', none)],
       [e.choice === 'return' || t, '🌺', 'Fin : rendre le Mana à l’île', () => this.cineEnd('return', none)],
       [e.secret || t, '📡', 'Fin cachée : la réponse aux expéditeurs', () => this.cineSecret(none)],
+      [(e.planted && e.choice) || t, '🔁', 'Changer ma décision (garder / rendre le Mana)', () => { this.closeModal(); this.showEndingChoice(true); }],
       [e.choice || t, '📜', 'Ton parcours (générique)', () => this.showEndCredits(e.choice || 'keep', none)]
     ].filter(x => x[0]);
     this.openModal(`<div class="help-box"><h2>🎬 Revoir les fins</h2><p class="help-sub">Les scènes que tu as débloquées. Toucher l’écran pendant une scène la passe.</p>
