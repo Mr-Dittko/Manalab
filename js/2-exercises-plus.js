@@ -49,7 +49,7 @@
   // ---------------- STATISTIQUES (Plaine) ----------------
   add('easy', { grade: 1, cat: 'stats', make(g) {
     const m = g._randInt(8, 30), a = g._randInt(m - 6, m + 6), b = g._randInt(m - 6, m + 6), c = 3 * m - a - b;
-    return { prompt: `Nids comptés sur 3 îlots : ${a}, ${b} et ${c}. Quelle est la moyenne ?`, val: m, explain: `Somme = ${a + b + c}, puis ${a + b + c} ÷ 3 = ${m}.`, deltas: [-3, -2, -1, 1, 2, 3], schema: MethodKit.mean([a, b, c]) };
+    return { prompt: `Nids comptés sur 3 îlots : ${a}, ${b} et ${c}. Quelle est la moyenne ?`, val: m, explain: `Somme = ${a + b + c}, puis ${a + b + c} ÷ 3 = ${m}.${Utils.mentalDiv(a + b + c, 3)}`, deltas: [-3, -2, -1, 1, 2, 3], schema: MethodKit.mean([a, b, c]) };
   } });
   add('easy', { grade: 1, cat: 'stats', make(g) {
     const v = uniq(g, 5, 12, 60), mx = Math.max(...v), mn = Math.min(...v);
@@ -62,7 +62,7 @@
   add('medium', { grade: 2, cat: 'stats', make(g) {
     const m = g._randInt(10, 40), vals = [g._randInt(m - 8, m + 8), g._randInt(m - 8, m + 8), g._randInt(m - 8, m + 8)];
     vals.push(4 * m - vals.reduce((x, y) => x + y, 0));
-    return { prompt: `Températures relevées (°C) : ${vals.join(', ')}. Quelle est la moyenne ?`, val: m, explain: `Somme = ${4 * m}, puis ${4 * m} ÷ 4 = ${m}.`, deltas: [-4, -2, -1, 1, 2, 4], schema: MethodKit.mean(vals) };
+    return { prompt: `Températures relevées (°C) : ${vals.join(', ')}. Quelle est la moyenne ?`, val: m, explain: `Somme = ${4 * m}, puis ${4 * m} ÷ 4 = ${m}.${Utils.mentalDiv(4 * m, 4)}`, deltas: [-4, -2, -1, 1, 2, 4], schema: MethodKit.mean(vals) };
   } });
   add('medium', { grade: 2, cat: 'stats', make(g) {
     const [n, k] = g._pick([[20, 9], [20, 13], [25, 7], [25, 18], [50, 21], [40, 22], [50, 33]]), val = (k * 100) / n;
@@ -89,11 +89,11 @@
   add('easy', { grade: 1, cat: 'propor', make(g) {
     const a = g._randInt(2, 5), u = g._randInt(3, 9), b = g._randInt(6, 12);
     const thing = g._pick(['crabes', 'fleurs', 'oiseaux']);
-    return { prompt: `${a} ${thing} produisent ${a * u} Éclats. Combien en produisent ${b} ?`, val: b * u, explain: `Chaque ${thing.slice(0, -1)} produit ${a * u} ÷ ${a} = ${u} Éclats, donc ${b} × ${u} = ${b * u}.`, deltas: [-u, u, -5, 5, -10, 10], schema: MethodKit.rate(a, a * u, b, thing, 'Éclats') };
+    return { prompt: `${a} ${thing} produisent ${a * u} Éclats. Combien en produisent ${b} ?`, val: b * u, explain: `Chaque ${thing.slice(0, -1)} produit ${a * u} ÷ ${a} = ${u} Éclats, donc ${b} × ${u} = ${b * u}.${Utils.mentalMul(b, u)}`, deltas: [-u, u, -5, 5, -10, 10], schema: MethodKit.rate(a, a * u, b, thing, 'Éclats') };
   } });
   add('medium', { grade: 2, cat: 'propor', make(g) {
     const v = g._pick([20, 30, 40, 50, 60, 80]), t = g._randInt(2, 5);
-    return { prompt: `Un tavake vole à ${v} km/h pendant ${t} h. Quelle distance parcourt-il ?`, val: v * t, explain: `Distance = vitesse × temps = ${v} × ${t} = ${v * t} km.`, deltas: [-v, v, -10, 10, -20, 20], schema: MethodKit.rate(1, v, t, 'heures', 'km') };
+    return { prompt: `Un tavake vole à ${v} km/h pendant ${t} h. Quelle distance parcourt-il ?`, val: v * t, explain: `Distance = vitesse × temps = ${v} × ${t} = ${v * t} km.${Utils.mentalMul(v, t)}`, deltas: [-v, v, -10, 10, -20, 20], schema: MethodKit.rate(1, v, t, 'heures', 'km') };
   } });
   add('medium', { grade: 2, cat: 'propor', make(g) {
     const [p, q, n] = g._pick([[4, 6, 10], [4, 6, 8], [6, 9, 10], [5, 10, 15], [8, 12, 20], [2, 5, 6], [10, 15, 30]]);
@@ -105,7 +105,7 @@
   } });
   add('medium', { grade: 3, cat: 'propor', make(g) {
     const v = g._randInt(20, 90), t = g._randInt(2, 5);
-    return { prompt: `Une pirogue parcourt ${v * t} km en ${t} h. Quelle est sa vitesse moyenne (km/h) ?`, val: v, explain: `Vitesse = distance ÷ temps = ${v * t} ÷ ${t} = ${v} km/h.`, deltas: [-10, -5, -2, 2, 5, 10], schema: MethodKit.rate(t, v * t, 1, 'heures', 'km') };
+    return { prompt: `Une pirogue parcourt ${v * t} km en ${t} h. Quelle est sa vitesse moyenne (km/h) ?`, val: v, explain: `Vitesse = distance ÷ temps = ${v * t} ÷ ${t} = ${v} km/h.${Utils.mentalDiv(v * t, t)}`, deltas: [-10, -5, -2, 2, 5, 10], schema: MethodKit.rate(t, v * t, 1, 'heures', 'km') };
   } });
   add('medium', { grade: 4, cat: 'propor', make(g) {
     const [a, b, c] = g._pick([[2, 3, 15], [3, 5, 20], [2, 5, 25], [4, 3, 12], [3, 2, 14], [5, 4, 16]]);

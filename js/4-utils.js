@@ -3,6 +3,34 @@
    Fonctions utilitaires (RNG pondéré, formatage) et synthétiseur Web Audio
    ========================================================================== */
 const Utils = {
+  // --- Astuces de calcul mental (sans calculatrice) : texte à ajouter à une explication, '' si l'astuce n'apporte rien ---
+  // Division exacte : on cherche un multiple rond du diviseur proche du total (ex. 136 ÷ 4 : 4 × 30 = 120, reste 16 = 4 × 4).
+  mentalDiv(total, d) {
+    const q = total / d;
+    if (!Number.isInteger(q) || d < 2 || q < 11 || q > 99) return '';
+    const t = Math.floor(q / 10), u = q % 10, base = d * t;
+    return ` 🧠 Astuce de tête : ${d} × ${t} = ${base}, donc ${d} × ${t * 10} = ${base * 10}.` + (u === 0
+      ? ` Donc ${total} ÷ ${d} = ${q}.`
+      : ` Il reste ${total} − ${base * 10} = ${d * u} = ${d} × ${u}, donc ${d} × ${q} = ${total} : la réponse est ${t * 10} + ${u} = ${q}.`);
+  },
+  // Multiplication : on découpe le plus grand facteur en dizaines + unités (ou on arrondit à la dizaine du dessus si les unités sont ≥ 7).
+  mentalMul(a, b) {
+    let x = a, y = b; if (x > y) { x = b; y = a; }          // y = le plus grand facteur
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 2 || x > 9 || y < 11 || y > 99) return '';
+    const t = Math.floor(y / 10), u = y % 10;
+    if (u === 0) return ` 🧠 Astuce de tête : ${x} × ${t} = ${x * t}, puis on ajoute un zéro : ${x * y}.`;
+    if (u >= 7) return ` 🧠 Astuce de tête : ${y} = ${t * 10 + 10} − ${10 - u}. ${x} × ${t * 10 + 10} = ${x * (t * 10 + 10)}, on enlève ${x} × ${10 - u} = ${x * (10 - u)} : ${x * y}.`;
+    return ` 🧠 Astuce de tête : ${y} = ${t * 10} + ${u}. ${x} × ${t * 10} = ${x * t * 10} et ${x} × ${u} = ${x * u}, donc ${x * t * 10} + ${x * u} = ${x * y}.`;
+  },
+  // Pourcentage d'un nombre : on part de 10 % (÷ 10), puis on multiplie (et on ajoute la moitié pour les 5).
+  mentalPct(pct, base) {
+    if (!Number.isInteger(pct) || !Number.isInteger(base) || pct % 5 !== 0 || base % 10 !== 0 || pct < 5 || pct > 90) return '';
+    const ten = base / 10, k = Math.floor(pct / 10), five = pct % 10 === 5;
+    if (five && ten % 2 !== 0) return '';
+    if (pct === 50) return ` 🧠 Astuce de tête : 50 % = la moitié de ${base} = ${base / 2}.`;
+    if (pct === 25 && base % 4 === 0) return ` 🧠 Astuce de tête : 25 % = le quart : la moitié de la moitié de ${base} = ${base / 4}.`;
+    return ` 🧠 Astuce de tête : 10 % de ${base} = ${ten}. ` + (k ? `${k * 10} % = ${k} × ${ten} = ${k * ten}` : '') + (five ? `${k ? ', puis ' : ''}5 % = la moitié de ${ten} = ${ten / 2}${k ? `, donc ${pct} % = ${k * ten} + ${ten / 2} = ${pct * base / 100}` : ''}` : '') + '.';
+  },
   formatNum(n) {
     if (!isFinite(n)) return '0';
     if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.00$/, '') + 'M';

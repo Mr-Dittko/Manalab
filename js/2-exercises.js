@@ -119,7 +119,7 @@ const ExerciseGenerators = {
       { grade: 2, cat: 'pourcentage', make(g) {
         const pct = g._pick([10, 20, 25, 50, 75]), base = g._pick([40, 60, 80, 120, 160, 200, 240]);
         const val = (pct * base) / 100;
-        return { prompt: `Calcule ${pct}% de ${base} Éclats :`, val, explain: `${pct}% de ${base} = (${pct} × ${base}) ÷ 100 = ${val}.`, deltas: [-15, -10, -5, 5, 10, 20], schema: MethodKit.part(pct, base, 'of') };
+        return { prompt: `Calcule ${pct}% de ${base} Éclats :`, val, explain: `${pct}% de ${base} = (${pct} × ${base}) ÷ 100 = ${val}.${Utils.mentalPct(pct, base)}`, deltas: [-15, -10, -5, 5, 10, 20], schema: MethodKit.part(pct, base, 'of') };
       } },
       { grade: 1, cat: 'calcul', make(g) {
         const a = g._randInt(11, 19), b = g._randInt(4, 8);
@@ -159,7 +159,7 @@ const ExerciseGenerators = {
       } },
       { grade: 3, cat: 'pourcentage', make(g) {
         const [pct, base, val] = g._pick([[15, 200, 30], [35, 120, 42], [12, 250, 30], [30, 140, 42], [45, 80, 36], [15, 160, 24]]);
-        return { prompt: `Calcul avancé : combien font ${pct}% de ${base} ?`, val, explain: `${pct}% de ${base} = (${pct} × ${base}) ÷ 100 = ${val}.`, deltas: [-12, -6, -3, 3, 6, 12] };
+        return { prompt: `Calcul avancé : combien font ${pct}% de ${base} ?`, val, explain: `${pct}% de ${base} = (${pct} × ${base}) ÷ 100 = ${val}.${Utils.mentalPct(pct, base)}`, deltas: [-12, -6, -3, 3, 6, 12] };
       } },
       { grade: 3, cat: 'proba', make(g) {
         const [r, b, v] = g._pick([[3, 5, 2], [2, 6, 2], [4, 4, 2], [1, 7, 2], [5, 3, 2]]);

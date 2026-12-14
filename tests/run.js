@@ -2099,6 +2099,13 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     ev = G.arenaTurn(f, { type: 'special', ok: true }); ok = ok && ev.some(e => e.t === 'special') && !f.foes[0].fx.some(x => x.id === 'stun' || x.id === 'frost');
     f = mk(); f.boss.pending = { x: 1 }; ok = ok && G.arenaTurn(f, { type: 'tech', id: 'burn' }).length === 0; // spéciale du boss en attente : rien ne se passe
     G._arenaRng = old; return ok; })());
+  check('Calcul mental : astuces (136 ÷ 4 par 4 × 30 + 4 × 4), jamais de faux résultat, explication de la Cuisine de Tiki', (() => {
+    const U = T.Utils; let ok = /4 × 30 = 120/.test(U.mentalDiv(136, 4)) && /30 \+ 4 = 34/.test(U.mentalDiv(136, 4)) && U.mentalDiv(7, 3) === '' && /238/.test(U.mentalMul(7, 34)) && /288/.test(U.mentalMul(6, 48)) && /42/.test(U.mentalPct(35, 120)) && U.mentalPct(33, 120) === '';
+    for (let d = 2; d <= 9; d++) for (let q = 11; q <= 99; q++) { const t = U.mentalDiv(d * q, d); if (!t.includes(String(q))) ok = false; }
+    const r = { recipe: { base: 4, a: 3, b: 5 }, n: 12, need: { a: 9, b: 15 } }, I = { a: { icon: 'A', name: 'a' }, b: { icon: 'B', name: 'b' } };
+    const h = T.UI._ktExplainHtml(r, I); ok = ok && /Explication de Tiki/.test(h) && /12 ÷ 4 = 3/.test(h) && /3 × 3 = <strong>9/.test(h);
+    const h2 = T.UI._ktExplainHtml({ recipe: { base: 12, a: 36, b: 60 }, n: 3, need: { a: 9, b: 15 } }, I); ok = ok && /12 ÷ 3 = 4/.test(h2) && /36 ÷ 4 = <strong>9/.test(h2);
+    return ok; })());
   check('Techniques ennemies : au lieu d\'attaquer (selon la difficulté), jamais contre un boss, effets sur toi (brûlure, étourdissement qui te fait passer ton tour)', (() => {
     const mkF = (n, extra = {}) => ({ name: n, type: 'Faune', level: 3, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: [], fx: [], healUsed: 0, charge: 0, specialUsed: false, ...extra });
     const mk = (foeExtra = {}, diff = 'hard') => ({ boss: null, team: [mkF('a', { speed: 20 })], foes: [mkF('e', { techs: ['burn', 'stun'], ...foeExtra })], front: 0, foeFront: 0, fought: [], diff, bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });
