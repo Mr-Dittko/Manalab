@@ -169,6 +169,12 @@ Object.assign(UI, {
     const info = this._bossInfo(id), final = id === 'final';
     const v = final ? GameEngine.grantGuardianVictory() : GameEngine.grantBossVictory(id);
     Storage.save();
+    if (!final && v.firstTime && this.cineBiomeCalm) this.cineBiomeCalm(id, () => this._bossVictoryModal(id, v));   // 1re victoire : scène d'apaisement puis bilan
+    else this._bossVictoryModal(id, v);
+  },
+
+  _bossVictoryModal(id, v) {
+    const info = this._bossInfo(id), final = id === 'final';
     const germ = final ? null : BIOMES[id].germ;
     const next = v.opened ? BIOMES[v.opened] : null, route = !final && GameEngine.travelPending();
     const r = v.reward;

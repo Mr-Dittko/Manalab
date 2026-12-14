@@ -159,6 +159,7 @@ Object.assign(UI, {
     const win = r.won;
     // Première victoire sur le Gardien Alpha : scène de transition vers son mode apaisé (une seule fois par combat)
     if (win && f.biome === 'final' && r.first && !f._cine) { f._cine = true; setTimeout(() => this.cineGuardianCalm(), 60); }
+    if (win && f.biome !== 'final' && r.first && B.germ && !f._cine) { f._cine = true; setTimeout(() => this.cineBiomeCalm(f.biome), 60); }
     return `
       <div class="arena-podium ${win ? 'win' : 'lose'}"><div class="ap-fig">${Art.species(hero.speciesId, hero.chromatic)}</div></div>
       <div style="text-align:center;">

@@ -116,6 +116,21 @@ Object.assign(UI, {
       ] }, onEnd);
   },
 
+  // Gardien de biome apaisé (1re victoire) : il se calme, son germe naît dans la lumière
+  cineBiomeCalm(id, onEnd) {
+    const B = BIOMES[id], g = B.germ || { icon: '✨', name: 'Germe' }, hue = { lagoon: '56,189,248', forest: '74,222,128', plain: '251,191,36' }[id] || '125,211,252';
+    const layers = `<div class="cb-aura" style="--c:${hue}"></div><div class="cb-rings" style="--c:${hue}"><i></i><i></i><i></i></div>
+      <div class="cb-boss">${Art.boss(B.boss.id)}</div><div class="cb-germ" style="--c:${hue}">${g.icon}</div>`;
+    return this.cine({ cls: 'cine-biome', bg: this._cineBg(B.boss.id + '_scene', 'img/boss/' + B.boss.id + '_scene.webp'), layers, lock: 1800, total: 10500,
+      steps: [
+        [0, a => { a.say(`${B.boss.short.charAt(0).toUpperCase() + B.boss.short.slice(1)} vacille, à bout de forces…`); a.cls('rage'); a.cls('shake'); a.snd('cine_rumble'); }],
+        [2000, a => { a.uncls('shake'); a.say('Ta maîtrise l’apaise. Le Mana se calme.'); a.cls('calming'); a.snd('cine_calm'); }],
+        [4200, a => { a.say('La colère s’éteint, une lueur douce l’entoure.'); a.cls('calm'); a.sparks(12, ['✨', '💠'], { x: [20, 80], y: [30, 75] }); }],
+        [6200, a => { a.say(`${g.icon} Il te confie son germe…`); a.cls('gift'); a.flash(); a.snd('cine_chime'); }],
+        [8300, a => { a.say(`${g.icon} ${g.name} obtenu(e) !`); a.cls('title'); a.snd('cine_grow'); a.sparks(10, [g.icon, '✨'], { x: [30, 70], y: [40, 70] }); }]
+      ] }, onEnd);
+  },
+
   // Rituel de la Pierre : les trois créatures offertes se confondent, puis Fe'e Ora s'éveille (picked = [{speciesId, chromatic}] relevés AVANT le rituel)
   cineRitual(picked, chromatic, onEnd) {
     const hue = ['#38bdf8', '#4ade80', '#fb923c'];

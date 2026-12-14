@@ -176,3 +176,20 @@
 .cine-ritual.octo .rt-octo { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: drop-shadow(0 0 26px rgba(125, 211, 252, 0.8)); animation: cg-float 4.5s ease-in-out infinite; }
 @keyframes rt-pulse { 0%, 100% { transform: scale(0.94); } 50% { transform: scale(1.08); } }
 @keyframes rt-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5vmin); } }
+
+/* --- Gardien de biome apaisé --- */
+.cine-biome .cine-bg { filter: saturate(1.4) hue-rotate(-25deg) brightness(0.55); transition: filter 3.5s ease-in-out; }
+.cine-biome.calming .cine-bg { filter: saturate(1.1) brightness(0.8); }
+.cine-biome.calm .cine-bg { filter: saturate(1.05) brightness(1); }
+.cine-biome .cb-aura { position: absolute; left: 50%; top: 42%; width: 110vmin; height: 110vmin; margin: -55vmin 0 0 -55vmin; border-radius: 50%; background: radial-gradient(circle, rgba(239, 68, 68, 0.5), transparent 62%); transition: opacity 2s; animation: rt-pulse 1.6s ease-in-out infinite; }
+.cine-biome.calming .cb-aura { background: radial-gradient(circle, rgba(var(--c, 125, 211, 252), 0.5), transparent 62%); animation-duration: 3.2s; }
+.cine-biome .cb-boss { position: absolute; left: 50%; top: 42%; width: min(82vw, 58vh); transform: translate(-50%, -50%); transition: filter 3s, opacity 1.5s; }
+.cine-biome .cb-boss svg, .cine-biome .cb-boss img { width: 100%; height: auto; display: block; }
+.cine-biome.rage .cb-boss { filter: drop-shadow(0 0 22px rgba(239, 68, 68, 0.8)) saturate(1.3); animation: cg-shudder 0.18s linear infinite; }
+.cine-biome.calming .cb-boss { filter: drop-shadow(0 0 20px rgba(125, 211, 252, 0.6)); animation: cg-float 4.5s ease-in-out infinite; }
+.cine-biome.gift .cb-boss { opacity: 0.55; }
+.cine-biome .cb-rings i { position: absolute; left: 50%; top: 42%; width: 30vmin; height: 30vmin; margin: -15vmin 0 0 -15vmin; border-radius: 50%; border: 2px solid rgba(var(--c), 0.85); opacity: 0; }
+.cine-biome.calming .cb-rings i { animation: cg-ring 3.2s ease-out infinite; }
+.cine-biome .cb-rings i:nth-child(2) { animation-delay: 1s; } .cine-biome .cb-rings i:nth-child(3) { animation-delay: 2s; }
+.cine-biome .cb-germ { position: absolute; left: 50%; top: 42%; font-size: 5.5rem; line-height: 1; transform: translate(-50%, -50%) scale(0.2); opacity: 0; filter: drop-shadow(0 0 18px rgba(var(--c), 1)); transition: opacity 1.4s, transform 2s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.cine-biome.gift .cb-germ { opacity: 1; transform: translate(-50%, -50%) scale(1); animation: cg-float 3s ease-in-out infinite 2s; }
