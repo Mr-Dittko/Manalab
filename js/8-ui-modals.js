@@ -41,7 +41,7 @@ Object.assign(UI, {
       fb.className = `quiz-feedback show ${isCorrect ? 'ok' : 'ko'}`;
       fb.innerHTML = isCorrect
         ? `✅ <strong>Bravo !</strong><div class="quiz-ok-actions"><button class="btn btn-primary" id="quiz-continue">Continuer</button><button class="btn" id="quiz-explain">💡 Voir l’explication</button></div><div id="quiz-explain-txt" style="display:none;margin-top:6px;">${question.explain}</div>`
-        : `❌ <strong>${timedOut ? 'Temps écoulé !' : 'Raté !'}</strong> ${question.explain}`;
+        : `❌ <strong>${timedOut ? 'Temps écoulé !' : 'Raté !'}</strong> ${question.explain}<div class="quiz-ok-actions"><button class="btn btn-primary" id="quiz-continue">J’ai compris</button></div>`;
 
       AudioFX.play(isCorrect ? 'correct' : 'wrong');
       if (!isCorrect) { try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} }
@@ -60,12 +60,12 @@ Object.assign(UI, {
         else { if (onFail) onFail(); }
         this.renderDirty();
       };
-      if (isCorrect) {   // bonne réponse : l'élève valide lui-même (il a pu cliquer au hasard et vouloir comprendre) ; erreur : correction affichée puis fermeture auto
+      if (isCorrect) {   // bonne réponse : l'élève valide lui-même (il a pu cliquer au hasard et vouloir comprendre) ; erreur : correction affichée jusqu'au bouton « J’ai compris »
         document.getElementById('quiz-continue').addEventListener('click', done);
         document.getElementById('quiz-explain').addEventListener('click', e => {
           document.getElementById('quiz-explain-txt').style.display = 'block'; e.currentTarget.remove();
         });
-      } else setTimeout(done, 1350);
+      } else document.getElementById('quiz-continue').addEventListener('click', done);   // erreur : la correction reste affichée jusqu'au bouton
     };
 
     document.querySelectorAll('#modal-box .quiz-choice-btn').forEach(btn => {
