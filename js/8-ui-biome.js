@@ -128,19 +128,24 @@ Object.assign(UI, {
       fb.innerHTML = ok ? `⚡ <strong>Coup critique !</strong> ${question.explain}`
         : `💥 <strong>${timedOut ? 'Temps écoulé !' : 'Le boss riposte !'}</strong> ${question.explain}`;
       AudioFX.play(ok ? 'correct' : 'wrong');
+      const lose = () => {
+        this.closeModal();
+        this.showToast(`${info.short.charAt(0).toUpperCase() + info.short.slice(1)} t’a repoussé. Entraîne-toi et retente !`, 'danger');
+        this.renderDirty();
+      };
+      if (!ok) {   // erreur : la correction reste affichée jusqu'au bouton
+        fb.insertAdjacentHTML('beforeend', '<div class="quiz-ok-actions"><button class="btn btn-primary" id="quiz-continue">J’ai compris</button></div>');
+        document.getElementById('quiz-continue').addEventListener('click', lose);
+        return;
+      }
       setTimeout(() => {
-        if (!ok) {
-          this.closeModal();
-          this.showToast(`${info.short.charAt(0).toUpperCase() + info.short.slice(1)} t’a repoussé. Entraîne-toi et retente !`, 'danger');
-          this.renderDirty();
-        } else if (round < 3) {
+        if (round < 3) {
           this.runBossRound(id, round + 1);
         } else {
           this.showBossVictory(id);
         }
       }, 1250);
     };
-
     document.querySelectorAll('#modal-box .quiz-choice-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.choice);
