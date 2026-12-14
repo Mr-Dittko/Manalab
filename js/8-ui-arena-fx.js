@@ -90,6 +90,7 @@ Object.assign(UI, {
       const d = ARENA_DATA.SPECIAL[e.type], call = this._asEl('.as-call'), sc = this._asEl('');
       if (call && !this._ar.skip) { call.textContent = `✨ ${e.att} · ${d.icon} ${d.name}${e.ok ? '' : ' (réduit)'}`; if (sc) sc.classList.add('calling'); }
       this._asSnd('fx_enter'); await this._asSleep(700);
+      await this._asSpecialFx(e, 'me', 'foe');
       e.healed.forEach(h => { if (h.idx === this._ar.fight.front) { this._asPop('me', `+${h.amount} PV`, 'heal'); this._asSetHp('me', h.hpAfter, h.hpMax); } });
       if (!e.dmg) {
         (e.statuses || []).forEach(id => this._asPop(id === 'shield' ? 'me' : 'foe', `${ARENA_DATA.TECH[id].icon} ${ARENA_DATA.TECH[id].name}`, 'heal'));
@@ -118,6 +119,7 @@ Object.assign(UI, {
       const call = this._asEl('.as-call'), sc = this._asEl('');
       if (call && !this._ar.skip) { call.textContent = `⚡ ${e.att} · ${e.name}`; if (sc) sc.classList.add('calling'); }
       await this._asSleep(600);
+      await this._asSpecialFx(e, 'foe', 'me');
       if (e.dmg > 0) { this._asAnim(sc, [{ transform: 'translate(0,0)' }, { transform: 'translate(-7px,4px)' }, { transform: 'translate(7px,-4px)' }, { transform: 'translate(-4px,0)' }, { transform: 'translate(0,0)' }], 420, { always: true }); this._asPop('me', `💥 −${e.dmg}`, 'crit'); }
       else this._asPop('me', e.choice === 'parry' ? '🛡️ Paré' : '💨 Esquivé !', 'heal');
       this._asSetHp('me', e.hpAfter, e.hpMax);

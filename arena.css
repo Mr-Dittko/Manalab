@@ -529,3 +529,8 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .res-special { text-align: center; line-height: 1.3; }
 /* Alcôves vides : même hauteur qu'avec un œuf, pour que les nids restent posés sur les socles */
 .inc-pod { min-height: 165px; }
+
+/* Anneaux colorés des attaques spéciales (8-ui-arena-vfx.js) */
+.as-p.ring.cyan { border-color: #67e8f9; box-shadow: 0 0 12px #22d3ee; }
+.as-p.ring.green { border-color: #86efac; box-shadow: 0 0 12px #22c55e; }
+.as-p.ring.violet { border-color: #c4b5fd; box-shadow: 0 0 12px #8b5cf6; }

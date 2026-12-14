@@ -109,3 +109,77 @@ Object.assign(UI, {
     if (crit) radial('✨', 6, 56, 18, 600);
   }
 });
+
+/* --- Attaques spéciales : une mise en scène par type, plus riche à chaque rareté (commun < rare < épique < légendaire) ---
+   Mêmes outils que ci-dessus (_asPiece, _asSea, _asFlash) ; pas de règle ici. « Passer » ou mouvement réduit : rien de plus que les textes. */
+Object.assign(UI, {
+  _SFX_RAR: { common: 0, rare: 1, epic: 2, legendary: 3 },
+
+  // e : événement 'special' (joueur) ou 'foespecial' ; from/to : 'me' | 'foe'. Rend la main quand l'effet est fini.
+  async _asSpecialFx(e, from, to) {
+    const A = this._asUnit(from), B = this._asUnit(to);
+    if (!A || !B || !this._asEl('') || this._ar.skip) return;
+    const R = this._SFX_RAR[e.rarity] || 0, type = e.type, a = this._asPt(A), b = this._asPt(B), T = (p, s = 1, r = 0) => this._asT(p.x, p.y, s, r);
+    const dir = b.x >= a.x ? 1 : -1, dx = (b.x - a.x) * 0.8, dy = (b.y - a.y) * 0.8, rnd = (n) => (Math.random() - 0.5) * n;
+    const ring = (c, p, delay, big = 3.2) => this._asPiece('ring ' + c, '', {}, [{ opacity: 0.95, transform: T(p, 0.3) }, { opacity: 0, transform: T(p, big) }], 460, delay);
+    const gather = (c, p, delay) => this._asPiece('ring ' + c, '', {}, [{ opacity: 0, transform: T(p, 3) }, { opacity: 0.9, transform: T(p, 1.1), offset: 0.7 }, { opacity: 0, transform: T(p, 0.4) }], 520, delay);
+    const radial = (text, n, dist, size, ms, delay = 0, c = b, cls = 'emo') => {
+      for (let i = 0; i < n; i++) {
+        const ang = (i / n) * Math.PI * 2 + rnd(0.6);
+        this._asPiece(cls, text, { fontSize: size + 'px' }, [{ opacity: 1, transform: T(c, 0.6) }, { opacity: 0, transform: T({ x: c.x + Math.cos(ang) * dist, y: c.y + Math.sin(ang) * dist }, 1.2) }], ms, delay);
+      }
+    };
+    const rise = (text, c, n, size, up, delay = 0) => {
+      for (let i = 0; i < n; i++) {
+        const p = { x: c.x + rnd(70), y: c.y + 24 + rnd(14) };
+        this._asPiece('emo', text[i % text.length], { fontSize: size + 'px' }, [{ opacity: 0, transform: T(p, 0.6) }, { opacity: 1, transform: T({ x: p.x + rnd(20), y: p.y - up * 0.5 }, 1), offset: 0.4 }, { opacity: 0, transform: T({ x: p.x + rnd(36), y: p.y - up }, 1) }], 900, delay + i * 60);
+      }
+    };
+    const sc = this._asEl('');
+    this._asSnd('fx_' + String(type).toLowerCase());
+    if (type === 'Faune') {
+      gather('amber', a, 0); gather('amber', a, 140);
+      await this._asSleep(380);
+      const lunge = this._asAnim(A, [{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx}px,${dy}px) scale(1.22)`, offset: 0.4 }, { transform: 'translate(0,0) scale(1)' }], 560);
+      await this._asSleep(230);
+      const hits = R >= 3 ? 2 : 1;
+      for (let h = 0; h < hits; h++) {
+        this._asSnd('fx_hit_big'); this._asFlash('Faune'); ring('amber', b, 0); ring('amber', b, 90, 4.4);
+        for (let i = 0; i < 3 + R; i++) this._asPiece('slash', '', { width: 84 + R * 10 + 'px' }, [{ opacity: 0, transform: T({ x: b.x + rnd(36), y: b.y + (i - 1.5) * 12 }, 0.2, -40 + rnd(20)) }, { opacity: 1, transform: T({ x: b.x + rnd(36), y: b.y + (i - 1.5) * 12 }, 1, -40 + rnd(20)), offset: 0.4 }, { opacity: 0, transform: T({ x: b.x + rnd(36), y: b.y + (i - 1.5) * 12 }, 1.1, -40) }], 380, i * 40);
+        radial('✨', 6 + R * 3, 64 + R * 8, 18, 560);
+        this._asAnim(sc, [{ transform: 'translate(0,0)' }, { transform: `translate(${-7 * dir}px,4px)` }, { transform: `translate(${6 * dir}px,-4px)` }, { transform: 'translate(0,0)' }], 320, { always: true });
+        await this._asSleep(h + 1 < hits ? 320 : 150);   // arrêt sur image à l'impact
+      }
+      await lunge;
+    } else if (type === 'Marin') {
+      gather('cyan', a, 0); gather('cyan', a, 140);
+      await this._asSleep(360);
+      this._asSea(a, b, true);
+      if (R >= 2) this._asSea(a, b, false);
+      this._asPiece('emo', '🌊', { fontSize: 60 + R * 8 + 'px' }, [{ opacity: 0, transform: T(a, 0.6) }, { opacity: 1, transform: T({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 10 }, 1.1), offset: 0.5 }, { opacity: 0.9, transform: T(b, 1.5) }], 520, 60, 'end');
+      await this._asSleep(560);
+      this._asSnd('fx_hit_big'); this._asFlash('Marin'); ring('cyan', b, 0, 4); radial('💧', 10 + R * 3, 80, 24, 700);
+      if (R >= 3) radial('✨', 8, 70, 18, 700, 80);
+      this._asAnim(sc, [{ transform: 'translate(0,0)' }, { transform: `translate(${-6 * dir}px,3px)` }, { transform: `translate(${6 * dir}px,-3px)` }, { transform: 'translate(0,0)' }], 320, { always: true });
+      await this._asSleep(160);
+    } else { // Flore
+      gather('green', a, 0); gather('green', a, 140);
+      await this._asSleep(300);
+      ring('green', a, 0, 4.4); ring('green', a, 160, 3.4);
+      rise(['🌸', '🍃', '🌿'], a, 8 + R * 3, 26, 90);
+      if (R >= 1) rise(['🌸', '✨'], a, 4 + R * 2, 22, 70, 120);
+      if (e.statuses && e.statuses.includes('poison') || e.choice === 'dodge' || e.dmg) {
+        for (let i = 0; i < 5 + R; i++) this._asPiece('dot', '', {}, [{ opacity: 0, transform: T(a, 0.8) }, { opacity: 1, transform: T({ x: (a.x + b.x) / 2 + rnd(20), y: (a.y + b.y) / 2 - 36 - rnd(20) }, 1.2), offset: 0.5 }, { opacity: 0.9, transform: T({ x: b.x + rnd(24), y: b.y + rnd(24) }, 1.6) }], 560, 140 + i * 60, 'end');
+        this._asPiece('emo', '☁️', { fontSize: '60px', filter: 'hue-rotate(250deg) saturate(2)' }, [{ opacity: 0, transform: T(b, 0.6) }, { opacity: 0.85, transform: T(b, 1.3), offset: 0.5 }, { opacity: 0, transform: T({ x: b.x, y: b.y - 16 }, 1.7) }], 900, 650);
+      }
+      await this._asSleep(720);
+    }
+    // Statuts posés : l'icône tombe sur la créature touchée (le bouclier protège le lanceur)
+    (e.statuses || []).forEach((id, i) => {
+      const t = id === 'shield' ? a : b, d = ARENA_DATA.TECH[id];
+      if (d) this._asPiece('emo', d.icon, { fontSize: '36px' }, [{ opacity: 0, transform: T({ x: t.x, y: t.y - 44 }, 1.7) }, { opacity: 1, transform: T({ x: t.x, y: t.y - 14 }, 1), offset: 0.4 }, { opacity: 0, transform: T({ x: t.x, y: t.y - 30 }, 1) }], 900, i * 160);
+    });
+    if (e.purged) radial('✨', 8, 60, 20, 700, 0, a);
+  }
+});
+

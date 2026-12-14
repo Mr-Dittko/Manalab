@@ -234,7 +234,7 @@ Object.assign(GameEngine, {
     const dodged = choice === 'dodge' && this._arenaRng() < sp.dodge;
     const dmg = choice === 'parry' ? sp.parry : dodged ? 0 : sp.dmg, hpBefore = def.hp;
     def.hp = Math.max(0, def.hp - dmg);
-    const e = { t: 'foespecial', side: 'foe', att: foe.name, name: sp.name, type: sp.type, choice, dodged, dmg, def: def.name, defIdx: fight.front, hpBefore, hpAfter: def.hp, hpMax: def.hpMax, status: null, selfHeal: 0 };
+    const e = { t: 'foespecial', side: 'foe', att: foe.name, name: sp.name, type: sp.type, rarity: sp.rarity, choice, dodged, dmg, def: def.name, defIdx: fight.front, hpBefore, hpAfter: def.hp, hpMax: def.hpMax, status: null, selfHeal: 0 };
     const V = this.arenaSpecialDef(foe), st = [];
     if (choice === 'dodge' && !dodged && dmg > 0) { // plein tarif : les statuts s'appliquent
       if (def.hp > 0) for (const id of ['burn', 'frost', 'poison', 'stun']) if (V[id]) {
