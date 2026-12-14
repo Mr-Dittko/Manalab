@@ -164,6 +164,7 @@ Object.assign(UI, {
           : '<p>Aucune perte : tu peux réessayer. Pense à l’avantage de type, au point faible (critique garanti) et à choisir Parer ou Esquiver en calculant. Une équipe plus puissante aide : fais éclore de nouveaux œufs !</p>'}
       </div>
       <div class="arena-stats">
+        ${this._xpHtml(f, r)}
         <div>⚡ ${r.tired} créature${r.tired > 1 ? 's' : ''} fatiguée${r.tired > 1 ? 's' : ''} (−${CONFIG.ENERGY.FIGHT_COST} % d’énergie).${state.unlocked.market || state.teacherMode ? ' Elles mangent à la 🍳 Cuisine du Village.' : ''}</div>
         <div>• ${f.boss.phase !== null ? `🐙 Phase ${f.boss.phase + 1} / 3 atteinte · ` : f.boss.rage ? '🔥 Rage atteinte · ' : 'Rage non atteinte · '}${f.turns} tour${f.turns > 1 ? 's' : ''} · ${f.boss.weakUsed} point${f.boss.weakUsed > 1 ? 's' : ''} faible${f.boss.weakUsed > 1 ? 's' : ''} tenté${f.boss.weakUsed > 1 ? 's' : ''} · ${f.boss.specials} attaque${f.boss.specials > 1 ? 's' : ''} spéciale${f.boss.specials > 1 ? 's' : ''} subie${f.boss.specials > 1 ? 's' : ''}.</div>
       </div>

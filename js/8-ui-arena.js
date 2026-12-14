@@ -139,6 +139,12 @@ Object.assign(UI, {
       ${this._hpBar({ hp: hp.hp, hpMax: hp.hpMax })}<div class="as-pips" aria-hidden="true">${pips}</div>${this._fxPills(u)}`;
   },
 
+  // Ligne d'XP et niveaux gagnés (résultat d'un combat normal ou de boss)
+  _xpHtml(f, r) {
+    if (!r.xp) return '';
+    return `<div>🏋️ +${r.xp} XP pour ${f.fought.length > 1 ? 'chaque créature qui a combattu' : 'ta créature'}.${(r.levels || []).map(l => `<br>🎉 <strong>${l.name}</strong> passe niveau <strong>${l.to}</strong> !${this.unlockText(SPECIES[state.specimens[l.uid] ? state.specimens[l.uid].speciesId : f.team[0].speciesId], l.from, l.to)}`).join('')}</div>`;
+  },
+
   // Joue un tour (moteur) puis l'animation, puis l'écran final
   _arenaRunTurn(action) {
     const ar = this._ar, ev = GameEngine.arenaTurn(ar.fight, action);
@@ -218,7 +224,7 @@ Object.assign(UI, {
           : '<p>Tu as perdu ton droit d’entrée. Essaie l’avantage de type, un changement de créature ou la Concentration.</p>'}
       </div>
       <div class="arena-stats">
-        <div>🏋️ +${r.xp} XP pour ${f.fought.length > 1 ? 'chaque créature qui a combattu' : 'ta créature'}.${(r.levels || []).map(l => `<br>🎉 <strong>${l.name}</strong> passe niveau <strong>${l.to}</strong> !${this.unlockText(SPECIES[state.specimens[l.uid] ? state.specimens[l.uid].speciesId : f.team[0].speciesId], l.from, l.to)}`).join('')}</div>
+        ${this._xpHtml(f, r)}
         <div>⚡ ${r.tired} créature${r.tired > 1 ? 's' : ''} fatiguée${r.tired > 1 ? 's' : ''} (−${CONFIG.ENERGY.FIGHT_COST} % d’énergie).${state.unlocked.market || state.teacherMode ? ' Elles mangent à la 🍳 Cuisine du Village.' : ''}</div>
         <div>📊 <strong>Bilan de maths</strong></div>
         <div>• Tes attaques ont touché <strong>${f.hits} fois sur ${f.tries}</strong> (${obs} %).</div>

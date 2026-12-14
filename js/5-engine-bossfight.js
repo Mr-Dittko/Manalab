@@ -220,7 +220,7 @@ Object.assign(GameEngine, {
 
   // Fin du combat de boss : fatigue et statistiques comme à l'Arène ; victoire = récompenses du boss (1re fois : germe)
   _bossFinish(fight) {
-    const r = { won: fight.won, shards: 0, mana: null, prep: 0, tired: 0, boss: true, first: false, opened: null, prismatic: 0 };
+    const r = { won: fight.won, shards: 0, mana: null, prep: 0, tired: 0, boss: true, first: false, opened: null, prismatic: 0, xp: 0, levels: [] };
     for (const u of fight.fought) {
       const sp = state.specimens[u];
       if (!sp) continue;
@@ -235,6 +235,13 @@ Object.assign(GameEngine, {
     if (fight.won) {
       const g = fight.boss.id === 'final' ? this.grantGuardianVictory() : this.grantBossVictory(fight.boss.id);
       r.first = g.firstTime; r.shards = g.reward.shards; r.prismatic = g.reward.prismatic; r.opened = g.opened;
+    }
+    // XP : toutes les créatures qui ont combattu (première victoire sur ce boss = le plus gros gain)
+    const XB = CONFIG.LEVELS.XP_BOSS; r.xp = fight.won ? (r.first ? XB.first : XB.win) : XB.lose;
+    for (const u of fight.fought) {
+      const sp = state.specimens[u]; if (!sp) continue;
+      const lv = this.addXp(sp, r.xp);
+      if (lv.to > lv.from) r.levels.push({ uid: u, name: (this.isCompanionAny(u) && sp.nick) || SPECIES[sp.speciesId].name, from: lv.from, to: lv.to });
     }
     fight.result = r;
     this.emit('stateChanged', { areas: ['hud', 'nav', 'biome', 'map', 'arena'] });

@@ -2035,6 +2035,15 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     const foes = G.arenaPreview('lagoon', 'hard'); ok = ok && foes.every(x => Array.isArray(x.techs) && x.techs.every(id => x.level >= 1));
     ok = ok && T.CONFIG.ARENA.ENEMY_TECH.easy < T.CONFIG.ARENA.ENEMY_TECH.medium && T.CONFIG.ARENA.ENEMY_TECH.medium < T.CONFIG.ARENA.ENEMY_TECH.hard;
     return ok; })());
+  check('Boss : XP aux créatures qui ont combattu (première victoire > victoire répétée > défaite), niveaux annoncés', (() => {
+    Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = true; st.shards = 1e6;
+    st.specimens.b1 = { uid: 'b1', speciesId: 'tupa_corail', chromatic: false, enclosureId: null, xp: G.levelXpTotal(2) - 5 };
+    const XB = T.CONFIG.LEVELS.XP_BOSS; let ok = XB.first > XB.win && XB.win > XB.lose;
+    const fightOnce = win => { const f = G.bossFightStart(['b1'], 'lagoon'); f.foes[0].hp = win ? 1 : f.foes[0].hp; f.team[0].hp = win ? f.team[0].hp : 1; const old = G._arenaRng; G._arenaRng = () => 0; f.crit = 0; let n = 0; while (!f.over && n++ < 40) G.arenaTurn(f, { type: 'attack', id: 'sure' }); G._arenaRng = old; return f; };
+    const f1 = fightOnce(true); ok = ok && f1.won && f1.result.xp === XB.first && f1.result.first === true && f1.result.levels.length === 1 && f1.result.levels[0].to > f1.result.levels[0].from && st.specimens.b1.xp >= G.levelXpTotal(2) - 5 + XB.first;
+    const xp1 = st.specimens.b1.xp, f2 = fightOnce(true); ok = ok && f2.won && f2.result.xp === XB.win && st.specimens.b1.xp === xp1 + XB.win;
+    const xp2 = st.specimens.b1.xp, f3 = fightOnce(false); ok = ok && f3.won === false && f3.result.xp === XB.lose && st.specimens.b1.xp === xp2 + XB.lose;
+    return ok; })());
   check('Étoiles : une ancienne créature (sans champ stars) vaut 1★ ; une nouvelle en a 1 ; le maximum est 3', G.starsOf(old) === 1 && cs.stars === 1 && G.starsOf({ stars: 9 }) === 3 && G.starsOf({ stars: 0 }) === 1 && G.createSpecimen('tupa_corail', false, 7).stars === 3);
   const def = T.SPECIES.tupa_corail, r1 = T.Utils.specimenRate(def, false, 1);
   check('Étoiles : la production et la puissance d’Arène montent avec les étoiles (×1 / ×1,25 / ×1,6 ; ×1 / ×1,2 / ×1,45)', T.Utils.specimenRate(def, false) === r1 && Math.abs(T.Utils.specimenRate(def, false, 2) / r1 - 1.25) < 1e-9 && Math.abs(T.Utils.specimenRate(def, false, 3) / r1 - 1.6) < 1e-9 && G.arenaPower(def, false, 3) > G.arenaPower(def, false, 2) && G.arenaPower(def, false, 2) > G.arenaPower(def, false, 1));
