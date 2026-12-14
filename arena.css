@@ -87,6 +87,7 @@
 .as-name strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .as-hud .type-pill { font-size: 0.62rem; padding: 1px 5px; flex-shrink: 0; }
 .as-fx { position: absolute; right: 6px; bottom: 3px; font-size: 0.8rem; letter-spacing: 1px; line-height: 1; }
+.as-fx b { font-size: 0.62rem; letter-spacing: 0; color: var(--text-muted); font-weight: 700; }
 .arena-atks.techs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .arena-atks.techs .arena-atk { min-height: 96px; padding: 6px; }
 .arena-special { width: 100%; margin: 6px 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; gap: 2px; animation: asPulse 1.6s ease-in-out infinite; }
@@ -94,6 +95,9 @@
 .arena-special-gauge { text-align: center; font-size: 0.78rem; color: var(--text-muted); margin: 4px 0; }
 @keyframes asPulse { 50% { box-shadow: 0 0 14px rgba(250, 204, 21, 0.6); } }
 @media (prefers-reduced-motion: reduce) { .arena-special { animation: none; } }
+.res-level { width: 100%; display: grid; gap: 4px; justify-items: center; font-size: 0.82rem; }
+.res-level small { color: var(--text-muted); font-size: 0.7rem; }
+.res-level .tr-bar { width: 100%; }
 .tr-list { display: grid; gap: 6px; max-height: 52vh; overflow-y: auto; }
 .tr-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 8px; text-align: left; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; }
 .tr-row:disabled { opacity: 0.5; }

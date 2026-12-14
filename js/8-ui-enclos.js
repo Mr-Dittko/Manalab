@@ -62,7 +62,7 @@ Object.assign(UI, {
       return `<div class="slot-box filled en-slot ${sp.chromatic ? 'chromatic-card' : ''}">
           <button class="slot-remove-btn" data-action="remove-specimen" data-uid="${uid}" title="Envoyer en réserve">×</button>
           <div class="creature-svg-sm">${Art.species(def.id, sp.chromatic)}</div>
-          <small class="en-rate">+${Utils.formatRate(Utils.specimenRate(def, sp.chromatic, sp.stars))}/s${sp.chromatic ? ' 🌈' : ''}</small><span class="res-stars">${this.starsHtml(GameEngine.starsOf(sp))}</span></div>`;
+          <small class="en-rate">+${Utils.formatRate(Utils.specimenRate(def, sp.chromatic, sp.stars))}/s${sp.chromatic ? ' 🌈' : ''} · N${GameEngine.levelOf(sp)}</small><span class="res-stars">${this.starsHtml(GameEngine.starsOf(sp))}</span></div>`;
     }).join('');
     const info = `<strong style="color:#2ef2e0;">+${stats.finalProd.toFixed(1).replace(/\.0$/, '')} ✦/s</strong> · ${stats.activeSynergy
       ? `✨ ${stats.activeSynergy.name} <strong style="color:#2ef2e0;">+${Math.round(stats.synBonus * 100)}%</strong>`

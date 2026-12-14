@@ -17,8 +17,8 @@ Object.assign(UI, {
       const def = SPECIES[sp.speciesId];
       if (!def || (F.type !== 'all' && def.type !== F.type) || (F.rar !== 'all' && def.rarity !== F.rar) || (F.chroma && !sp.chromatic)) return;
       const companion = GameEngine.isCompanionAny(sp.uid);
-      const stars = GameEngine.starsOf(sp), key = companion || !F.group ? sp.uid : sp.speciesId + (sp.chromatic ? '*' : '') + ':' + stars;
-      if (!map.has(key)) map.set(key, { def, chromatic: !!sp.chromatic, companion, stars, rate: Utils.specimenRate(def, sp.chromatic, stars), uids: [] });
+      const stars = GameEngine.starsOf(sp), level = GameEngine.levelOf(sp), key = companion || !F.group ? sp.uid : sp.speciesId + (sp.chromatic ? '*' : '') + ':' + stars + ':' + level;
+      if (!map.has(key)) map.set(key, { def, chromatic: !!sp.chromatic, companion, stars, level, rate: Utils.specimenRate(def, sp.chromatic, stars), uids: [] });
       map.get(key).uids.push(sp.uid);
     });
     const R = CONFIG.RARITY_ORDER, byRar = (a, b) => R.indexOf(b.def.rarity) - R.indexOf(a.def.rarity) || b.stars - a.stars;
@@ -41,7 +41,7 @@ Object.assign(UI, {
     return `<button type="button" class="dex-tile res-tile rar-b-${it.def.rarity} ${it.chromatic ? 'chromatic-card' : ''}" ${attr}="${i}" aria-label="${it.def.name}${it.uids.length > 1 ? ' ×' + it.uids.length : ''}">
       <span class="dex-tile-art">${Art.species(it.def.id, it.chromatic)}</span>
       <span class="dex-tile-name">${it.def.name}</span>
-      <span class="res-tile-rate">+${Utils.formatRate(it.rate)}/s</span>
+      <span class="res-tile-rate">+${Utils.formatRate(it.rate)}/s · Niv.${it.level}</span>
       ${it.uids.length > 1 ? `<span class="res-count">×${it.uids.length}</span>` : ''}
       ${it.companion ? '' : `<span class="res-stars">${this.starsHtml(it.stars)}</span>`}
       ${it.chromatic ? '<span class="dex-tile-chroma" aria-hidden="true">🌈</span>' : ''}
@@ -102,6 +102,7 @@ Object.assign(UI, {
           ${it.companion ? '<span class="type-pill">💞 Compagnon</span>' : ''}
         </div>
         <div style="font-size:0.82rem;color:var(--accent-cyan);font-weight:700;">+${Utils.formatRate(it.rate)} Éclats/s</div>
+        ${this._levelBoxHtml(uid)}
       </div>
       <div class="res-place-row">
         ${free.length ? free.map(x => `<button type="button" class="btn btn-primary" data-res-place="${x.enc.id}">🏝️ ${x.enc.name} <small>(${x.free} libre${x.free > 1 ? 's' : ''})</small></button>`).join('') : '<p class="dex-empty" style="padding:6px;">Enclos pleins : retire un monstre (×) pour libérer une place.</p>'}
@@ -109,6 +110,16 @@ Object.assign(UI, {
       </div></div>`);
     document.querySelectorAll('#modal-box [data-res-place]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); this.reservePlace(uid, Number(b.dataset.resPlace)); }));
     document.getElementById('res-close').addEventListener('click', () => this.closeModal());
+    const trn = document.getElementById('res-train'); if (trn) trn.addEventListener('click', () => { AudioFX.play('click'); this.openTrainChoice(uid); });
+  },
+
+  // Niveau, barre d'XP et bouton d'entraînement d'une créature (fiche de la Réserve)
+  _levelBoxHtml(uid) {
+    const sp = state.specimens[uid]; if (!sp) return '';
+    const li = GameEngine.levelInfo(sp), pct = li.need ? Math.min(100, Math.round(li.into / li.need * 100)) : 100;
+    return `<div class="res-level"><strong>Niv. ${li.level} / ${li.cap}</strong>${li.banked ? ' <small>XP en réserve : gagne une ★ pour monter</small>' : li.maxed ? ' <small>niveau max</small>' : ` <small>${li.into} / ${li.need} XP</small>`}
+      <span class="progress-track tr-bar"><span class="progress-fill" style="width:${li.atCap && !li.banked ? 100 : pct}%"></span></span>
+      <button type="button" class="btn btn-sm btn-ghost" id="res-train">🏋️ Entraîner</button></div>`;
   },
 
   // Emplacement libre d'un enclos : choisir qui y mettre (meilleurs d'abord, espèces regroupées)

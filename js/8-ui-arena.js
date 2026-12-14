@@ -40,7 +40,7 @@ Object.assign(UI, {
       const u = team[i];
       return u ? `<div class="arena-slot full slot-${SPECIES[u.speciesId].rarity}"><span class="arena-order">${i + 1}</span>
           <button type="button" class="as-card" data-action="arena" data-do="pick" data-id="${u.uid}" aria-label="Retirer ${u.name}"><div class="afm-fig">${art(u)}</div><strong>${u.companion ? '💞 ' : ''}${u.name}</strong>${this.unitStars(u) ? `<small>${this.unitStars(u)}</small>` : ''}
-            <small>${ARENA_DATA.TYPE_ICON[u.type] || ''} ${u.type}</small><small>⚔️ ${u.power} · ❤️ ${u.hpMax}</small><small>⚡ ${u.speed} · 🛡️ ${u.defense}</small></button>
+            <small>${ARENA_DATA.TYPE_ICON[u.type] || ''} ${u.type} · Niv.${u.level}</small><small>⚔️ ${u.power} · ❤️ ${u.hpMax}</small><small>⚡ ${u.speed} · 🛡️ ${u.defense}</small></button>
           <div class="as-move"><button type="button" data-action="arena" data-do="mv" data-id="${u.uid}" data-dir="-1" aria-label="Reculer d’une place" ${i === 0 ? 'disabled' : ''}>◀</button><button type="button" data-action="arena" data-do="mv" data-id="${u.uid}" data-dir="1" aria-label="Avancer d’une place" ${i === team.length - 1 ? 'disabled' : ''}>▶</button></div></div>`
         : `<div class="arena-slot"><span class="arena-order">${i + 1}</span><div class="arena-plus">＋</div><small>Choisis</small></div>`;
     }).join('');
@@ -71,7 +71,7 @@ Object.assign(UI, {
         <strong>${ARENA_DATA.DIFF_LABEL[d]}</strong><small>${A.ENEMY_COUNT[d]} ennemi${A.ENEMY_COUNT[d] > 1 ? 's' : ''}</small>
         <small>−${Utils.formatNum(GameEngine.arenaCost(ar.biome, d))} / +${Utils.formatNum(GameEngine.arenaReward(ar.biome, d))} ✦</small></button>`).join('');
     const foes = ar.foes.map(f => `<div class="arena-foe-mini"><div class="afm-fig">${art(f)}</div>
-      <strong>${f.name}</strong><small>${this.starsHtml(f.stars)}</small><small>${ARENA_DATA.TYPE_ICON[f.type] || ''} ${f.type}</small><small>⚔️ ${f.power}</small><small>⚡ ${f.speed} · 🛡️ ${f.defense}</small></div>`).join('');
+      <strong>${f.name}</strong><small>${this.starsHtml(f.stars)}</small><small>${ARENA_DATA.TYPE_ICON[f.type] || ''} ${f.type} · Niv.${f.level}</small><small>⚔️ ${f.power}</small><small>⚡ ${f.speed} · 🛡️ ${f.defense}</small></div>`).join('');
     const { slots, cards } = this._arenaTeamHtml(roster, team);
     // Accueil en scène (js/8-ui-arena-hub.js) + 3 sous-pages courtes : terrain/adversaires, équipe, plan de bataille
     const parts = {
@@ -131,7 +131,7 @@ Object.assign(UI, {
 
   // Contenu d'une boîte de PV (réutilisé par les animations quand une créature entre).
   // hp : { hp, hpMax } affichés ; isDead(i) : pastille K.O. de l'unité i.
-  _fxPills(u) { return u && u.fx && u.fx.length ? `<span class="as-fx">${u.fx.filter(x => ARENA_DATA.TECH[x.id]).map(x => ARENA_DATA.TECH[x.id].icon).join('')}</span>` : ''; },
+  _fxPills(u) { return u && (u.level || (u.fx && u.fx.length)) ? `<span class="as-fx">${(u.fx || []).filter(x => ARENA_DATA.TECH[x.id]).map(x => ARENA_DATA.TECH[x.id].icon).join('')}${u.level ? ` <b>Niv.${u.level}</b>` : ''}</span>` : ''; },
   _asHudInner(u, hp, arr, front, isDead) {
     const dead = typeof isDead === 'function' ? isDead : i => isDead.has(i);
     const pips = arr.map((t, i) => `<i class="${dead(i) ? 'ko' : i === front ? 'on' : ''}"></i>`).join('');
@@ -217,6 +217,7 @@ Object.assign(UI, {
           : '<p>Tu as perdu ton droit d’entrée. Essaie l’avantage de type, un changement de créature ou la Concentration.</p>'}
       </div>
       <div class="arena-stats">
+        <div>🏋️ +${r.xp} XP pour ${f.fought.length > 1 ? 'chaque créature qui a combattu' : 'ta créature'}.${(r.levels || []).map(l => `<br>🎉 <strong>${l.name}</strong> passe niveau <strong>${l.to}</strong> !${this.unlockText(SPECIES[state.specimens[l.uid] ? state.specimens[l.uid].speciesId : f.team[0].speciesId], l.from, l.to)}`).join('')}</div>
         <div>⚡ ${r.tired} créature${r.tired > 1 ? 's' : ''} fatiguée${r.tired > 1 ? 's' : ''} (−${CONFIG.ENERGY.FIGHT_COST} % d’énergie).${state.unlocked.market || state.teacherMode ? ' Elles mangent à la 🍳 Cuisine du Village.' : ''}</div>
         <div>📊 <strong>Bilan de maths</strong></div>
         <div>• Tes attaques ont touché <strong>${f.hits} fois sur ${f.tries}</strong> (${obs} %).</div>
