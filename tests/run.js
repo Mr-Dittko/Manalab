@@ -1683,6 +1683,13 @@ check('Entraînement : une ligne par espèce, filtres (type, tri, plafond caché
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js/8-ui-arena-team.js'), 'utf8');
   return /_trf: \{ hideMax: true, type: 'all', sort: 'next' \}/.test(src) && /tr-grp/.test(src) && /data-trf/.test(src) && /tr-pill/.test(src) && /sort === 'low'/.test(src); })());
 
+check('Surcharge : 5 s de lecture (réponses bloquées, chrono arrêté) puis 30 s / 45 s ; message du coffre explique le tirage au sort', (() => {
+  const C = T.CONFIG, src = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
+  const oc = T.ProbaEngine.computeOverchargedOdds({ common: 65, rare: 25, epic: 9, legendary: 1 });
+  return C.OVERCHARGE_QUIZ_SEC.medium >= 25 && C.OVERCHARGE_QUIZ_SEC.hard > C.OVERCHARGE_QUIZ_SEC.medium && C.OVERCHARGE_READ_SEC >= 3
+    && /readSec/.test(src('js/6-bridge.js')) && /quiz-read/.test(src('js/8-ui-modals.js')) && oc.common === 0 && oc.legendary <= 15
+    && /Pas de chance cette fois/.test(src('js/8-ui-market.js')) && /tirage au sort/.test(src('js/8-ui-market.js')); })());
+
 check('Anti-clic réflexe : [data-lock] inactifs puis actifs ; explication différée pendant une question', (() => {
   const mk = () => { const cls = new Set(); return { disabled: false, classList: { add: c => cls.add(c), remove: c => cls.delete(c), has: c => cls.has(c) }, style: { setProperty() {} } }; };
   const b = mk(), root = { querySelectorAll: () => [b] };

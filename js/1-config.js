@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 242, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 243, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -68,7 +68,8 @@ const CONFIG = {
     ]
   },
   FLASH_REVIEW_CHANCE: 0.5,      // flash-quiz : part de questions déjà vues (répétition espacée) ; le reste = questions neuves
-  OVERCHARGE_QUIZ_SEC: 12,
+  // Surcharge d'œuf : 5 s pour LIRE la question (chrono arrêté, réponses bloquées), puis 30 s (moyen) ou 45 s (difficile) pour répondre
+  OVERCHARGE_QUIZ_SEC: { medium: 30, hard: 45 }, OVERCHARGE_READ_SEC: 5,
   BOSS_QUIZ_SEC: { lagoon: 15, forest: 20, plain: 25, final: 20 }, // chrono par manche de boss
 
   // Coûts de progression du laboratoire

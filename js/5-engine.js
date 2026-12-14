@@ -58,9 +58,9 @@ const ProbaEngine = {
       // Supprime 100% des Communs et redistribue vers Rare / Épique / Légendaire
       const pool = common;
       common = 0;
-      rare += pool * 0.35;
+      rare += pool * 0.38;
       epic += pool * 0.42;
-      legendary += pool * 0.23;
+      legendary += pool * 0.20;
     } else if (rare > 0) {
       // Déjà 0% Commun -> supprime Rare pour garantir Épique ou Légendaire !
       const pool = rare;

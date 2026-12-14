@@ -144,10 +144,12 @@ Object.assign(UI, {
     let foot = '';
     if (picked) {
       const ch = m.chests.find(x => x.id === o.pick), best = m.chests.find(x => x.id === m.best), good = o.pick === m.best;
-      const verdict = good ? `<p style="text-align:center;margin:8px 0;"><strong>Bien vu !</strong> Le coffre ${best.id} rapporte ${fmt(best.ev)} ✦ en moyenne pour une mise de ${fmt(m.price)} ✦ : ça paie à la longue, mais pas à chaque ouverture.</p>`
+      const pctWin = Math.round(ch.p);
+      const verdict = good ? `<p style="text-align:center;margin:8px 0;"><strong>Bien vu !</strong> Le coffre ${best.id} est le meilleur : ${fmt(best.ev)} ✦ en <em>moyenne</em> pour une mise de ${fmt(m.price)} ✦.</p>`
         : `<p style="text-align:center;margin:8px 0;">Il fallait comparer le <strong>gain moyen</strong> : le coffre ${best.id} rapporte ${fmt(best.ev)} ✦ en moyenne, ton coffre ${ch.id} seulement ${fmt(ch.ev)} ✦ (mise : ${fmt(m.price)} ✦).</p>`;
-      const res = o.opened ? `<p style="text-align:center;margin:8px 0;">${o.win ? `🎉 <strong>Jackpot : +${fmt(o.gain)} ✦ et +${mana} Mana brut !</strong>` : `🎁 Lot de consolation : +${fmt(o.gain)} ✦.`} Reviens demain pour un nouveau coffre.</p>` : '';
-      foot = `${verdict}${res}${o.opened ? '' : `<p style="text-align:center;font-size:0.85rem;">Tu as ${fmt(state.shards)} ✦. L’ouverture coûte ${fmt(m.price)} ✦ ; le résultat dépend du hasard.</p>
+      const rule = `<p style="text-align:center;margin:8px 0;font-size:0.84rem;color:var(--text-muted);">🎲 Une bonne réponse te donne le <strong>meilleur choix</strong>, pas un résultat garanti : l’ouverture est un tirage au sort. Ton coffre ${ch.id} a <strong>${pctWin} %</strong> de chances de gagner ${fmt(ch.g)} ✦ et ${100 - pctWin} % de ne donner que ${fmt(ch.c)} ✦.</p>`;
+      const res = o.opened ? `<p style="text-align:center;margin:8px 0;">${o.win ? `🎉 <strong>Jackpot (${pctWin} % de chances) : +${fmt(o.gain)} ✦ et +${mana} Mana brut !</strong>` : `🎲 <strong>Pas de chance cette fois</strong> : tu es tombé dans les ${100 - pctWin} % qui donnent ${fmt(o.gain)} ✦ (lot de consolation). ${good ? `Ton choix était le bon : sur 10 ouvertures, le coffre ${ch.id} rapporte en moyenne ${fmt(ch.ev)} ✦ chacune.` : 'Compare les gains moyens pour demain.'}`} Reviens demain pour un nouveau coffre.</p>` : '';
+      foot = `${verdict}${o.opened ? '' : rule}${res}${o.opened ? '' : `<p style="text-align:center;font-size:0.85rem;">Tu as ${fmt(state.shards)} ✦. L’ouverture coûte ${fmt(m.price)} ✦ ; le résultat dépend du hasard.</p>
         <button class="btn btn-gold" style="width:100%;margin-bottom:6px;" data-action="market" data-do="ch-go" ${state.shards >= m.price ? '' : 'disabled'}>🎁 Ouvrir le coffre ${ch.id} (${fmt(m.price)} ✦)</button>`}`;
     }
     this.openModal(`<h2 style="text-align:center;margin-bottom:6px;">🎁 Coffres du jour</h2>

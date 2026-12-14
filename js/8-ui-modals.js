@@ -5,20 +5,21 @@
 Object.assign(UI, {
   // --- MODALE DE QUIZ (branchée dans EffortBridge) ---
   openQuizModal(config, onSuccess, onFail) {
-    const { title, question, timeLimitSec } = config;
+    const { title, question, timeLimitSec } = config, readSec = config.readSec || 0;
     let answered = false;
 
     this.openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div style="font-weight:800;font-size:1rem;color:var(--accent-cyan);">${title}</div>
-        ${timeLimitSec ? `<span id="quiz-sec-left" class="biome-pill">${timeLimitSec}s</span>` : '<span class="biome-pill">Sans chrono</span>'}
+        ${timeLimitSec ? `<span id="quiz-sec-left" class="biome-pill">${readSec ? `📖 ${readSec}s` : `${timeLimitSec}s`}</span>` : '<span class="biome-pill">Sans chrono</span>'}
       </div>
       ${question.isMethodReview ? `<div style="margin-top:6px;font-size:0.76rem;color:#bae6fd;">${METHODS[question.method].icon} Rappel de méthode : ${METHODS[question.method].name}</div>` : ''}
       ${question.isReview ? '<div style="margin-top:6px;font-size:0.76rem;color:#fef08a;">🧠 Question de répétition espacée (déjà rencontrée)</div>' : ''}
       ${timeLimitSec ? `<div class="quiz-timer-track"><div id="quiz-timer-fill" class="quiz-timer-fill" style="width:100%;"></div></div>` : '<div style="height:10px;"></div>'}
       <div class="quiz-question-box">${question.prompt}</div>
+      ${readSec ? `<div id="quiz-read" class="quiz-feedback show" style="margin:6px 0;text-align:center;">📖 Lis bien la question : le chrono démarre dans <strong id="quiz-read-n">${readSec}</strong> s (tu as ${timeLimitSec} s pour répondre).</div>` : ''}
       <div class="quiz-choices">
-        ${question.choices.map((ch, idx) => `<button class="quiz-choice-btn" data-choice="${idx}">${ch}</button>`).join('')}
+        ${question.choices.map((ch, idx) => `<button class="quiz-choice-btn" data-choice="${idx}" ${readSec ? 'disabled' : ''}>${ch}</button>`).join('')}
       </div>
       <div id="quiz-feedback" class="quiz-feedback"></div>
     `);
@@ -75,9 +76,11 @@ Object.assign(UI, {
       });
     });
 
-    if (timeLimitSec) {
-      const start = Date.now();
-      const totalMs = timeLimitSec * 1000;
+    // Phase de lecture (Surcharge) : réponses bloquées, chrono à l'arrêt ; puis le chrono démarre
+    const startTimer = () => {
+      const start = Date.now(), totalMs = timeLimitSec * 1000;
+      document.querySelectorAll('#modal-box .quiz-choice-btn').forEach(b => { b.disabled = false; });
+      const rd = document.getElementById('quiz-read'); if (rd) rd.remove();
       this._quizInterval = setInterval(() => {
         const leftMs = Math.max(0, totalMs - (Date.now() - start));
         const pct = (leftMs / totalMs) * 100;
@@ -90,7 +93,17 @@ Object.assign(UI, {
         if (lbl) lbl.textContent = `${Math.ceil(leftMs / 1000)}s`;
         if (leftMs <= 0) finish(false, true);
       }, 80);
-    }
+    };
+    if (timeLimitSec && readSec) {
+      const t0 = Date.now();
+      this._quizInterval = setInterval(() => {
+        const left = Math.max(0, readSec * 1000 - (Date.now() - t0));
+        const n = document.getElementById('quiz-read-n'), lbl = document.getElementById('quiz-sec-left');
+        if (n) n.textContent = Math.ceil(left / 1000);
+        if (lbl) lbl.textContent = `📖 ${Math.ceil(left / 1000)}s`;
+        if (left <= 0) { this._clearQuizTimer(); startTimer(); }
+      }, 100);
+    } else if (timeLimitSec) startTimer();
   },
 
   // --- MODALE D'ÉCLOSION (SUSPENSE + STOP OU ENCORE) ---
@@ -125,7 +138,7 @@ Object.assign(UI, {
           <button id="btn-hatch-now" class="btn btn-lg btn-gold">✨ Ouvrir l'Œuf maintenant</button>
           ${!inc.egg.overchargeTried && state.unlocked.producer ? `
             <button id="btn-overcharge" class="btn btn-purple">
-              ⚡ STOP OU ENCORE : Surcharger (Défi 12s)
+              ⚡ STOP OU ENCORE : Surcharger (défi chronométré)
             </button>
             <div style="font-size:0.74rem;color:var(--text-muted);">
               Si réussi → <strong style="color:#facc15;">C:${previewOvercharge.common}% • R:${previewOvercharge.rare}% • É:${previewOvercharge.epic}% • L:${previewOvercharge.legendary}%</strong><br>

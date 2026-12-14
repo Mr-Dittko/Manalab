@@ -31,7 +31,7 @@ const EffortBridge = {
 
     // Mode PEDAGO : génération d'une question adaptée à l'action
     let question;
-    let timeLimitSec = null;
+    let timeLimitSec = null, readSec = 0;
     let title = 'Défi ManaLab';
 
     if (opts.question) {
@@ -59,8 +59,9 @@ const EffortBridge = {
         : actionType === 'ARENA_BOOST' ? '🎯 Concentration (Flash-Quiz)'
         : '⚡ Accélération d’Incubation (Flash-Quiz)';
     } else if (actionType === 'OVERCHARGE') {
-      question = Math.random() < 0.5 ? ExerciseGenerators.medium() : ExerciseGenerators.hard();
-      timeLimitSec = CONFIG.OVERCHARGE_QUIZ_SEC;
+      const hard = Math.random() < 0.5;
+      question = hard ? ExerciseGenerators.hard() : ExerciseGenerators.medium();
+      timeLimitSec = CONFIG.OVERCHARGE_QUIZ_SEC[hard ? 'hard' : 'medium']; readSec = CONFIG.OVERCHARGE_READ_SEC;
       title = '⚡ SURCHARGE : Stop ou Encore !';
     } else {
       question = ExerciseGenerators[difficulty] ? ExerciseGenerators[difficulty](state.questionHistory) : ExerciseGenerators.easy(state.questionHistory);
@@ -69,7 +70,7 @@ const EffortBridge = {
     }
 
     if (this._pedagoHandler) {
-      this._pedagoHandler({ title, question, timeLimitSec, actionType, difficulty }, onSuccess, onFail);
+      this._pedagoHandler({ title, question, timeLimitSec, readSec, actionType, difficulty }, onSuccess, onFail);
     }
   }
 };
