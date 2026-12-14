@@ -2010,7 +2010,7 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     ok = ok && f.team[1].hp > 100 && f.team[0].hp > 100 - 1 && f.foes[0].fx.some(x => x.id === 'poison');
     f = mk('Flore', { charge: SP.CHARGE }); G.arenaTurn(f, { type: 'special', ok: false }); ok = ok && f.team[1].hp > 100 && !f.foes[0].fx.some(x => x.id === 'poison');
     f = mk('Marin', { charge: SP.CHARGE }); G.arenaTurn(f, { type: 'special', ok: true }); ok = ok && f.foes[0].fx.some(x => x.id === 'frost') && f.foes[0].hp < 400;
-    f = mk('Faune', { charge: SP.CHARGE }); f.boss = {}; f.boss.pending = false; ok = ok && !G.arenaSpecialInfo(f, f.team[0]).ok; // pas contre un boss
+    f = mk('Faune', { charge: SP.CHARGE }); f.boss = {}; f.boss.pending = false; ok = ok && G.arenaSpecialInfo(f, f.team[0]).ok; // possible contre un boss (builds 247+)
     f = mk('Faune'); f.foes[0].power = 5; f.foes[0].speed = 0; G.arenaTurn(f, { type: 'attack', id: 'sure' }); ok = ok && f.team[0].charge >= 1; // encaisser compte aussi
     f = mk('Faune', { charge: SP.CHARGE }); f.foes[0].hp = 5; ok = ok && (G.arenaTurn(f, { type: 'special', ok: true }), f.over && f.won === true); // spéciale qui achève
     G._arenaRng = old; return ok; })());
@@ -2084,6 +2084,19 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     ok = ok && G.unlockIncubator(1) === true && st.incubators[1].unlocked === true && st.shards === 0 && G.instantHatch(1) === 0 && G.instantHatch(0) === 1 && st.incubators[0].egg.remainingSec === 0;
     st.incubators[0].egg.remainingSec = 40; st.incubators[1].egg = { remainingSec: 90, durationSec: 100 };
     ok = ok && G.instantHatch() === 2 && st.incubators[1].egg.remainingSec === 0; return ok; })());
+  check('Boss : techniques et spéciale du joueur autorisées, il résiste à l’étourdissement et au gel, dégâts sur la durée réduits, spéciale ×0,8', (() => {
+    const B = T.CONFIG.BOSSFIGHT, mkF = (n, extra = {}) => ({ name: n, type: 'Faune', level: 10, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: ['burn', 'stun', 'frost'], fx: [], healUsed: 0, charge: 0, specialUsed: false, rarity: 'common', ...extra });
+    const mk = () => ({ boss: { id: 'lagoon', pending: null, weakCharge: 0, weakUsed: 0, nextCrit: false, specials: 0, rage: null, analysed: false, freeSwap: false, phase: null, cut: false }, team: [mkF('a')], foes: [mkF('B', { boss: true, techs: [], level: 1, hp: 5000, hpMax: 5000 })], front: 0, foeFront: 0, fought: [], diff: 'hard', bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', plan: 0, events: [] });
+    const old = G._arenaRng; G._arenaRng = () => 0; let ok = true;
+    let f = mk(); const me = f.team[0];
+    ok = ok && G.arenaTechInfo(f, me, 'burn').ok && !G.arenaTechInfo(f, me, 'stun').ok && !G.arenaTechInfo(f, me, 'frost').ok;
+    let ev = G.arenaTurn(f, { type: 'tech', id: 'burn' });
+    const dot = ev.find(e => e.t === 'dot' && e.side === 'foe');
+    ok = ok && !!dot && dot.amount === Math.round(5000 * T.CONFIG.ARENA.TECH.burn.pct * B.DOT_MULT);
+    f = mk(); f.team[0].charge = T.CONFIG.ARENA.SPECIAL.CHARGE; ok = ok && G.arenaSpecialInfo(f, f.team[0]).ok;
+    ev = G.arenaTurn(f, { type: 'special', ok: true }); ok = ok && ev.some(e => e.t === 'special') && !f.foes[0].fx.some(x => x.id === 'stun' || x.id === 'frost');
+    f = mk(); f.boss.pending = { x: 1 }; ok = ok && G.arenaTurn(f, { type: 'tech', id: 'burn' }).length === 0; // spéciale du boss en attente : rien ne se passe
+    G._arenaRng = old; return ok; })());
   check('Techniques ennemies : au lieu d\'attaquer (selon la difficulté), jamais contre un boss, effets sur toi (brûlure, étourdissement qui te fait passer ton tour)', (() => {
     const mkF = (n, extra = {}) => ({ name: n, type: 'Faune', level: 3, power: 10, hp: 400, hpMax: 400, speed: 10, defense: 0, techs: [], fx: [], healUsed: 0, charge: 0, specialUsed: false, ...extra });
     const mk = (foeExtra = {}, diff = 'hard') => ({ boss: null, team: [mkF('a', { speed: 20 })], foes: [mkF('e', { techs: ['burn', 'stun'], ...foeExtra })], front: 0, foeFront: 0, fought: [], diff, bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });

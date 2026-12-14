@@ -37,7 +37,7 @@ Object.assign(GameEngine, {
     const T = CONFIG.ARENA.TECH[id], A = CONFIG.ARENA, side = fight.foes.includes(f) ? 'foe' : 'me';
     const opp = side === 'me' ? fight.foes[fight.foeFront] : fight.team[fight.front];
     const target = ARENA_DATA.TECH[id].target === 'self' ? f : opp;
-    if (fight.boss) return { id, hit: T.hit, ok: false, why: 'pas contre un boss' };
+    if (fight.boss && side === 'foe') return { id, hit: T.hit, ok: false, why: 'le boss a son propre jeu' };
     let hit = Math.min(1, T.hit + (side === 'me' && fight.boostActive && T.hit < 1 ? A.BOOST_ACC : 0)), ok = true, why = '';
     if (id === 'heal') {
       if ((f.healUsed || 0) >= T.perFight) { ok = false; why = 'déjà utilisé'; }
@@ -45,7 +45,8 @@ Object.assign(GameEngine, {
     } else if (id === 'tide') {
       if (f.hp >= f.hpMax && this.fxGet(opp, 'frost')) { ok = false; why = 'inutile'; }
     } else if (this.fxGet(target, id)) { ok = false; why = 'déjà actif'; }
-    else if (id === 'stun' && this.fxGet(target, 'immune')) { ok = false; why = 'il résiste'; }
+    else if (id === 'stun' && (this.fxGet(target, 'immune') || (fight.boss && target === opp && side === 'me'))) { ok = false; why = 'il résiste'; }
+    else if (id === 'frost' && fight.boss && side === 'me') { ok = false; why = 'il résiste'; }
     return { id, hit, ok, why };
   },
 
@@ -84,7 +85,7 @@ Object.assign(GameEngine, {
 
   // Les ennemis utilisent parfois une technique à la place de leur attaque (probabilité selon la difficulté, jamais contre/avec un boss)
   _arenaFoeTech(fight) {
-    if (fight.boss) return null;
+    if (fight.boss) return null;   // le boss a son propre système
     const foe = fight.foes[fight.foeFront], p = CONFIG.ARENA.ENEMY_TECH[fight.diff] || 0;
     if (!foe || !(foe.techs || []).length || this._arenaRng() >= p) return null;
     const ok = foe.techs.filter(id => this.arenaTechInfo(fight, foe, id).ok);
@@ -139,6 +140,7 @@ Object.assign(GameEngine, {
       const kinds = u.fx.filter(x => x.id === 'burn' || x.id === 'poison' || x.id === 'bleed').map(x => x.id);
       u.fx = u.fx.filter(x => x.turns > 0);
       if (dmg <= 0) continue;
+      if (fight.boss && side === 'foe') dmg *= CONFIG.BOSSFIGHT.DOT_MULT;   // un boss a beaucoup de PV : le % de ses PV serait énorme
       const amount = Math.max(1, Math.round(u.hpMax * dmg)), before = u.hp;
       u.hp = Math.max(0, u.hp - amount);
       ev.push({ t: 'dot', side, name: u.name, kinds, amount, idx, hpBefore: before, hpAfter: u.hp, hpMax: u.hpMax });
@@ -164,11 +166,12 @@ Object.assign(GameEngine, {
   _specialStatus(target, id) {
     if (this.fxGet(target, id)) return false;
     if (id === 'stun' && this.fxGet(target, 'immune')) return false;
+    if ((id === 'stun' || id === 'frost') && target.boss) return false;   // un boss résiste
     target.fx.push({ id, turns: CONFIG.ARENA.TECH[id].turns, n: 0 }); return true;
   },
   arenaSpecialInfo(fight, f) {
     const S = CONFIG.ARENA.SPECIAL, charge = Math.min(S.CHARGE, f.charge || 0);
-    const why = fight.boss ? 'pas contre un boss' : (f.level || 1) < S.LEVEL ? `niv. ${S.LEVEL}` : f.specialUsed ? 'déjà utilisée' : charge < S.CHARGE ? 'jauge pas pleine' : '';
+    const why = (f.level || 1) < S.LEVEL ? `niv. ${S.LEVEL}` : f.specialUsed ? 'déjà utilisée' : charge < S.CHARGE ? 'jauge pas pleine' : '';
     return { ok: !why, charge, need: S.CHARGE, why };
   },
 
@@ -186,7 +189,7 @@ Object.assign(GameEngine, {
       });
     }
     if (V.dmg) {
-      const dmg = Math.max(1, Math.round(f.power * (1 + fight.bonus + this.fxBonus(f, 'dmg')) * V.dmg * this.arenaTypeMult(f.type, foe.type) * k)); // ignore la défense
+      const dmg = Math.max(1, Math.round(f.power * (1 + fight.bonus + this.fxBonus(f, 'dmg')) * V.dmg * this.arenaTypeMult(f.type, foe.type) * k * (fight.boss ? CONFIG.BOSSFIGHT.SPECIAL_DMG : 1))); // ignore la défense ; un peu moins contre un boss
       foe.hp = Math.max(0, foe.hp - dmg); e.dmg = dmg; e.hpAfter = foe.hp;
       fight.dmgDealt += dmg;
     }

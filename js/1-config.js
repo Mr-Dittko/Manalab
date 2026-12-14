@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 246, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 247, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -196,6 +196,8 @@ const CONFIG = {
     WEAK_EVERY: 3, SPECIAL_EVERY: 3, PLAN_BONUS: 0.1, // bonus de dégâts si le calcul du Plan de bataille est juste
     PHASE_AT: [2 / 3, 1 / 3],      // Gardien Alpha : les PV (en fraction) où il passe au tentacule suivant
     AI: { sure: 20, std: 50, risky: 30 },
+    // Techniques et spéciale du joueur contre un boss : il résiste à l'étourdissement et au gel, les dégâts sur la durée sont réduits (DOT_MULT, % de ses PV énormes), la spéciale frappe un peu moins fort (SPECIAL_DMG)
+    DOT_MULT: 0.35, SPECIAL_DMG: 0.8,
     // Phase 2 : sous AT de ses PV le boss entre en rage (dégâts +DMG, change de type, plus agressif). Une question de
     // lecture de données (analyse) donne, si elle est juste : un changement de créature gratuit et +ANALYSIS_BONUS de dégâts.
     RAGE: { AT: 0.5, DMG: 0.25, AI: { sure: 10, std: 40, risky: 50 }, ANALYSIS_BONUS: 0.15 },

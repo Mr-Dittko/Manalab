@@ -20,7 +20,7 @@ Object.assign(GameEngine, {
   bossFighter(id) {
     const B = CONFIG.BOSSFIGHT.BOSSES[id], boss = this._bossCard(id), hpMax = Math.round(B.power * CONFIG.ARENA.HP_MULT * B.hpMult);
     return { uid: null, speciesId: null, boss: true, bossId: boss.id, name: boss.name.split(',')[0], type: B.type,
-      power: B.power, hp: hpMax, hpMax, chromatic: false, energy: 100, companion: false };
+      power: B.power, hp: hpMax, hpMax, chromatic: false, energy: 100, companion: false, fx: [] };
   },
 
   // Démarre le combat (gratuit). Renvoie le même objet `fight` que l'Arène, plus `fight.boss`.
