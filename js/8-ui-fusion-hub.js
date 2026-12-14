@@ -87,7 +87,7 @@ Object.assign(UI, {
   _fuHubHtml(D) {
     const feat = D.ready[0], cr = D.crossReady[0];
     const A = feat ? feat.speciesDef.id : cr ? cr.recipe.a : null, B = feat ? feat.speciesDef.id : cr ? cr.recipe.b : null;
-    const vat = id => `<div class="fh-vat ${id ? 'on' : ''}">${id ? Art.species(id, false) : '<span class="fh-q">?</span>'}</div>`;
+    const vat = (id, side) => `<div class="fh-vat ${side} ${id ? 'on' : ''}">${id ? Art.species(id, false) : '<span class="fh-q">?</span>'}</div>`;
     const counts = {};
     Object.values(state.specimens).forEach(sp => { const k = sp.speciesId + ':' + GameEngine.starsOf(sp); counts[k] = (counts[k] || 0) + 1; });
     const placed = [...new Set(Object.entries(counts).filter(([k, n]) => n >= 2 && !D.groups.some(g => g.key === k)).map(([k]) => SPECIES[k.split(':')[0]].name))];
@@ -97,7 +97,7 @@ Object.assign(UI, {
       <div class="ih-scene fh-scene">
         <img class="ah-bg" src="img/fusion/fusion_labo.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">
         <div class="ah-shade"></div>
-        <div class="fh-vats">${vat(A)}<span class="fh-plus">＋</span>${vat(B)}</div>
+        <div class="fh-stage">${vat(A, 'a')}<span class="fh-plus">＋</span>${vat(B, 'b')}</div>
         ${msg ? `<div class="fh-msg">${msg}</div>` : ''}
         <div class="fh-bar">
           <button class="btn btn-lg btn-gold fh-btn" data-action="fu-page" data-page="simple" ${D.groups.length ? '' : 'disabled'}>🧬 Fusion simple<small>${D.ready.length ? D.ready.length + ' prête' + (D.ready.length > 1 ? 's' : '') : D.groups.length ? 'formes finales : recyclage' : 'aucun doublon'}</small>${D.ready.length ? '<span class="en-dot"></span>' : ''}</button>

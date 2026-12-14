@@ -487,11 +487,16 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .en-pills .en-pill { flex-direction: row; justify-content: center; gap: 6px; padding: 5px 6px; } .en-pills .en-pill strong { font-size: 0.82rem; }
 
 /* --- Fusion : laboratoire en scène (js/8-ui-fusion-hub.js) --- */
-.fh-vats { position: absolute; left: 0; right: 0; top: 14%; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.fh-vat { width: 108px; height: 150px; border-radius: 54px 54px 22px 22px; background: linear-gradient(180deg, rgba(125, 211, 252, 0.15), rgba(14, 165, 233, 0.35)); border: 2px solid rgba(125, 211, 252, 0.7); box-shadow: inset 0 0 22px rgba(46, 242, 224, 0.3), 0 0 18px rgba(46, 242, 224, 0.25); display: flex; align-items: center; justify-content: center; }
-.fh-vat > svg, .fh-vat .art-wrap { width: 84px; height: 84px; display: block; } .fh-vat.on { animation: fhGlow 2.4s ease-in-out infinite; }
-.fh-q { font-size: 2.6rem; font-weight: 800; opacity: 0.4; } .fh-plus { font-size: 1.8rem; font-weight: 800; color: #fff; text-shadow: 0 2px 6px #000; }
-@keyframes fhGlow { 50% { box-shadow: inset 0 0 30px rgba(250, 204, 21, 0.45), 0 0 26px rgba(250, 204, 21, 0.4); } }
+.fh-scene { container-type: size; }
+/* Repère = l'image du labo (1080×1680) en « cover » : les cuves suivent le décor sur tous les écrans (js/8-ui-fusion-hub.js) */
+.fh-stage { position: absolute; left: 50%; top: 50%; width: max(100cqw, calc(100cqh * 1080 / 1680)); aspect-ratio: 1080 / 1680; transform: translate(-50%, -50%); pointer-events: none; }
+.fh-vat { position: absolute; top: 27.6%; width: 24.5%; height: 18.2%; display: flex; align-items: flex-end; justify-content: center; border-radius: 12% 12% 4% 4%; }
+.fh-vat.a { left: 8.8%; } .fh-vat.b { left: 66.9%; }
+.fh-vat > svg, .fh-vat .art-wrap { width: 98%; height: auto; max-height: 100%; display: block; margin-bottom: 1%; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35)); }
+.fh-vat.on { animation: fhGlow 2.4s ease-in-out infinite; }
+.fh-q { align-self: center; font-size: 2.6rem; font-weight: 800; opacity: 0.45; color: #bae6fd; text-shadow: 0 0 12px #22d3ee; }
+.fh-plus { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: 1.8rem; font-weight: 800; color: #fff; text-shadow: 0 2px 6px #000, 0 0 10px #22d3ee; }
+@keyframes fhGlow { 50% { box-shadow: inset 0 0 24px rgba(250, 204, 21, 0.35), 0 0 18px rgba(250, 204, 21, 0.3); } }
 .fh-msg { position: absolute; left: 10px; right: 10px; top: 62%; padding: 8px 10px; border-radius: 12px; background: rgba(5, 10, 24, 0.82); font-size: 0.8rem; text-align: center; line-height: 1.35; }
 .fh-bar { position: absolute; left: 8px; right: 8px; bottom: 10px; display: flex; gap: 8px; }
 .fh-btn { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; min-height: 62px; padding: 6px; font-size: 0.95rem; } .fh-btn small { font-size: 0.7rem; font-weight: 700; opacity: 0.9; }
