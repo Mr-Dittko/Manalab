@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 249, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 250, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -197,17 +197,17 @@ const CONFIG = {
     PHASE_AT: [2 / 3, 1 / 3],      // Gardien Alpha : les PV (en fraction) où il passe au tentacule suivant
     AI: { sure: 20, std: 50, risky: 30 },
     // Techniques et spéciale du joueur contre un boss : il résiste à l'étourdissement et au gel, les dégâts sur la durée sont réduits (DOT_MULT, % de ses PV énormes), la spéciale frappe un peu moins fort (SPECIAL_DMG)
-    DOT_MULT: 0.35, SPECIAL_DMG: 0.8,
+    DOT_MULT: 0.35, SPECIAL_DMG: 0.5,
     // Phase 2 : sous AT de ses PV le boss entre en rage (dégâts +DMG, change de type, plus agressif). Une question de
     // lecture de données (analyse) donne, si elle est juste : un changement de créature gratuit et +ANALYSIS_BONUS de dégâts.
     RAGE: { AT: 0.5, DMG: 0.25, AI: { sure: 10, std: 40, risky: 50 }, ANALYSIS_BONUS: 0.15 },
     SPECIAL: { MULTS: [3, 4, 5], DODGE: [0.3, 0.4, 0.6, 0.7], PARRY: 0.5 }, // dégâts = puissance × mult ; parer = moitié sûre ; esquiver = 0 avec la chance donnée
     BOSSES: {
-      lagoon: { type: 'Marin', power: 30, hpMult: 3, special: 'Raz-de-marée' },
-      forest: { type: 'Flore', power: 36, hpMult: 3.6, special: 'Pluie de lianes' },
-      plain:  { type: 'Faune', power: 40, hpMult: 3.2, special: 'Piqué du migrateur' },
+      lagoon: { type: 'Marin', power: 34, hpMult: 7, special: 'Raz-de-marée' },
+      forest: { type: 'Flore', power: 38, hpMult: 6.5, special: 'Pluie de lianes' },
+      plain:  { type: 'Faune', power: 42, hpMult: 6.5, special: 'Piqué du migrateur' },
       // Gardien Alpha (pieuvre) : 3 phases = 3 tentacules (un par biome). Le type, la puissance, la cadence des questions et des attaques changent à chaque phase.
-      final:  { type: 'Marin', power: 40, hpMult: 3.4, crit: 0.25, special: 'Étreinte des marées', phases: [
+      final:  { type: 'Marin', power: 40, hpMult: 10.5, crit: 0.25, special: 'Étreinte des marées', phases: [
         { biome: 'lagoon', icon: '🌊', name: 'Tentacule des marées', type: 'Marin', pm: 1, weakEvery: 3, specialEvery: 3, special: 'Étreinte des marées', regen: 0 },
         { biome: 'forest', icon: '🌿', name: 'Tentacule des lianes', type: 'Flore', pm: 1.12, weakEvery: 2, specialEvery: 3, special: 'Lianes étrangleuses', regen: 0.04 },
         { biome: 'plain', icon: '✨', name: 'Tentacule des étoiles', type: 'Faune', pm: 1.25, weakEvery: 3, specialEvery: 2, special: 'Rafale d’étoiles', regen: 0 }

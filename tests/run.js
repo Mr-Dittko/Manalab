@@ -1130,7 +1130,9 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
       return ev[0].t === 'attack' && ev[0].crit === true && f.boss.nextCrit === false; })());
     check('Boss : Parer = moitié sûre, Esquiver = espérance (1 − chance) × dégâts', (() => { const sp = G._bossPrepareSpecial(f); return sp.parry === Math.round(sp.dmg * 0.5) && Math.abs(sp.expDodge - sp.dmg * (1 - sp.dodge)) < 0.11 && (sp.best === 'dodge') === (sp.dodge > 0.5); })()); }
   { let c = 0, e = 0; for (let i = 0; i < 120; i++) { if (play('common', 'plain', i * 31 + 7).won) c++; if (play('epic', 'plain', i * 31 + 7).won) e++; }
-    check('Boss : une meilleure équipe compte (Plaine : épiques bien devant les communs, communs rarement vainqueurs)', e - c >= 30 && c <= 40, `communs ${c}/120, épiques ${e}/120`); }
+  { let w = 0; for (const id of ['lagoon', 'forest', 'plain', 'final']) for (let i = 0; i < 30; i++) if (play('common', id, i * 17 + 3).won) w++;
+    check('Boss : une équipe de communs (jeu simple) ne bat presque jamais un boss (boss renforcés, build 250)', w <= 3, `${w}/120`); }
+    check('Boss : une meilleure équipe compte (Plaine : épiques bien devant les communs, communs rarement vainqueurs)', e - c >= 10 && c <= 6, `communs ${c}/120, épiques ${e}/120`); }
   { const st = mk(); st.teacherMode = true; st.bosses.lagoon = false; const f = play('epic', 'lagoon', 99); const won = f.won;
     check('Boss : victoire = germe + récompenses 1re fois ; défaite = rien perdu', won ? (st.bosses.lagoon === true && f.result.first && f.result.shards === T.CONFIG.BOSS_REWARD.lagoon.shards) : (!st.bosses.lagoon && f.result.shards === 0)); }
   { let ok = true; const kinds = new Set(), tm = [{ power: 15 }, { power: 19 }, { power: 22 }], expect = { avg: '18,7', range: '7', median: '19' };
