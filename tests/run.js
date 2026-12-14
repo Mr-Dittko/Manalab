@@ -1679,6 +1679,10 @@ check('Bibliothèque d\'aides : chaque aide est rangée une seule fois, par écr
   const all = T.TIP_LIBRARY.flatMap(g => g.tips.map(t => t[0])), src = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
   return Object.keys(T.TIPS).every(k => all.filter(x => x === k).length === 1) && all.every(k => T.TIPS[k]) && /openTipLibrary/.test(src('js/8-ui-help.js')) && /btn-tip-lib/.test(src('js/8-ui-progress.js')) && /help-tips/.test(src('js/8-ui-help.js')); })());
 
+check('Entraînement : une ligne par espèce, filtres (type, tri, plafond caché par défaut)', (() => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js/8-ui-arena-team.js'), 'utf8');
+  return /_trf: \{ hideMax: true, type: 'all', sort: 'next' \}/.test(src) && /tr-grp/.test(src) && /data-trf/.test(src) && /tr-pill/.test(src) && /sort === 'low'/.test(src); })());
+
 check('Anti-clic réflexe : [data-lock] inactifs puis actifs ; explication différée pendant une question', (() => {
   const mk = () => { const cls = new Set(); return { disabled: false, classList: { add: c => cls.add(c), remove: c => cls.delete(c), has: c => cls.has(c) }, style: { setProperty() {} } }; };
   const b = mk(), root = { querySelectorAll: () => [b] };

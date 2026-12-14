@@ -124,20 +124,33 @@ Object.assign(UI, {
   },
 
   // --- Entraînement : une bonne réponse = de l'XP pour la créature choisie (limité par jour, une erreur ne coûte rien) ---
+  // Filtres de l'écran d'entraînement (gardés pendant la séance)
+  _trf: { hideMax: true, type: 'all', sort: 'next' },
+
   openTraining() {
-    const left = GameEngine.trainingLeft(), roster = GameEngine.arenaRoster();
-    const rows = roster.map(r => {
-      const sp = state.specimens[r.uid], li = GameEngine.levelInfo(sp), pct = li.need ? Math.min(100, Math.round(li.into / li.need * 100)) : 100;
-      return `<button type="button" class="tr-row" data-tr="${r.uid}" ${left > 0 ? '' : 'disabled'} aria-label="Entraîner ${r.name}, niveau ${li.level}">
-        <span class="tr-fig">${Art.species(r.speciesId, r.chromatic)}</span>
-        <span class="tr-main"><strong>${r.name}</strong> ${r.companion ? '' : this.starsHtml(r.stars)}<small>Niv. ${li.level} / ${li.cap}${li.banked ? ' · XP en réserve (gagne une ★)' : li.maxed ? ' · max' : ''}</small>
-        <span class="progress-track tr-bar"><span class="progress-fill" style="width:${li.atCap && !li.banked ? 100 : pct}%"></span></span></span></button>`;
-    }).join('');
-    this.openModal(`<div class="res-modal"><div class="panel-title" style="margin-bottom:4px;">🏋️ Entraînement</div>
-      <p class="ac-help" style="margin:0 0 8px;">Choisis une créature, réponds juste à une question : elle gagne de l’XP. Une erreur ne coûte rien. <strong>${left} entraînement${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''} aujourd’hui.</strong></p>
-      <div class="tr-list">${rows || '<p class="dex-empty">Aucune créature.</p>'}</div>
-      <button type="button" class="btn" id="tr-close" style="width:100%;margin-top:10px;">Fermer</button></div>`);
+    const left = GameEngine.trainingLeft(), F = this._trf, I = ARENA_DATA.TYPE_ICON;
+    const all = GameEngine.arenaRoster().map(r => { const sp = state.specimens[r.uid], li = GameEngine.levelInfo(sp); return { r, li, frac: li.need ? li.into / li.need : 1, blocked: li.maxed || (li.atCap && !li.banked) || li.banked }; });
+    const visible = all.filter(x => (F.type === 'all' || x.r.type === F.type) && !(F.hideMax && x.blocked));
+    const hidden = all.filter(x => (F.type === 'all' || x.r.type === F.type) && F.hideMax && x.blocked).length;
+    // Une ligne par espèce ; les exemplaires identiques (★, niveau, XP) sont regroupés « ×2 »
+    const groups = new Map();
+    visible.forEach(x => { if (!groups.has(x.r.speciesId)) groups.set(x.r.speciesId, { id: x.r.speciesId, r: x.r, pills: new Map() });
+      const g = groups.get(x.r.speciesId), k = `${x.r.stars}|${x.li.level}|${x.li.into}`; const pl = g.pills.get(k); if (pl) pl.n++; else g.pills.set(k, { ...x, n: 1 }); });
+    const list = [...groups.values()].map(g => { g.list = [...g.pills.values()].sort((a, b) => b.li.level - a.li.level || b.frac - a.frac); g.best = Math.max(...g.list.map(x => x.frac)); g.low = Math.min(...g.list.map(x => x.li.level)); return g; });
+    list.sort(F.sort === 'low' ? (a, b) => a.low - b.low || a.r.name.localeCompare(b.r.name) : F.sort === 'name' ? (a, b) => a.r.name.localeCompare(b.r.name) : (a, b) => b.best - a.best || a.r.name.localeCompare(b.r.name));
+    const rows = list.map(g => `<div class="tr-grp"><span class="tr-fig">${Art.species(g.r.speciesId, g.r.chromatic)}</span>
+      <div class="tr-gmain"><strong>${I[g.r.type] || ''} ${g.r.name}</strong>
+        <div class="tr-pills">${g.list.map(x => `<button type="button" class="tr-pill" data-tr="${x.r.uid}" ${left > 0 ? '' : 'disabled'} aria-label="Entraîner ${g.r.name}, niveau ${x.li.level}">
+          <span class="tr-pt">${x.r.companion ? '' : '★'.repeat(x.r.stars || 1)} Niv.${x.li.level}${x.n > 1 ? ` ×${x.n}` : ''}</span><span class="progress-track tr-bar"><span class="progress-fill" style="width:${x.blocked ? 100 : Math.round(x.frac * 100)}%"></span></span></button>`).join('')}</div></div></div>`).join('');
+    const chip = (grp, val, label) => `<button type="button" class="tr-chip${F[grp] === val ? ' on' : ''}" data-trf="${grp}:${val}" aria-pressed="${F[grp] === val}">${label}</button>`;
+    this.openModal(`<div class="res-modal"><div class="tr-head"><span class="panel-title">🏋️ Entraînement</span><span class="tr-left${left > 0 ? '' : ' none'}">${left} restant${left > 1 ? 's' : ''}</span></div>
+      <p class="ac-help" style="margin:0 0 6px;">Touche une créature, réponds juste à une question : elle gagne de l’XP. Une erreur ne coûte rien.</p>
+      <div class="tr-filters">${chip('type', 'all', 'Tous')}${chip('type', 'Faune', '🐾')}${chip('type', 'Marin', '🌊')}${chip('type', 'Flore', '🌿')}<span class="tr-sep"></span>${chip('sort', 'next', 'Bientôt niv. +')}${chip('sort', 'low', 'Plus faibles')}${chip('sort', 'name', 'A-Z')}</div>
+      <button type="button" class="tr-chip wide${F.hideMax ? ' on' : ''}" data-trf="hideMax:${!F.hideMax}" aria-pressed="${F.hideMax}">${F.hideMax ? `👁️ Au plafond cachées (${hidden}) · afficher` : '🙈 Cacher celles au plafond'}</button>
+      <div class="tr-list">${rows || '<p class="dex-empty">Rien à entraîner avec ces filtres.</p>'}</div>
+      <button type="button" class="btn" id="tr-close" style="width:100%;margin-top:8px;">Fermer</button></div>`);
     document.querySelectorAll('#modal-box [data-tr]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); this.openTrainChoice(b.dataset.tr); }));
+    document.querySelectorAll('#modal-box [data-trf]').forEach(b => b.addEventListener('click', () => { AudioFX.play('click'); const [k, v] = b.dataset.trf.split(':'); F[k] = k === 'hideMax' ? v === 'true' : v; this.openTraining(); }));
     document.getElementById('tr-close').addEventListener('click', () => { this.closeModal(); this.renderArena(); });
   },
 

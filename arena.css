@@ -534,3 +534,22 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .as-p.ring.cyan { border-color: #67e8f9; box-shadow: 0 0 12px #22d3ee; }
 .as-p.ring.green { border-color: #86efac; box-shadow: 0 0 12px #22c55e; }
 .as-p.ring.violet { border-color: #c4b5fd; box-shadow: 0 0 12px #8b5cf6; }
+
+/* Entraînement : une ligne par espèce, pastilles par exemplaire (js/8-ui-arena-team.js) */
+.tr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.tr-left { font-size: 0.78rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(46, 242, 224, 0.16); border: 1px solid var(--accent-cyan); white-space: nowrap; }
+.tr-left.none { background: rgba(251, 113, 133, 0.16); border-color: #fb7185; }
+.tr-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 6px; }
+.tr-sep { flex: 1 0 8px; }
+.tr-chip { min-height: 38px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.05); color: #fff; font: inherit; font-size: 0.76rem; font-weight: 700; }
+.tr-chip.on { border-color: var(--accent-cyan); background: rgba(46, 242, 224, 0.16); }
+.tr-chip.wide { width: 100%; margin-bottom: 6px; border-radius: var(--radius-sm); }
+.tr-grp { display: flex; align-items: center; gap: 8px; padding: 5px 6px; margin-bottom: 5px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.04); }
+.tr-grp .tr-fig { flex: 0 0 44px; width: 44px; height: 44px; }
+.tr-gmain { flex: 1; min-width: 0; display: grid; gap: 3px; } .tr-gmain > strong { font-size: 0.86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.tr-pill { display: grid; gap: 3px; min-width: 88px; min-height: 44px; padding: 4px 8px; text-align: left; border-radius: 10px; border: 1px solid var(--accent-cyan); background: rgba(46, 242, 224, 0.1); color: #fff; font: inherit; }
+.tr-pill:disabled { opacity: 0.45; border-color: var(--glass-border); }
+.tr-pt { font-size: 0.74rem; font-weight: 800; white-space: nowrap; } .tr-pill .tr-bar { height: 5px; }
+.tr-grp { text-align: left; } .tr-grp .tr-fig { flex-basis: 38px; width: 38px; height: 38px; }
+.tr-pills { gap: 4px; } .tr-pill { flex: 1 1 66px; min-width: 0; padding: 3px 6px; } .tr-pt { font-size: 0.68rem; }
