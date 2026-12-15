@@ -157,7 +157,7 @@ const GameEngine = {
     let chromaCount = 0;
     for (const c of creatures) {
       const def = SPECIES[c.speciesId];
-      baseProd += Utils.specimenRate(def, c.chromatic, c.stars);
+      baseProd += Utils.specimenRate(def, c.chromatic, c.stars) * this.itemMult(c.uid, 'prod');
       if (c.chromatic) chromaCount++;
     }
     const synBonus = activeSynergy ? activeSynergy.bonus : 0;

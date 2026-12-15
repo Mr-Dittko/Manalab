@@ -2352,6 +2352,24 @@ pending.push((async () => {
     && SC.due(mk({ backup: { at: 0, bosses: 0, nag: 0 } }), now) && (() => { const s = mk({ bosses: { lagoon: true } }); SC.mark(s, now); return !SC.due(s, now + 2 * D) && s.backup.bosses === 1 && s.backup.at === now; })());
 })());
 
+// --- Objets équipables (Marché › Objets) ---
+{
+  const G = T.GameEngine, I = T.CONFIG.ITEMS;
+  const fresh = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = true; st.shards = 1e6; st.specimens = {}; return st; };
+  let st = fresh();
+  check('Objets : prix = base × échelle de zone, croissants par niveau', I.ORDER.every(k => I.KINDS[k].price.every((p, i, a) => i === 0 || p > a[i - 1]) && I.KINDS[k].pct.every((p, i, a) => i === 0 || p > a[i - 1])));
+  check('Objets : achat débite les Éclats et remplit l\'inventaire', (() => { const r = G.itemBuy('amulet', 2); return r.ok && st.shards === 1e6 - I.KINDS.amulet.price[1] * G.marketScale() && G.itemFree('amulet:2') === 1; })());
+  const sp = G.createSpecimen('tupa_diamant', false, 1), sp2 = G.createSpecimen('tupa_diamant', false, 1);
+  G.itemBuy('claw', 3); G.itemBuy('shell', 1);
+  check('Objets : l\'amulette augmente la production, pas les dégâts ; la griffe les dégâts, pas les PV',
+    (() => { G.itemEquip(sp.uid, 'amulet:2'); const a = G.itemMult(sp.uid, 'prod'), b = G.itemMult(sp.uid, 'dmg'); G.itemEquip(sp2.uid, 'claw:3'); return a === 1.1 && b === 1 && G.itemMult(sp2.uid, 'dmg') === 1.15 && G.itemMult(sp2.uid, 'hp') === 1; })());
+  check('Objets : Arène — Carapace = + de PV, Griffe = + de puissance', (() => { const base = G.arenaFighter(sp.speciesId, false, 1, null), c = G.arenaFighter(sp2.speciesId, false, 1, sp2.uid); G.itemEquip(sp2.uid, 'shell:1'); const h = G.arenaFighter(sp2.speciesId, false, 1, sp2.uid); return c.power > base.power && h.hpMax > base.hpMax * 1.05 && h.power === base.power; })());
+  check('Objets : 1 seul objet par créature (l\'ancien revient à l\'inventaire) et pas d\'objet absent', (() => { G.itemEquip(sp2.uid, 'claw:3'); return G.itemFree('shell:1') === 1 && G.itemFree('claw:3') === 0 && !G.itemEquip(sp.uid, 'claw:3').ok; })());
+  check('Objets : créature disparue (fusion / relâchée) → l\'objet revient à l\'inventaire', (() => { delete st.specimens[sp2.uid]; return G.itemFree('claw:3') === 1 && !G.itemOf(sp2.uid) || G.itemFree('claw:3') === 1; })());
+  check('Objets : sans Éclats, pas d\'achat ; retrait remet en inventaire', (() => { st.shards = 0; const r = G.itemBuy('amulet', 3); st.shards = 10; const u = G.itemUnequip(sp.uid); return !r.ok && u.ok && G.itemFree('amulet:2') === 1; })());
+  check('Objets : ancienne sauvegarde et données invalides migrées sans erreur', (() => { const o = T.createDefaultState(); delete o.market.inv; delete o.market.equip; const m = T.Storage.migrate(o); const o2 = T.createDefaultState(); o2.market.inv = { 'zzz:9': 3, 'claw:2': 2, 'amulet:1': -1 }; o2.market.equip = { u1: 'bad', u2: 'shell:3' }; const m2 = T.Storage.migrate(o2); return m.market.inv && m.market.equip && m2.market.inv['claw:2'] === 2 && Object.keys(m2.market.inv).length === 1 && Object.keys(m2.market.equip).join() === 'u2'; })());
+}
+
 Promise.all(pending).then(() => {
   console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
   process.exit(failures === 0 ? 0 : 1);

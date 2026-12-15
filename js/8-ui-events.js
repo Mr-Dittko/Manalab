@@ -172,6 +172,11 @@ Object.assign(UI, {
           this.reserveOpen(el.dataset.i);
           break;
 
+        case 'item-open':
+          AudioFX.play('click');
+          this.openItemEquip(el.dataset.uid);
+          break;
+
         case 'quick-fill':
           this.reservePick(Number(el.dataset.enc));
           break;

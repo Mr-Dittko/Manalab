@@ -41,7 +41,7 @@ function createDefaultState() {
     bank: { principal: 0, interest: 0, day: 0, seen: 0, up: 0, log: [] }, // Banque : dépôt, intérêts cumulés, dernier jour compté / vu, relevé
     backup: { at: 0, bosses: 0, nag: 0 },   // dernière sauvegarde exportée (date, boss vaincus à ce moment-là, dernier jour de rappel)
     training: { day: -1, used: 0 }, // entraînement des créatures : jour (bankDayNum) et nombre de bonnes réponses du jour
-    market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '', conv: { day: -1, raw: 0, pure: 0 }, offer: { day: -1, pick: '', bought: false }, chest: { day: -1, pick: '', opened: false, win: false, gain: 0 } }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu, achats de Mana du jour
+    market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '', conv: { day: -1, raw: 0, pure: 0 }, offer: { day: -1, pick: '', bought: false }, chest: { day: -1, pick: '', opened: false, win: false, gain: 0 }, inv: {}, equip: {} }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu, achats de Mana du jour
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
     settings: { bigFont: false, contrast: false, calm: false },
@@ -149,7 +149,11 @@ const Storage = {
     const r = raw && typeof raw === 'object' ? raw : {}, def = createDefaultState().market, c = r.conv && typeof r.conv === 'object' ? r.conv : {};
     const q = v => (Number.isInteger(v) && v >= 0 && v <= CONFIG.ECONOMY.CONVERT.MAX_PER_DAY ? v : 0);
     const o = r.offer && typeof r.offer === 'object' ? r.offer : {}, k = r.chest && typeof r.chest === 'object' ? r.chest : {};
-    return { ...def, ...r, conv: { day: Number.isInteger(c.day) ? c.day : -1, raw: q(c.raw), pure: q(c.pure) },
+    const K = CONFIG.ITEMS.KINDS, okKey = k => { const [kind, lv] = String(k).split(':'); return !!K[kind] && [1, 2, 3].includes(Number(lv)); };
+    const inv = {}, equip = {};
+    if (r.inv && typeof r.inv === 'object') for (const [k, n] of Object.entries(r.inv)) if (okKey(k) && Number.isInteger(n) && n > 0 && n < 1000) inv[k] = n;
+    if (r.equip && typeof r.equip === 'object') for (const [u, k] of Object.entries(r.equip)) if (okKey(k)) equip[u] = k;
+    return { ...def, ...r, inv, equip, conv: { day: Number.isInteger(c.day) ? c.day : -1, raw: q(c.raw), pure: q(c.pure) },
       offer: { day: Number.isInteger(o.day) ? o.day : -1, pick: ['A', 'B', 'C'].includes(o.pick) ? o.pick : '', bought: o.bought === true },
       chest: { day: Number.isInteger(k.day) ? k.day : -1, pick: ['A', 'B', 'C'].includes(k.pick) ? k.pick : '', opened: k.opened === true, win: k.win === true, gain: Number.isInteger(k.gain) && k.gain >= 0 ? k.gain : 0 } };
   },
@@ -301,7 +305,7 @@ const Storage = {
         if (!uid) continue;
         const sp = state.specimens[uid];
         const def = sp && SPECIES[sp.speciesId];
-        if (def) encBase += Utils.specimenRate(def, sp.chromatic, sp.stars);
+        if (def) encBase += Utils.specimenRate(def, sp.chromatic, sp.stars) * GameEngine.itemMult(sp.uid, 'prod');
       }
       if (enc.unstable) encBase *= CONFIG.INSTABILITY_PENALTY;
       rate += encBase * boostMult;

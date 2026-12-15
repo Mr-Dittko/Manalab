@@ -183,3 +183,52 @@ Object.assign(GameEngine, {
     return { ok: true, paid: price, base };
   }
 });
+
+// ---- Objets équipables (Amulette / Carapace / Griffe) : inventaire = achetés − portés ; un objet dont la créature a disparu revient seul à l'inventaire ----
+Object.assign(GameEngine, {
+  itemKey(kind, lvl) { return `${kind}:${lvl}`; },
+  itemParse(key) { const [kind, lv] = String(key || '').split(':'), K = CONFIG.ITEMS.KINDS[kind], lvl = Number(lv); return K && lvl >= 1 && lvl <= 3 ? { kind, lvl, stat: K.stat, pct: K.pct[lvl - 1], key } : null; },
+  itemPrice(kind, lvl) { return CONFIG.ITEMS.KINDS[kind].price[lvl - 1] * this.marketScale(); },
+
+  // Objets portés par des créatures qui existent encore (les autres sont libérés)
+  itemEquipMap() {
+    const eq = state.market.equip;
+    for (const u of Object.keys(eq)) if (!state.specimens[u]) delete eq[u];
+    return eq;
+  },
+  itemOwned(key) { return state.market.inv[key] || 0; },
+  itemFree(key) { const used = Object.values(this.itemEquipMap()).filter(k => k === key).length; return Math.max(0, this.itemOwned(key) - used); },
+  itemOf(uid) { return uid ? this.itemParse(state.market.equip[uid]) : null; },
+  // Multiplicateur de la stat ('prod' | 'hp' | 'dmg') pour la créature uid (1 sans objet)
+  itemMult(uid, stat) { const it = this.itemOf(uid); return it && it.stat === stat ? 1 + it.pct / 100 : 1; },
+
+  itemBuy(kind, lvl) {
+    if (!this.marketOpen()) return { ok: false, msg: 'Le Marché est fermé.' };
+    if (!CONFIG.ITEMS.KINDS[kind] || ![1, 2, 3].includes(lvl)) return { ok: false, msg: 'Objet inconnu.' };
+    const price = this.itemPrice(kind, lvl), key = this.itemKey(kind, lvl);
+    if (state.shards < price) return { ok: false, msg: `Il te faut ${Utils.formatNum(price)} ✦.` };
+    if (this.itemOwned(key) >= 99) return { ok: false, msg: 'Stock plein pour cet objet.' };
+    state.shards -= price; state.market.inv[key] = this.itemOwned(key) + 1;
+    this.emit('stateChanged', { areas: ['hud', 'market', 'nav'] });
+    return { ok: true, paid: price, key };
+  },
+
+  // Équipe un objet libre ; l'ancien objet de la créature retourne à l'inventaire (1 seul objet par créature)
+  itemEquip(uid, key) {
+    if (!state.specimens[uid]) return { ok: false, msg: 'Créature introuvable.' };
+    if (!this.itemParse(key)) return { ok: false, msg: 'Objet inconnu.' };
+    const cur = state.market.equip[uid];
+    if (cur === key) return { ok: true, same: true };
+    if (this.itemFree(key) < 1) return { ok: false, msg: 'Tu n’as plus cet objet en inventaire.' };
+    state.market.equip[uid] = key;
+    this.emit('stateChanged', { areas: ['enclosures', 'arena', 'market', 'hud'] });
+    return { ok: true, item: this.itemParse(key), swapped: cur || null };
+  },
+  itemUnequip(uid) {
+    if (!state.market.equip[uid]) return { ok: false, msg: 'Aucun objet porté.' };
+    delete state.market.equip[uid];
+    this.emit('stateChanged', { areas: ['enclosures', 'arena', 'market', 'hud'] });
+    return { ok: true };
+  },
+  itemInventoryCount() { return Object.keys(state.market.inv).reduce((n, k) => n + this.itemFree(k), 0); }
+});

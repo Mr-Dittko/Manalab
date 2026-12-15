@@ -59,10 +59,12 @@ Object.assign(UI, {
     const slotsHtml = enc.slots.map(uid => {
       if (!uid) return `<div class="slot-box empty-clickable en-slot" data-action="quick-fill" data-enc="${enc.id}"><span class="en-plus">＋</span><small>Libre</small></div>`;
       const sp = state.specimens[uid], def = SPECIES[sp.speciesId];
+      const it = GameEngine.itemOf(uid), od = it && MARKET_DATA.OBJECTS[it.kind];
       return `<div class="slot-box filled en-slot ${sp.chromatic ? 'chromatic-card' : ''}">
+          <button class="en-item t${it ? it.lvl : 0}" data-action="item-open" data-uid="${uid}" aria-label="${it ? `${od.name} niveau ${it.lvl} : changer` : 'Équiper un objet'}">${it ? od.icon : '🎒'}</button>
           <button class="slot-remove-btn" data-action="remove-specimen" data-uid="${uid}" title="Envoyer en réserve">×</button>
           <div class="creature-svg-sm">${Art.species(def.id, sp.chromatic)}</div>
-          <small class="en-rate">+${Utils.formatRate(Utils.specimenRate(def, sp.chromatic, sp.stars))}/s${sp.chromatic ? ' 🌈' : ''} · N${GameEngine.levelOf(sp)}</small><span class="res-stars">${this.starsHtml(GameEngine.starsOf(sp))}</span></div>`;
+          <small class="en-rate">+${Utils.formatRate(Utils.specimenRate(def, sp.chromatic, sp.stars) * GameEngine.itemMult(uid, 'prod'))}/s${sp.chromatic ? ' 🌈' : ''} · N${GameEngine.levelOf(sp)}</small><span class="res-stars">${this.starsHtml(GameEngine.starsOf(sp))}</span></div>`;
     }).join('');
     const info = `<strong style="color:#2ef2e0;">+${stats.finalProd.toFixed(1).replace(/\.0$/, '')} ✦/s</strong> · ${stats.activeSynergy
       ? `✨ ${stats.activeSynergy.name} <strong style="color:#2ef2e0;">+${Math.round(stats.synBonus * 100)}%</strong>`

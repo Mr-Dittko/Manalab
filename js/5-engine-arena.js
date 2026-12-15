@@ -26,8 +26,9 @@ Object.assign(GameEngine, {
     const energy = sp ? Math.round(this.specimenEnergy(sp)) : 100; // la fatigue réduit la puissance de tes créatures
     const stars = sp ? this.starsOf(sp) : Math.min(CONFIG.STARS.MAX, Math.max(1, starsOverride || 1));
     const level = sp ? this.levelOf(sp) : Math.max(1, levelOverride || 1), lm = this.levelMult(level);
-    const power = Math.max(1, Math.round(this.arenaPower(def, chromatic, stars) * scale * this.energyFactor(energy) * lm));
-    const hpMax = power * CONFIG.ARENA.HP_MULT;
+    const basePower = Math.max(1, Math.round(this.arenaPower(def, chromatic, stars) * scale * this.energyFactor(energy) * lm));
+    const power = Math.max(1, Math.round(basePower * this.itemMult(uid, 'dmg')));   // Griffe : + de dégâts
+    const hpMax = Math.round(basePower * CONFIG.ARENA.HP_MULT * this.itemMult(uid, 'hp'));   // Carapace : + de PV
     const companion = !!uid && this.isCompanion(uid);
     return { uid, speciesId, rarity: def.rarity, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, level, speed: Math.round(this.arenaSpeed(def, stars) * lm), defense: Math.round(this.arenaDefense(def, stars) * lm), techs: this.arenaTechsAt(def, level), techLocked: this.arenaTechList(def).filter(t => t.lvl > level), fx: [], healUsed: 0, charge: 0, specialUsed: false, hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion, foe: !uid && starsOverride !== null };
   },

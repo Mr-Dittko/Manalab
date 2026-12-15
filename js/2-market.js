@@ -14,6 +14,14 @@ const MARKET_DATA = {
   TYPES: ['Faune', 'Flore', 'Marin']
 };
 
+// Objets équipables : noms, icônes, descriptions (bonus et prix : CONFIG.ITEMS)
+MARKET_DATA.OBJECTS = {
+  amulet: { icon: '🍀', name: 'Amulette de chance', stat: 'production', short: 'Éclats/s', desc: 'Porté par une créature, il augmente ses Éclats par seconde.' },
+  shell:  { icon: '🛡️', name: 'Carapace', stat: 'PV', short: 'PV en Arène', desc: 'Porté par une créature, il augmente ses PV en Arène et contre les boss.' },
+  claw:   { icon: '⚔️', name: 'Griffe', stat: 'dégâts', short: 'dégâts en Arène', desc: 'Porté par une créature, il augmente ses dégâts en Arène et contre les boss.' }
+};
+MARKET_DATA.TIERS = ['', 'I', 'II', 'III'];
+
 // Cuisine de Tiki : deux ingrédients par type de créature
 const KITCHEN_DATA = {
   INGREDIENTS: {

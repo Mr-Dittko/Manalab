@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 264, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 265, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -235,6 +235,17 @@ const CONFIG = {
     // Coffres du jour : même prix pour 3 coffres « p % de gagner G ✦, sinon c ✦ » ; on choisit le meilleur GAIN MOYEN. Montants × échelle de zone (1 / 5 / 15)
     CHESTS: { PRICE: [100, 150, 200], PCT: [10, 20, 25, 40, 50, 60], PRIZE: [400, 500, 600, 800, 1000], CONSOL: [0, 20, 40, 60], BONUS_MANA: 1 },
     OFFERS: { PCTS: [10, 20, 25, 30, 40], PCT_N: [2, 4], FREE: [[3, 2], [4, 3], [5, 4]], LOT_N: [2, 3, 4, 5], LOT_UNIT: [35, 40, 45, 50, 55] }
+  },
+
+  // Objets équipables (Marché, onglet Objets) : 1 objet par créature, 3 niveaux. Prix de base × échelle de zone (1 / 5 / 15, comme le reste du Marché).
+  // prod = +% d'Éclats/s de la créature ; hp = +% de PV en Arène ; dmg = +% de puissance (dégâts) en Arène. Un objet qui n'est plus porté (créature fusionnée, relâchée…) revient à l'inventaire.
+  ITEMS: {
+    KINDS: {
+      amulet: { stat: 'prod', pct: [5, 10, 15], price: [400, 1200, 3000] },
+      shell:  { stat: 'hp',   pct: [10, 20, 30], price: [300, 900, 2400] },
+      claw:   { stat: 'dmg',  pct: [5, 10, 15],  price: [300, 900, 2400] }
+    },
+    ORDER: ['amulet', 'shell', 'claw']
   },
 
   // Énergie des créatures (Arène) : un combat fatigue, le repos et la Cuisine de Tiki la rendent.
