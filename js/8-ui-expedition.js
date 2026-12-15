@@ -20,6 +20,7 @@ Object.assign(UI, {
   _exFig(uid) { const sp = state.specimens[uid]; return sp ? `<span class="it-fig">${Art.species(sp.speciesId, sp.chromatic)}</span>` : '<span class="ex-empty">＋</span>'; },
 
   openExpedition() {
+    this._exPickOpen = false;
     this._exStop();
     const G = GameEngine;
     if (!G.expeditionOpen()) { this.showToast('🔒 Apaise d’abord le Léviathan du Lagon pour ouvrir le camp d’expédition.', 'cyan'); return; }
@@ -56,6 +57,7 @@ Object.assign(UI, {
 
   // --- Préparer ---
   _exBuild() {
+    this._exPickOpen = false;
     const G = GameEngine, E = CONFIG.EXPEDITION, X = this._ex, D = EXPEDITION_DATA;
     if (!G.expeditionZoneOpen(X.zone)) X.zone = 'lagoon';
     X.team = X.team.filter(u => state.specimens[u] && !G.expeditionBusy(u)).slice(0, 3);
@@ -85,22 +87,55 @@ Object.assign(UI, {
   },
 
   _exBind() {
-    document.querySelectorAll('#modal-box [data-action="market"]').forEach(b => b.addEventListener('click', () => this.expeditionAction({ do: b.dataset.do, v: b.dataset.v, uid: b.dataset.uid })));
+    document.querySelectorAll('#modal-box [data-action="market"]').forEach(b => b.addEventListener('click', () => this.expeditionAction({ do: b.dataset.do, v: b.dataset.v, uid: b.dataset.uid, k: b.dataset.k, i: b.dataset.i })));
     const c = document.getElementById('btn-ex-close'); if (c) c.addEventListener('click', () => { this._exStop(); this.closeModal(); this.renderDirty(); });
   },
 
-  // Choix de l'équipe : liste des créatures disponibles
+  // Choix de l'équipe : même présentation que l'Arène (3 emplacements, filtres, tri, vignettes) + aides propres à l'expédition
+  _exF: { type: 'all', sort: 'power', group: true },
+  _exList: [],
+  _EX_SORTS: [['power', '⚔️ Puissance'], ['energy', '⚡'], ['rarity', '⭐'], ['name', '🔤']],
+
+  // Équipe conseillée : les plus fortes assez reposées, de types différents d'abord (+25 %)
+  _exAutoTeam() {
+    const G = GameEngine, X = this._ex, E = CONFIG.EXPEDITION, pool = G.arenaRoster().filter(r => G.specimenEnergy(state.specimens[r.uid]) >= E.DURS[X.dur].need), team = [], types = new Set();
+    pool.forEach(r => { if (team.length < 3 && !types.has(r.type)) { team.push(r.uid); types.add(r.type); } });
+    pool.forEach(r => { if (team.length < 3 && !team.includes(r.uid)) team.push(r.uid); });
+    X.team = team;
+  },
+
   _exPick() {
-    const G = GameEngine, X = this._ex, I = ARENA_DATA.TYPE_ICON, E = CONFIG.EXPEDITION;
-    const rows = G.arenaRoster().map(r => { const sp = state.specimens[r.uid], en = Math.round(G.specimenEnergy(sp)), need = E.DURS[X.dur].need, ok = en >= need, on = X.team.includes(r.uid);
-      return `<button class="it-line${on ? ' ex-on' : ''}" data-action="market" data-do="ex-tog" data-uid="${r.uid}" ${ok || on ? '' : 'disabled'}><span class="it-fig">${Art.species(r.speciesId, r.chromatic)}</span>
-        <span class="it-main"><strong>${r.name}</strong><small>${r.companion ? '💞' : '★'.repeat(r.stars || 1)} Niv.${r.level} · ${I[r.type] || ''} · ⚔️ ${r.power} · ⚡ ${en} %${ok ? '' : ` (il faut ⚡ ${need} %)`}</small></span>
-        <span class="it-add">${on ? '✓' : '＋'}</span></button>`; }).join('');
-    this.openModal(`<h2 style="text-align:center;margin-bottom:6px;">Choisis 3 créatures <small>(${X.team.length}/3)</small></h2>
-      <p class="mk-note" style="text-align:center;margin-bottom:8px;">Touche pour ajouter ou retirer. Elles ne combattent pas pendant l’expédition.</p>
-      <div class="it-lines">${rows || '<p class="mk-note">Aucune créature disponible.</p>'}</div>
-      <button class="btn btn-primary" style="width:100%;margin-top:8px;min-height:48px;" data-action="market" data-do="ex-back">✔ Valider l’équipe</button>`);
-    this._exBind();
+    const G = GameEngine, X = this._ex, F = this._exF, E = CONFIG.EXPEDITION, I = ARENA_DATA.TYPE_ICON, need = E.DURS[X.dur].need, R = E.REQ[X.zone];
+    const roster = G.arenaRoster();
+    X.team = X.team.filter(u => roster.some(r => r.uid === u));
+    const R_ = CONFIG.RARITY_ORDER, byPow = (a, b) => b.power - a.power, byName = (a, b) => a.name.localeCompare(b.name, 'fr');
+    const cmp = { power: (a, b) => byPow(a, b) || byName(a, b), energy: (a, b) => (b.energy - a.energy) || byPow(a, b), rarity: (a, b) => (R_.indexOf(b.rarity) - R_.indexOf(a.rarity)) || byPow(a, b), name: byName }[F.sort] || byPow;
+    // les créatures assez reposées d'abord, les fatiguées (grisées) à la fin
+    const items = this._exList = this.arenaPickItems(roster, { type: F.type, group: F.group, sort: 'power' }, []).sort((a, b) => ((b.energy >= need) - (a.energy >= need)) || cmp(a, b));
+    const chip = (k, v, label, on) => `<button type="button" class="dex-chip ${on ? 'on' : ''}" data-action="market" data-do="ex-f" data-k="${k}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
+    const types = [['all', '🗂️'], ...['Marin', 'Flore', 'Faune'].map(t => [t, I[t]])];
+    const slots = [0, 1, 2].map(n => { const r = X.team[n] && roster.find(x => x.uid === X.team[n]);
+      return r ? `<button type="button" class="arena-slot full atp-slot" data-action="market" data-do="ex-rm" data-uid="${r.uid}" aria-label="Retirer ${r.name}"><span class="arena-order">${n + 1}</span><div class="afm-fig">${Art.species(r.speciesId, r.chromatic)}</div><strong>${r.name}</strong><small>${I[r.type]} ⚔️ ${r.power} · ⚡${Math.round(G.specimenEnergy(state.specimens[r.uid]))}%</small></button>`
+        : `<div class="arena-slot atp-slot"><span class="arena-order">${n + 1}</span><div class="arena-plus">＋</div><small>Libre</small></div>`; }).join('');
+    const power = G.expeditionPower(X.team), tier = G.expeditionTier(power, X.zone), tb = X.team.length === 3 && G.expeditionTypesBonus(X.team);
+    const nextAt = tier < 2 ? R[tier + 1] : null, D = EXPEDITION_DATA, pct = Math.min(100, Math.round(power / R[2] * 100));
+    const sum = `<div class="ex-prev ex-sum"><div class="ex-tier t${tier}">${D.TIERS[tier].icon} <strong>Rang : ${D.TIERS[tier].name}</strong> · ⚔️ ${power}</div><div class="ex-bar"><i style="width:${pct}%"></i></div>
+      <small>${nextAt ? `Encore <b>${Math.max(0, nextAt - power)}</b> pour ${D.TIERS[tier + 1].icon} ${D.TIERS[tier + 1].name} (dès ${nextAt}).` : '🥇 Or atteint !'} · ${tb ? '🌈 3 types : +25 % d’Éclats' : '💡 3 types différents = +25 % d’Éclats'}</small></div>`;
+    const tiles = items.map((it, k) => { const sel = it.uids.filter(u => X.team.includes(u)).length, tired = it.energy < need;
+      return `<button type="button" class="dex-tile res-tile atp-tile rar-b-${it.rarity} ${sel ? 'sel' : ''} ${tired ? 'ex-tired' : ''} ${it.chromatic ? 'chromatic-card' : ''}" data-action="market" data-do="ex-tile" data-i="${k}" ${tired && !sel ? 'disabled' : ''} aria-label="${it.name}, puissance ${it.power}, énergie ${it.energy} %">
+        <span class="dex-tile-art">${Art.species(it.speciesId, it.chromatic)}</span><span class="dex-tile-name">${it.name}</span>${it.companion ? '' : `<span class="res-stars">${this.starsHtml(it.stars)}</span>`}
+        <span class="res-tile-rate">${I[it.type]} ⚔️ ${it.power} · Niv.${it.level}</span><span class="ex-en${tired ? ' low' : ''}">⚡ ${it.energy} %${tired ? ` (${need} requis)` : ''}</span>
+        ${it.uids.length > 1 ? `<span class="res-count">×${it.uids.length}</span>` : ''}${sel ? `<span class="atp-sel">✓${sel > 1 ? sel : ''}</span>` : ''}${it.item ? this.itemBadgeHtml(it.item, 'corner') : ''}${it.chromatic ? '<span class="dex-tile-chroma" aria-hidden="true">🌈</span>' : ''}</button>`; }).join('');
+    const box = document.getElementById('modal-box'), st = this._exPickOpen && box ? box.scrollTop : 0;
+    const html = `<div class="atp"><div class="panel-title" style="margin-bottom:6px;">🧭 Équipe <small>(${X.team.length}/3 · ⚡ ≥ ${need} % requis)</small></div>
+      <div class="arena-slots">${slots}</div>${sum}
+      <div class="dex-filters"><div class="dex-row">${types.map(t => chip('type', t[0], t[1], F.type === t[0])).join('')}${chip('group', '', '📚', F.group)}</div>
+        <div class="dex-row">${this._EX_SORTS.map(t => chip('sort', t[0], t[1], F.sort === t[0])).join('')}</div></div>
+      <div class="dex-count">Touche une vignette pour l’ajouter, un emplacement pour la retirer. Les créatures fatiguées sont grisées.</div>
+      <div class="dex-grid res-grid atp-grid">${tiles || '<p class="dex-empty">Aucune créature avec ce filtre.</p>'}</div>
+      <div class="atp-actions"><button type="button" class="btn btn-ghost" data-action="market" data-do="ex-auto2">⭐ Conseillée</button><button type="button" class="btn btn-primary" data-action="market" data-do="ex-back">✔ Valider</button></div></div>`;
+    if (this._exPickOpen && box) { box.innerHTML = html; this._exBind(); box.scrollTop = st; } else { this.openModal(html); this._exBind(); }
+    this._exPickOpen = true;
   },
 
   // --- En route ---
@@ -174,17 +209,21 @@ Object.assign(UI, {
     if (d.do === 'ex-zone') { X.zone = d.v; return this._exBuild(); }
     if (d.do === 'ex-dur') { X.dur = d.v; return this._exBuild(); }
     if (d.do === 'ex-pick') return this._exPick();
+    if (d.do !== 'ex-f' && d.do !== 'ex-tile' && d.do !== 'ex-rm' && d.do !== 'ex-auto2' && d.do !== 'ex-pick') this._exPickOpen = false;
+    if (d.do === 'ex-f') { AudioFX.play('click'); if (d.k === 'group') this._exF.group = !this._exF.group; else this._exF[d.k] = d.v; return this._exPick(); }
+    if (d.do === 'ex-rm') { X.team = X.team.filter(u => u !== d.uid); return this._exPick(); }
+    if (d.do === 'ex-tile') {
+      const it = this._exList[Number(d.i)]; if (!it) return;
+      if (X.team.length >= 3) return this.showToast('Équipe complète (3) : retire une créature d’abord.', 'cyan');
+      const uid = it.uids.find(u => !X.team.includes(u)); if (!uid) return this.showToast('Tous les exemplaires sont déjà dans l’équipe.', 'cyan');
+      AudioFX.play('click'); X.team.push(uid); return this._exPick();
+    }
+    if (d.do === 'ex-auto2') { this._exAutoTeam(); return this._exPick(); }
     if (d.do === 'ex-back') return this._exBuild();
     if (d.do === 'ex-table') return this._exTable();
     if (d.do === 'ex-back2') return this.openExpedition();
     if (d.do === 'ex-tog') { const i = X.team.indexOf(d.uid); if (i >= 0) X.team.splice(i, 1); else if (X.team.length < 3) X.team.push(d.uid); else this.showToast('3 créatures maximum.', 'cyan'); return this._exPick(); }
-    if (d.do === 'ex-auto') {
-      const E = CONFIG.EXPEDITION, pool = G.arenaRoster().filter(r => G.specimenEnergy(state.specimens[r.uid]) >= E.DURS[X.dur].need), team = [];
-      const types = new Set();   // d'abord les plus fortes de types différents (+25 %), puis les suivantes
-      pool.forEach(r => { if (team.length < 3 && !types.has(r.type)) { team.push(r.uid); types.add(r.type); } });
-      pool.forEach(r => { if (team.length < 3 && !team.includes(r.uid)) team.push(r.uid); });
-      X.team = team; return this._exBuild();
-    }
+    if (d.do === 'ex-auto') { this._exAutoTeam(); return this._exBuild(); }
     if (d.do === 'ex-go') {
       const r = G.expeditionStart(X.team, X.zone, X.dur);
       if (!r.ok) return this.showToast(r.msg, 'danger');
