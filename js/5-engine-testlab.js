@@ -129,6 +129,7 @@ const TestLab = {
 
   // Équipe de choc pour voir les fins de boss : 2 légendaires ★★★ niv. 10 par type (Faune, Marin, Flore), de n'importe quel biome
   _legends(s) {
+    s.shards = Math.max(s.shards, 100000); s.totalShardsEarned = Math.max(s.totalShardsEarned, 100000);   // de quoi acheter les objets (prix × zone) pendant les essais
     const list = Object.values(SPECIES).filter(d => d.rarity === 'legendary' && !d.companionOnly && !d.ritualOnly && !d.fusionOnly);
     for (const type of ['Faune', 'Marin', 'Flore']) list.filter(d => d.type === type).slice(0, 2).forEach(d => {
       const sp = GameEngine.createSpecimen(d.id, false, 3); sp.xp = GameEngine.levelXpTotal(10);
