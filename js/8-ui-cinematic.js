@@ -9,7 +9,7 @@
    ========================================================================== */
 Object.assign(UI, {
   // Moteur : steps = [[ms, fn(api)]], onEnd() appelé une seule fois (fin naturelle ou toucher)
-  cine({ cls = '', bg = '', layers = '', lock = 1500, steps = [], total = 9000, hint = true }, onEnd) {
+  cine({ cls = '', bg = '', layers = '', lock = 1500, steps = [], total = 9000, hint = true, hold = false }, onEnd) {
     const old = document.getElementById('cine'); if (old && old.remove) old.remove();
     const el = document.createElement('div'); el.id = 'cine'; el.className = 'cine ' + cls;
     el.innerHTML = `<div class="cine-bg" style="${bg}"></div><div class="cine-stage">${layers}</div><div class="cine-flash"></div>
@@ -39,9 +39,14 @@ Object.assign(UI, {
       if (ended) return; ended = true; timers.forEach(clearTimeout); el.classList.add('out');
       timers.push(setTimeout(() => { if (el.remove) el.remove(); if (onEnd) onEnd(); }, reduced ? 0 : 450));
     };
-    steps.forEach(([ms, fn]) => timers.push(setTimeout(() => { if (!ended) fn(api); }, reduced ? Math.min(ms, 300 + ms * 0.08) : ms)));
-    timers.push(setTimeout(end, reduced ? 1800 : total));
-    const t0 = Date.now(); el.addEventListener('click', () => { if (Date.now() - t0 > (reduced ? 300 : lock)) end(); });
+    // hold : la scène s'arrête sur la dernière image ; un 1er toucher saute à cette image finale, le suivant ferme
+    const stepT = [], ran = new Set(); let held = false;
+    const setHeld = () => { held = true; const h = q('.cine-hint'); if (h) h.textContent = 'Toucher pour continuer ▶'; };
+    steps.forEach(([ms, fn], i) => { stepT.push(setTimeout(() => { if (!ended && !ran.has(i)) { ran.add(i); fn(api); if (hold && i === steps.length - 1) timers.push(setTimeout(setHeld, 1200)); } }, reduced ? Math.min(ms, 300 + ms * 0.08) : ms)); });
+    timers.push(...stepT);
+    if (!hold) timers.push(setTimeout(end, reduced ? 1800 : total));
+    const finalize = () => { stepT.forEach(clearTimeout); steps.forEach(([, fn], i) => { if (!ran.has(i)) { ran.add(i); fn(api); } }); setHeld(); };
+    const t0 = Date.now(); el.addEventListener('click', () => { if (Date.now() - t0 <= (reduced ? 300 : lock)) return; if (hold && !held) finalize(); else end(); });
     api.end = end;
     return api;
   },
@@ -154,15 +159,16 @@ Object.assign(UI, {
     const layers = `<div class="cr-wash"></div><div class="cr-orbs">${orbs}</div>
       <div class="cr-biomes"><span class="b0">🌊</span><span class="b1">🌿</span><span class="b2">🌾</span></div><div class="cr-pets">${pets}</div>
       <div class="cr-book">📖<small>Le labo ne garde que ses carnets.</small></div>`;
-    return this.cine({ cls: 'cine-return', bg: this._cineBg('ile_revit', 'img/carte/carte_ile.webp'), layers, lock: 2000, total: 15000,
+    // Carte entière visible (image « contain ») ; scène un peu plus lente, puis arrêt sur image : toucher = passer à l'image finale, re-toucher = continuer
+    return this.cine({ cls: 'cine-return', bg: this._cineBg('ile_revit', 'img/carte/carte_ile.webp'), layers, lock: 2000, total: 0, hold: true,
       steps: [
         [0, a => { a.say('Tu fais confiance : le Mana quitte les cristaux.'); a.cls('orbs'); a.snd('cine_chime'); }],
-        [2500, a => { a.say('Il retourne à la mer…'); a.cls('b0'); a.sparks(10, ['🌊', '✨'], { x: [10, 40], y: [55, 85] }); }],
-        [4600, a => { a.say('…à la forêt…'); a.cls('b1'); a.sparks(10, ['🍃', '✨'], { x: [35, 65], y: [40, 75] }); }],
-        [6700, a => { a.say('…et aux plaines.'); a.cls('b2'); a.sparks(10, ['🌾', '✨'], { x: [60, 90], y: [50, 85] }); }],
-        [8600, a => { a.say('L’île reprend toutes ses couleurs.'); a.cls('alive'); a.flash(); a.snd('cine_grow'); }],
-        [10500, a => { a.say('Ses créatures courent, libres et heureuses.'); a.cls('pets'); }],
-        [12800, a => { a.say('🌺 L’île s’équilibre seule.'); a.cls('title'); a.snd('cine_calm'); }]
+        [3200, a => { a.say('Il retourne à la mer…'); a.cls('b0'); a.sparks(10, ['🌊', '✨'], { x: [10, 40], y: [55, 85] }); }],
+        [5900, a => { a.say('…à la forêt…'); a.cls('b1'); a.sparks(10, ['🍃', '✨'], { x: [35, 65], y: [40, 75] }); }],
+        [8600, a => { a.say('…et aux plaines.'); a.cls('b2'); a.sparks(10, ['🌾', '✨'], { x: [60, 90], y: [50, 85] }); }],
+        [11300, a => { a.say('L’île reprend toutes ses couleurs.'); a.cls('alive'); a.flash(); a.snd('cine_grow'); }],
+        [14300, a => { a.say('Ses créatures courent, libres et heureuses.'); a.cls('pets'); }],
+        [17500, a => { a.say('🌺 L’île s’équilibre seule.'); a.cls('title'); a.snd('cine_calm'); }]
       ] }, onEnd);
   },
 

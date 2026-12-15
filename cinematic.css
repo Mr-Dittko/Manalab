@@ -94,7 +94,9 @@
 @keyframes ck-line { to { opacity: 1; transform: none; } }
 
 /* ---- Fin « Rendre le Mana à l'île » : l'île reprend ses couleurs ---- */
-.cine-return .cine-bg { filter: grayscale(0.85) brightness(0.55); transition: filter 5s ease-in-out; }
+.cine-return { background: linear-gradient(180deg, #0b2a4a, #06182d 50%, #0b2a4a); }
+.cine-return .cine-bg { inset: 0; background-size: contain; background-repeat: no-repeat; background-position: center; animation: cr-ken 30s ease-in-out infinite alternate; filter: grayscale(0.85) brightness(0.55); transition: filter 5s ease-in-out; }
+@keyframes cr-ken { from { transform: scale(1); } to { transform: scale(1.05); } }
 .cine-return.b0 .cine-bg { filter: grayscale(0.6) brightness(0.65); } .cine-return.b1 .cine-bg { filter: grayscale(0.35) brightness(0.8); }
 .cine-return.b2 .cine-bg { filter: grayscale(0.15) brightness(0.9); } .cine-return.alive .cine-bg { filter: grayscale(0) saturate(1.25) brightness(1.05); }
 .cine-return .cr-wash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(125, 211, 252, 0.35), transparent 60%); opacity: 0; transition: opacity 3s; }
