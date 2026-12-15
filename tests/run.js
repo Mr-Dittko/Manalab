@@ -2420,6 +2420,8 @@ pending.push((async () => {
   check('Forge : niveau IV verrouillé avant le boss de la Plaine', (st.market.inv['claw:3'] = 2, st.expedition.mats.plume = 9, !G.forgeUpgrade('claw', 3, 0, 0).ok));
   st.bosses.plain = true; const iv = G.forgeUpgrade('claw', 3, 0, 0);
   check('Forge : niveau IV obtenable (Griffe IV = +20 %), absent de la boutique', iv.ok && G.itemParse('claw:4').pct === I.KINDS.claw.pct[3] && I.KINDS.shell.pct[3] > I.KINDS.shell.pct[2] && !G.itemBuy('claw', 4).ok);
+  check('Forge : la maison s’allume quand une amélioration est possible', (st.market.inv = { 'amulet:1': 2 }, st.expedition.mats.coral = 5, G.forgeBusy()) && (st.expedition.mats.coral = 0, !G.forgeBusy()));
+  st.expedition.mats = { coral: 20, sap: 20, plume: 20 };
   const need = G.forgeCraftNeed(6);
   check('Forge : fabrication — quantités en proportionnalité, faux = rien dépensé', Object.keys(F.CRAFT.MATS).every(m => need[m] === F.CRAFT.MATS[m] * 6 / F.CRAFT.BASE)
     && !G.forgeCraft('shell', 6, { coral: 1, sap: 1 }).ok && st.expedition.mats.sap === 20 && G.forgeCraft('shell', 6, need).ok && G.itemOwned('shell:1') === 6);

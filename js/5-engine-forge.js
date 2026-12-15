@@ -5,6 +5,12 @@
    ========================================================================== */
 Object.assign(GameEngine, {
   forgeOpen() { return this.marketOpen() && (state.teacherMode || !!state.bosses.forest); },
+  // La Forge « brille » quand une amélioration est possible (2 objets libres identiques + assez de matériaux)
+  forgeBusy() {
+    if (!this.forgeOpen()) return false;
+    const F = CONFIG.FORGE;
+    return CONFIG.ITEMS.ORDER.some(k => [1, 2, 3].some(l => F.UP[l + 1] && this.itemLevelOpen(l + 1) && this.itemFree(this.itemKey(k, l)) >= 2 && this.forgeMat(F.UP[l + 1].mat) >= F.UP[l + 1].qty));
+  },
   forgeMat(id) { return state.expedition.mats[id] || 0; },
   // Chance de réussite (%) pour passer au niveau `to` avec `extra` matériaux en plus
   forgeChance(to, extra = 0) { const F = CONFIG.FORGE; return Math.min(100, F.UP[to].base + F.BOOST * Math.max(0, extra)); },

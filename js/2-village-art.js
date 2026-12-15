@@ -47,7 +47,7 @@ const VillageArt = {
 
   // Maison : image 3D (variante « allumée » de la Cuisine, « soldes » du Marché) ; si elle manque, le dessin SVG ci-dessous prend le relais
   house(id, o = {}) {
-    const file = id === 'kitchen' && o.lit ? 'maison_kitchen_lit' : id === 'market' && o.sale ? 'maison_market_sale' : `maison_${id}`;
+    const file = id === 'kitchen' && o.lit ? 'maison_kitchen_lit' : id === 'market' && o.sale ? 'maison_market_sale' : id === 'forge' && o.lit ? 'maison_forge_lit' : `maison_${id}`;
     return `<span class="vil-art"><img class="vil-img" src="img/village/${file}.webp" alt="" draggable="false" decoding="async" onerror="this.parentNode.classList.add('no-img')">${this.houseSvg(id, o)}</span>`;
   },
 

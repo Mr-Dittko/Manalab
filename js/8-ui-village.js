@@ -16,7 +16,7 @@ Object.assign(UI, {
       market: { badge: sale ? 1 : 0, sale: !!GameEngine.marketSale() && open, locked: !open, sub: sale ? '🏷️ Soldes' : '' },
       kitchen: { badge: hungry, lit: hungry > 0, locked: !open, sub: hungry ? '⚡ Faim' : '' },
       bank: { badge: GameEngine.bankIsNew() ? 1 : 0, locked: !GameEngine.bankOpen(), sub: GameEngine.bankIsNew() ? '💰 Intérêts' : '' },
-      forge: { badge: 0, locked: !GameEngine.forgeOpen(), sub: '' },
+      forge: { badge: 0, lit: GameEngine.forgeBusy(), locked: !GameEngine.forgeOpen(), sub: GameEngine.forgeBusy() ? '🔥 Prête' : '' },
       expedition: { away: !!GameEngine.expeditionRun() && !GameEngine.expeditionReady(), badge: GameEngine.expeditionReady() ? 1 : 0, locked: !GameEngine.expeditionOpen(), sub: GameEngine.expeditionReady() ? '🎒 Retour !' : GameEngine.expeditionRun() ? '⏳ En route' : '' }
     };
   },
