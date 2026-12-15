@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 269, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 270, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -248,6 +248,13 @@ const CONFIG = {
     ORDER: ['amulet', 'shell', 'claw'],
     UNLOCK_BOSS: ['lagoon', 'forest', 'plain'],   // niveau I / II / III d'objet : débloqués par la victoire sur le 1er / 2e / 3e boss
     MASTER: 0.2                                   // bonus de maître (Gardien Alpha apaisé) : les bonus des objets sont 20 % plus efficaces
+  },
+
+  // Cosmétiques (Marché › Déco) : aucun effet sur la puissance. Achetés une fois, utilisables sur toutes les créatures / tous les enclos.
+  // tier = niveau d'objet requis (1 : 1er boss, 2 : 2e boss, 3 : 3e boss) ; prix × marketScale().
+  COSMETICS: {
+    PETS:  { bow: { tier: 1, price: 200 }, flowers: { tier: 1, price: 200 }, shades: { tier: 2, price: 600 }, crown: { tier: 3, price: 1500 } },
+    DECOR: { plants: { tier: 1, price: 200 }, lanterns: { tier: 2, price: 600 }, night: { tier: 2, price: 600 }, fountain: { tier: 3, price: 1500 } }
   },
 
   // Expéditions (Village › Camp d'expédition) : équipe de 3 envoyée en temps réel ; plus elle est forte (somme des puissances d'Arène), meilleur est le rapport

@@ -41,7 +41,7 @@ function createDefaultState() {
     bank: { principal: 0, interest: 0, day: 0, seen: 0, up: 0, log: [] }, // Banque : dépôt, intérêts cumulés, dernier jour compté / vu, relevé
     backup: { at: 0, bosses: 0, nag: 0 },   // dernière sauvegarde exportée (date, boss vaincus à ce moment-là, dernier jour de rappel)
     training: { day: -1, used: 0 }, // entraînement des créatures : jour (bankDayNum) et nombre de bonnes réponses du jour
-    market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '', conv: { day: -1, raw: 0, pure: 0 }, offer: { day: -1, pick: '', bought: false }, chest: { day: -1, pick: '', opened: false, win: false, gain: 0 }, inv: {}, equip: {} },
+    market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '', conv: { day: -1, raw: 0, pure: 0 }, offer: { day: -1, pick: '', bought: false }, chest: { day: -1, pick: '', opened: false, win: false, gain: 0 }, inv: {}, equip: {}, cosm: { own: {}, pet: {}, enc: {} } },
     expedition: { run: null, mats: { coral: 0, sap: 0, plume: 0 }, xpDay: { day: -1, xp: 0 }, done: 0 }, // Expéditions : sortie en cours, matériaux, XP du jour, nombre de retours // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu, achats de Mana du jour
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
@@ -154,7 +154,11 @@ const Storage = {
     const inv = {}, equip = {};
     if (r.inv && typeof r.inv === 'object') for (const [k, n] of Object.entries(r.inv)) if (okKey(k) && Number.isInteger(n) && n > 0 && n < 1000) inv[k] = n;
     if (r.equip && typeof r.equip === 'object') for (const [u, k] of Object.entries(r.equip)) if (okKey(k)) equip[u] = k;
-    return { ...def, ...r, inv, equip, conv: { day: Number.isInteger(c.day) ? c.day : -1, raw: q(c.raw), pure: q(c.pure) },
+    const C = CONFIG.COSMETICS, cr = r.cosm && typeof r.cosm === 'object' ? r.cosm : {}, cosm = { own: {}, pet: {}, enc: {} };
+    for (const id of [...Object.keys(C.PETS), ...Object.keys(C.DECOR)]) if (cr.own && cr.own[id] === true) cosm.own[id] = true;
+    if (cr.pet && typeof cr.pet === 'object') for (const [u, id] of Object.entries(cr.pet)) if (C.PETS[id] && cosm.own[id]) cosm.pet[u] = id;
+    if (cr.enc && typeof cr.enc === 'object') for (const [e, id] of Object.entries(cr.enc)) if (C.DECOR[id] && cosm.own[id] && Number.isInteger(Number(e))) cosm.enc[e] = id;
+    return { ...def, ...r, inv, equip, cosm, conv: { day: Number.isInteger(c.day) ? c.day : -1, raw: q(c.raw), pure: q(c.pure) },
       offer: { day: Number.isInteger(o.day) ? o.day : -1, pick: ['A', 'B', 'C'].includes(o.pick) ? o.pick : '', bought: o.bought === true },
       chest: { day: Number.isInteger(k.day) ? k.day : -1, pick: ['A', 'B', 'C'].includes(k.pick) ? k.pick : '', opened: k.opened === true, win: k.win === true, gain: Number.isInteger(k.gain) && k.gain >= 0 ? k.gain : 0 } };
   },

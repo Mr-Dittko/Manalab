@@ -254,3 +254,38 @@ Object.assign(GameEngine, {
   },
   itemInventoryCount() { return Object.keys(state.market.inv).reduce((n, k) => n + this.itemFree(k), 0); }
 });
+
+// ---- Cosmétiques (accessoires de créature, décors d'enclos) : achetés une fois, sans effet sur la puissance ----
+Object.assign(GameEngine, {
+  cosmDef(id) { const C = CONFIG.COSMETICS; return C.PETS[id] ? { ...C.PETS[id], kind: 'pet' } : C.DECOR[id] ? { ...C.DECOR[id], kind: 'decor' } : null; },
+  cosmOpen(id) { const d = this.cosmDef(id); return !!d && this.marketOpen() && (d.tier === 1 || this.itemLevelOpen(d.tier)); },
+  cosmPrice(id) { return this.cosmDef(id).price * this.marketScale(); },
+  cosmOwned(id) { return state.market.cosm.own[id] === true; },
+  cosmBuy(id) {
+    const d = this.cosmDef(id);
+    if (!d) return { ok: false, msg: 'Article inconnu.' };
+    if (this.cosmOwned(id)) return { ok: false, msg: 'Tu l’as déjà.' };
+    if (!this.cosmOpen(id)) return { ok: false, msg: 'Pas encore débloqué : apaise le boss correspondant.' };
+    const price = this.cosmPrice(id);
+    if (state.shards < price) return { ok: false, msg: `Il te faut ${Utils.formatNum(price)} ✦.` };
+    state.shards -= price; state.market.cosm.own[id] = true;
+    this.emit('stateChanged', { areas: ['hud', 'market', 'nav'] });
+    return { ok: true, paid: price };
+  },
+  cosmOf(uid) { const id = state.market.cosm.pet[uid]; return id && state.specimens[uid] && CONFIG.COSMETICS.PETS[id] ? id : null; },
+  cosmWear(uid, id) {
+    if (!state.specimens[uid]) return { ok: false, msg: 'Créature introuvable.' };
+    if (id && (!CONFIG.COSMETICS.PETS[id] || !this.cosmOwned(id))) return { ok: false, msg: 'Accessoire non acheté.' };
+    if (id) state.market.cosm.pet[uid] = id; else delete state.market.cosm.pet[uid];
+    this.emit('stateChanged', { areas: ['enclosures', 'arena', 'market'] });
+    return { ok: true };
+  },
+  cosmDecorOf(encId) { const id = state.market.cosm.enc[encId]; return id && CONFIG.COSMETICS.DECOR[id] ? id : null; },
+  cosmDecorSet(encId, id) {
+    if (!state.enclosures[encId]) return { ok: false, msg: 'Enclos inconnu.' };
+    if (id && (!CONFIG.COSMETICS.DECOR[id] || !this.cosmOwned(id))) return { ok: false, msg: 'Décor non acheté.' };
+    if (id) state.market.cosm.enc[encId] = id; else delete state.market.cosm.enc[encId];
+    this.emit('stateChanged', { areas: ['enclosures', 'market'] });
+    return { ok: true };
+  }
+});

@@ -2392,6 +2392,18 @@ pending.push((async () => {
   })());
 }
 
+// --- Cosmétiques ---
+{
+  const G = T.GameEngine; Object.assign(T.state(), T.createDefaultState()); const st = T.state(), C = T.CONFIG.COSMETICS;
+  st.unlocked.market = true; st.shards = 100000; st.specimens = { u1: { speciesId: 'x' } };
+  const r1 = G.cosmBuy('bow'), r2 = G.cosmBuy('bow'), r3 = G.cosmBuy('crown');
+  check('Cosmétiques : achat unique, palier verrouillé refusé', r1.ok && !r2.ok && !r3.ok && G.cosmOwned('bow') && !G.cosmOwned('crown'));
+  const uid = 'u1';
+  { check('Cosmétiques : accessoire porté puis retiré', G.cosmWear(uid, 'bow').ok && G.cosmOf(uid) === 'bow' && !G.cosmWear(uid, 'crown').ok && G.cosmWear(uid, null).ok && !G.cosmOf(uid)); }
+  check('Cosmétiques : décor d’enclos (acheté seulement)', !G.cosmDecorSet(0, 'plants').ok && G.cosmBuy('plants').ok && G.cosmDecorSet(0, 'plants').ok && G.cosmDecorOf(0) === 'plants');
+  const html = T.UI.decoShopHtml(), mig = T.Storage._migrateMarket({ cosm: { own: { bow: true, zzz: true }, pet: { u1: 'crown' }, enc: { 0: 'plants' } } });
+  check('Cosmétiques : boutique sans erreur, migration nettoie', !/undefined|NaN|\[object/.test(html) && mig.cosm.own.bow && !mig.cosm.own.zzz && !mig.cosm.pet.u1 && !mig.cosm.enc[0]);
+}
 // --- Expéditions ---
 {
   check('Expéditions : aide rangée + tableau généré', !!T.TIPS.expedition && JSON.stringify(T.TIP_LIBRARY).includes('expedition') && typeof T.UI._exTable === 'function');

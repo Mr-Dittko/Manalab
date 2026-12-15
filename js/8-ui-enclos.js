@@ -45,7 +45,7 @@ Object.assign(UI, {
     return `<div class="panel">
       <div class="panel-header en-head"><div class="panel-title">🏝️ ${cur.name} ${this.tipBtn('enclosures')}</div>${this.companionMapHtml(true)}</div>
       ${state.enclosures.filter(e => e.unlocked).length > 1 ? `<div class="en-pills">${tabs}</div>` : ''}
-      <div class="en-scene">${this.reservoirHtml()}${Vivarium.sceneHtml(cur.id)}</div>
+      <div class="en-scene">${this.reservoirHtml()}<div class="cos-wrap">${Vivarium.sceneHtml(cur.id)}${this.cosmDecorHtml(cur.id)}</div></div>
       ${this._enSlotsHtml(cur)}
       <div class="en-bar">
         <button class="btn btn-lg en-btn" data-action="en-page" data-page="reserve">📦 Réserve <strong>(${total})</strong></button>
@@ -63,7 +63,7 @@ Object.assign(UI, {
       return `<div class="slot-box filled en-slot ${sp.chromatic ? 'chromatic-card' : ''}">
           <button class="en-item t${it ? it.lvl : 0}" data-action="item-open" data-uid="${uid}" aria-label="${it ? `${od.name} niveau ${it.lvl} : changer` : 'Équiper un objet'}">${it ? od.icon : '🎒'}</button>
           <button class="slot-remove-btn" data-action="remove-specimen" data-uid="${uid}" title="Envoyer en réserve">×</button>
-          <div class="creature-svg-sm">${Art.species(def.id, sp.chromatic)}</div>
+          <div class="creature-svg-sm">${Art.species(def.id, sp.chromatic)}${this.cosmPetHtml(uid)}</div>
           <small class="en-rate">+${Utils.formatRate(Utils.specimenRate(def, sp.chromatic, sp.stars) * GameEngine.itemMult(uid, 'prod'))}/s${sp.chromatic ? ' 🌈' : ''} · N${GameEngine.levelOf(sp)}</small><span class="res-stars">${this.starsHtml(GameEngine.starsOf(sp))}</span></div>`;
     }).join('');
     const info = `<strong style="color:#2ef2e0;">+${stats.finalProd.toFixed(1).replace(/\.0$/, '')} ✦/s</strong> · ${stats.activeSynergy

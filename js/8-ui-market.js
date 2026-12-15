@@ -26,12 +26,13 @@ Object.assign(UI, {
   },
 
   marketShopHtml() {
-    const G = GameEngine, sale = G.marketSale(), tab = ['shop', 'days', 'spend', 'items'].includes(this._mk) ? this._mk : 'shop';
+    const G = GameEngine, sale = G.marketSale(), tab = ['shop', 'days', 'spend', 'items', 'deco'].includes(this._mk) ? this._mk : 'shop';
     const undone = (G.marketOffers() && !G.marketOfferState().pick ? 1 : 0) + (G.marketChests() && !G.marketChestState().pick ? 1 : 0);
     const t = (id, label) => `<button type="button" class="place-tab ${tab === id ? 'active' : ''}" data-action="market" data-do="mk-tab" data-id="${id}" aria-pressed="${tab === id}">${label}</button>`;
-    const bar = `<div class="place-switch ex-sub mk-sub" style="display:flex;">${t('shop', `🛒 Boutique${sale ? ' <span class="tab-badge">🏷️</span>' : ''}`)}${t('days', `🧮 Défis${undone ? ` <span class="tab-badge ready">${undone}</span>` : ''}`)}${t('spend', '💎 Dépenses')}${t('items', '🎒 Objets')}</div>`;
+    const bar = `<div class="place-switch ex-sub mk-sub" style="display:flex;">${t('shop', `🛒 Boutique${sale ? ' <span class="tab-badge">🏷️</span>' : ''}`)}${t('days', `🧮 Défis${undone ? ` <span class="tab-badge ready">${undone}</span>` : ''}`)}${t('spend', '💎 Dépenses')}${t('items', '🎒 Objets')}${t('deco', '🎨 Déco')}</div>`;
     let body;
     if (tab === 'items') body = this.itemsShopHtml();
+    else if (tab === 'deco') body = this.decoShopHtml();
     else if (tab === 'days') body = `<div class="mk-grid one">${this.offersCardHtml()}${this.chestsCardHtml()}</div>`;
     else if (tab === 'spend') body = `<div class="mk-grid one">${this.economyHtml()}</div>`;
     else body = `<div class="mk-grid">${MARKET_DATA.ORDER.map(id => {
@@ -171,8 +172,9 @@ Object.assign(UI, {
     if (d.do === 'chat') return this.villageChat(d);
     if (d.do.startsWith('bk-')) return this.bankAction(d);
     if (d.do.startsWith('kt-')) return this.kitchenAction(d);
-    if (d.do === 'mk-tab') { this._mk = ['shop', 'days', 'spend', 'items'].includes(d.id) ? d.id : 'shop'; return this.renderMarket(); }
+    if (d.do === 'mk-tab') { this._mk = ['shop', 'days', 'spend', 'items', 'deco'].includes(d.id) ? d.id : 'shop'; return this.renderMarket(); }
     if (d.do.startsWith('it-')) return this.itemAction(d);
+    if (d.do.startsWith('co-')) return this.cosmAction(d);
     if (d.do.startsWith('ex-')) return this.expeditionAction(d);
     if (d.do === 'mk-item') return this._mkItemModal(d.id);
     if (d.do.startsWith('of-')) return this.offerAction(d);

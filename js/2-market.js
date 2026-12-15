@@ -21,6 +21,10 @@ MARKET_DATA.OBJECTS = {
   claw:   { icon: '⚔️', name: 'Griffe', stat: 'dégâts', short: 'dégâts en Arène', desc: 'Porté par une créature, il augmente ses dégâts en Arène et contre les boss.' }
 };
 MARKET_DATA.TIERS = ['', 'I', 'II', 'III'];
+MARKET_DATA.COSM = {
+  PETS:  { bow: { icon: '🎀', name: 'Nœud' }, flowers: { icon: '🌺', name: 'Collier de fleurs' }, shades: { icon: '🕶️', name: 'Lunettes' }, crown: { icon: '👑', name: 'Couronne' } },
+  DECOR: { plants: { icon: '🪴', name: 'Plantes' }, lanterns: { icon: '🏮', name: 'Lanternes' }, night: { icon: '🌙', name: 'Nuit étoilée' }, fountain: { icon: '⛲', name: 'Fontaine' } }
+};
 
 // Expéditions : destinations, matériaux (pour la Forge), noms des durées et des rangs
 const EXPEDITION_DATA = {

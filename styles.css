@@ -1987,7 +1987,10 @@ button.locked::after {
 .en-head .comp-mini { width: 44px; height: 44px; min-height: 44px; }
 
 /* --- Objets équipables (Marché › Objets, fiche créature, enclos) : niveaux I / II / III = bronze / argent / or --- */
-.mk-sub .place-tab { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; font-size: 0.76rem; white-space: nowrap; }
+/* 5 onglets du Marché : 2 rangées de rectangles (3 + 2) */
+.mk-sub { display: grid !important; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.mk-sub .place-tab { grid-column: span 2; min-width: 0; min-height: 44px; padding: 6px 4px; font-size: 0.8rem; white-space: nowrap; border-radius: var(--radius-sm); }
+.mk-sub .place-tab:nth-child(n+4) { grid-column: span 3; }
 .mk-items .mk-tile { min-height: 124px; }
 .mk-tile.mk-item .mk-tic { filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.55)); }
 .mk-tile.mk-equip { border-color: rgba(167, 139, 250, 0.6); background: rgba(124, 58, 237, 0.14); }
@@ -2056,3 +2059,25 @@ button.locked::after {
 .ex-tbl tbody th { text-align: left; font-weight: 700; color: var(--text-muted); width: 34%; }
 .ex-tbl td { font-weight: 800; }
 .ex-tbl-notes { margin: 8px 0 0 16px; padding: 0; font-size: 0.78rem; line-height: 1.4; }
+
+/* Cosmétiques */
+.creature-svg-sm { position: relative; }
+.cos-pet { position: absolute; top: -4px; right: -4px; font-size: 1.05rem; line-height: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); pointer-events: none; }
+.cos-wrap { position: relative; }
+.cos-decor { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; overflow: hidden; z-index: 3; }
+.cos-decor span { position: absolute; bottom: 4px; right: 8px; font-size: 1.7rem; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.cos-decor.cos-night { background: radial-gradient(circle at 20% 20%, rgba(255,255,255,.55) 0 1px, transparent 2px) 0 0/38px 32px, rgba(10,18,60,.35); }
+.cos-decor.cos-night span { top: 6px; bottom: auto; }
+.cos-decor.cos-lanterns { box-shadow: inset 0 0 40px rgba(255,170,60,.28); }
+.cos-decor.cos-lanterns span { left: 8px; right: auto; }
+.mk-item.owned { border-color: rgba(52,211,153,.5); }
+.co-wear { width: 100%; min-height: 44px; margin-top: 6px; }
+.co-strip { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-height: 170px; overflow-y: auto; padding: 2px; }
+.co-chip { width: 52px; min-height: 52px; display: grid; place-items: center; padding: 3px; font: inherit; color: #fff; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: rgba(255,255,255,.05); cursor: pointer; }
+.co-chip.on, .co-opt.on { border-color: #fde68a; background: rgba(253,230,138,.16); }
+.co-chip .it-fig { position: relative; }
+.co-chip .cos-pet { top: -6px; right: -8px; font-size: .9rem; }
+.co-encchip { width: 56px; } .co-encchip b { font-size: .8rem; }
+.co-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 6px; margin-top: 10px; }
+.co-opt { min-height: 56px; display: grid; place-items: center; gap: 0; font: inherit; font-size: 1.4rem; color: #fff; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: rgba(255,255,255,.05); cursor: pointer; }
+.co-opt small { font-size: .68rem; color: var(--text-muted); }
