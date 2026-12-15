@@ -137,7 +137,7 @@ Object.assign(UI, {
     const trio = picked.slice(0, 3).map((sp, i) => `<div class="rt-c rt-c${i}" style="--h:${hue[i]}"><span class="rt-halo"></span>${Art.species(sp.speciesId, sp.chromatic)}</div>`).join('');
     const layers = `<div class="rt-stone"></div><div class="rt-rings"><i></i><i></i><i></i></div>${trio}
       <div class="rt-octo">${Art.species(CONFIG.RITUAL.RESULT, chromatic)}</div>`;
-    return this.cine({ cls: 'cine-ritual', bg: `background-image:url('img/gardien/intro_stone.webp'),url('img/gardien/gardien_alpha_scene.webp')`, layers, lock: 2200, total: 13500,
+    return this.cine({ cls: 'cine-ritual', bg: `background-image:url('img/intro/intro_stone.webp'),url('img/gardien/gardien_alpha_scene.webp')`, layers, lock: 2200, total: 13500,
       steps: [
         [0, a => { a.say('Devant la Pierre, le silence tombe…'); a.cls('stone'); a.snd('cine_rumble'); }],
         [1800, a => { a.say('Trois fils de Mana se tendent vers elle.'); a.cls('trio'); a.snd('cine_chime'); a.sparks(10, ['✨', '💠'], { x: [15, 85], y: [30, 70] }); }],

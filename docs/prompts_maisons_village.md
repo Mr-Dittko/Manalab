@@ -1,3 +1,5 @@
+> Pack complet (références + bloc commun + listes de contrôle) : `docs/pack_ia_maisons/` et `docs/manalab_pack_ia_maisons.zip`.
+
 # Prompts d'images — nouvelles maisons du Village (à générer avec une autre IA)
 
 Style : identique aux maisons existantes (`img/village/maison_bank.webp`, `maison_market.webp`) : rendu 3D stylisé, couleurs vives, vue de trois quarts légèrement plongeante,
