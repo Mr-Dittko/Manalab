@@ -41,7 +41,8 @@ function createDefaultState() {
     bank: { principal: 0, interest: 0, day: 0, seen: 0, up: 0, log: [] }, // Banque : dépôt, intérêts cumulés, dernier jour compté / vu, relevé
     backup: { at: 0, bosses: 0, nag: 0 },   // dernière sauvegarde exportée (date, boss vaincus à ce moment-là, dernier jour de rappel)
     training: { day: -1, used: 0 }, // entraînement des créatures : jour (bankDayNum) et nombre de bonnes réponses du jour
-    market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '', conv: { day: -1, raw: 0, pure: 0 }, offer: { day: -1, pick: '', bought: false }, chest: { day: -1, pick: '', opened: false, win: false, gain: 0 }, inv: {}, equip: {} }, // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu, achats de Mana du jour
+    market: { reservoir: 0, potions: 0, targetEgg: null, saleSeen: '', conv: { day: -1, raw: 0, pure: 0 }, offer: { day: -1, pick: '', bought: false }, chest: { day: -1, pick: '', opened: false, win: false, gain: 0 }, inv: {}, equip: {} },
+    expedition: { run: null, mats: { coral: 0, sap: 0, plume: 0 }, xpDay: { day: -1, xp: 0 }, done: 0 }, // Expéditions : sortie en cours, matériaux, XP du jour, nombre de retours // Marché : niveau du réservoir, potions, œuf ciblé, dernier jour de soldes vu, achats de Mana du jour
     achievements: {},
     catStats: {},   // bilan par catégorie : { calcul: { ok, total }, pourcentage: {...}, proba: {...} }
     settings: { bigFont: false, contrast: false, calm: false },
@@ -158,6 +159,15 @@ const Storage = {
       chest: { day: Number.isInteger(k.day) ? k.day : -1, pick: ['A', 'B', 'C'].includes(k.pick) ? k.pick : '', opened: k.opened === true, win: k.win === true, gain: Number.isInteger(k.gain) && k.gain >= 0 ? k.gain : 0 } };
   },
 
+  _migrateExpedition(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {}, E = CONFIG.EXPEDITION, def = createDefaultState().expedition;
+    const n = v => (Number.isInteger(v) && v >= 0 && v < 100000 ? v : 0), m = r.mats && typeof r.mats === 'object' ? r.mats : {}, x = r.xpDay && typeof r.xpDay === 'object' ? r.xpDay : {};
+    let run = null; const u = r.run;
+    if (u && typeof u === 'object' && Array.isArray(u.uids) && u.uids.length === 3 && u.uids.every(s => typeof s === 'string') && E.REQ[u.zone] && E.DURS[u.dur]
+      && Number.isFinite(u.start) && Number.isFinite(u.end) && u.end >= u.start && [0, 1, 2].includes(u.tier)) run = { uids: u.uids.slice(), zone: u.zone, dur: u.dur, start: u.start, end: u.end, power: Math.max(0, Math.round(u.power) || 0), tier: u.tier };
+    return { ...def, run, mats: { coral: n(m.coral), sap: n(m.sap), plume: n(m.plume) }, xpDay: { day: Number.isInteger(x.day) ? x.day : -1, xp: n(x.xp) }, done: n(r.done) };
+  },
+
   _migrateBank(raw) {
     const r = raw && typeof raw === 'object' ? raw : {}, n = v => (Number.isInteger(v) && v >= 0 ? v : 0);
     const log = (Array.isArray(r.log) ? r.log : []).filter(e => e && Number.isInteger(e.d) && Number.isInteger(e.gain) && Number.isInteger(e.bal)).slice(-CONFIG.BANK.HISTORY).map(e => ({ d: e.d, gain: e.gain, bal: e.bal }));
@@ -225,6 +235,7 @@ const Storage = {
       training: { day: Number.isFinite(saved.training && saved.training.day) ? saved.training.day : -1, used: Math.max(0, (saved.training && saved.training.used) | 0) },
       market: Storage._migrateMarket(saved.market),
       bank: Storage._migrateBank(saved.bank),
+      expedition: Storage._migrateExpedition(saved.expedition),
       camp: Storage._migrateCamp(saved.camp),
       farm: Storage._migrateDayGame(saved.farm, CONFIG.FARM.Q),
       fish: Storage._migrateDayGame(saved.fish, CONFIG.FISH.Q),

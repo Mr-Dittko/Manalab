@@ -22,6 +22,14 @@ MARKET_DATA.OBJECTS = {
 };
 MARKET_DATA.TIERS = ['', 'I', 'II', 'III'];
 
+// Expéditions : destinations, matériaux (pour la Forge), noms des durées et des rangs
+const EXPEDITION_DATA = {
+  ZONES: { lagoon: { icon: '🏝️', name: 'Lagon', mat: 'coral' }, forest: { icon: '🌿', name: 'Forêt', mat: 'sap' }, plain: { icon: '⛰️', name: 'Plaine', mat: 'plume' } },
+  MATS: { coral: { icon: '🪸', name: 'Corail' }, sap: { icon: '🪵', name: 'Sève' }, plume: { icon: '🪶', name: 'Plume' } },
+  DURS: { short: { icon: '⏱️', name: 'Courte' }, mid: { icon: '⌛', name: 'Moyenne' }, long: { icon: '🌙', name: 'Longue' } },
+  TIERS: [{ icon: '🥉', name: 'Bronze' }, { icon: '🥈', name: 'Argent' }, { icon: '🥇', name: 'Or' }]
+};
+
 // Cuisine de Tiki : deux ingrédients par type de créature
 const KITCHEN_DATA = {
   INGREDIENTS: {

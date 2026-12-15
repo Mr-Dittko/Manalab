@@ -2028,3 +2028,22 @@ button.locked::after {
 .arena-slot .it-bdg.corner, .as-card .it-bdg.corner, .atp-slot .it-bdg.corner { left: auto; right: 3px; }
 .it-autobtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.2; }
 .it-autobtn small { display: block; font-size: 0.68rem; font-weight: 600; opacity: 0.85; }
+
+/* --- Expéditions (Village › Camp d'expédition) --- */
+.ex-durs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ex-dur { display: grid; gap: 1px; justify-items: center; min-height: 64px; padding: 6px 4px; font: inherit; color: #fff; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.05); cursor: pointer; }
+.ex-dur b { font-size: 0.84rem; } .ex-dur span { font-size: 0.8rem; color: #fde68a; font-weight: 800; } .ex-dur small { font-size: 0.68rem; color: var(--text-muted); }
+.ex-dur.on { border-color: var(--accent-cyan); background: rgba(46, 242, 224, 0.14); }
+.ex-chip:disabled { opacity: 0.45; }
+.ex-slots { display: flex; gap: 8px; justify-content: center; }
+.ex-slot { flex: 1; max-width: 96px; height: 78px; display: grid; place-items: center; font: inherit; color: var(--accent-cyan); border-radius: var(--radius-sm); border: 1px dashed rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.04); cursor: pointer; font-size: 1.4rem; }
+.ex-slot.full { border-style: solid; border-color: var(--accent-cyan); background: rgba(46, 242, 224, 0.08); }
+.ex-slot .it-fig { width: 62px; height: 62px; }
+.ex-btnrow { display: flex; gap: 8px; margin-top: 8px; }
+.ex-prev { margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.04); font-size: 0.82rem; line-height: 1.35; text-align: center; }
+.ex-tier { font-size: 0.95rem; margin-bottom: 4px; } .ex-tier.t2 { color: #fde68a; } .ex-tier.t1 { color: #e2e8f0; } .ex-tier.t0 { color: #f0b48a; }
+.ex-bar { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin: 4px 0; } .ex-bar i { display: block; height: 100%; background: linear-gradient(90deg, #14b8a6, #facc15); transition: width 0.8s linear; }
+.ex-rw { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; } .ex-rw span { padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(250, 204, 21, 0.45); background: rgba(250, 204, 21, 0.1); font-weight: 700; font-size: 0.8rem; }
+.ex-rw.big span { font-size: 0.95rem; padding: 5px 12px; }
+.ex-lv { padding: 3px 0; font-size: 0.86rem; }
+.it-line.ex-on { border-color: var(--accent-cyan); background: rgba(46, 242, 224, 0.1); }

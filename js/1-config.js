@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 267, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 268, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -248,6 +248,24 @@ const CONFIG = {
     ORDER: ['amulet', 'shell', 'claw'],
     UNLOCK_BOSS: ['lagoon', 'forest', 'plain'],   // niveau I / II / III d'objet : débloqués par la victoire sur le 1er / 2e / 3e boss
     MASTER: 0.2                                   // bonus de maître (Gardien Alpha apaisé) : les bonus des objets sont 20 % plus efficaces
+  },
+
+  // Expéditions (Village › Camp d'expédition) : équipe de 3 envoyée en temps réel ; plus elle est forte (somme des puissances d'Arène), meilleur est le rapport
+  // (Bronze / Argent / Or). Jamais d'échec. Fatigue et XP appliqués au retour (XP plafonné par jour). Récompenses de base garanties ; bonus par un petit calcul.
+  EXPEDITION: {
+    DURS: {
+      short: { min: 5,   energy: 30, xp: 15, shards: 200,  mana: 'raw',  manaQty: 1, mats: 0, item: [0, 0, 0] },
+      mid:   { min: 30,  energy: 45, xp: 40, shards: 500,  mana: 'pure', manaQty: 1, mats: 2, item: [0, 0, 0] },
+      long:  { min: 120, energy: 60, xp: 90, shards: 1200, mana: 'pure', manaQty: 1, mats: 5, item: [0.10, 0.20, 0.30] }
+    },
+    ORDER: ['short', 'mid', 'long'],
+    TIER_MULT: [1, 1.5, 2],                                // multiplie Éclats, Mana et matériaux
+    REQ: { lagoon: [0, 60, 110], forest: [0, 100, 170], plain: [0, 140, 220] },   // puissance totale de l'équipe pour Bronze / Argent / Or
+    SCALE: { lagoon: 1, forest: 5, plain: 15 },            // même échelle que le reste de l'économie
+    TYPE_BONUS: 0.25,                                      // 3 types différents : +25 % d'Éclats
+    MIN_ENERGY: 40,                                        // énergie minimale de chaque créature au départ
+    XP_DAY_CAP: 300,                                       // XP maximale gagnée en expéditions par jour (par créature)
+    BONUS: { shardsPct: 50, mats: 1 }                      // bonus du petit calcul au retour
   },
 
   // Énergie des créatures (Arène) : un combat fatigue, le repos et la Cuisine de Tiki la rendent.

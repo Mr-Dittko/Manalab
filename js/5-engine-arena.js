@@ -37,7 +37,7 @@ Object.assign(GameEngine, {
 
   // Tous les spécimens possédés, du plus puissant au plus faible
   arenaRoster() {
-    return Object.values(state.specimens)
+    return Object.values(state.specimens).filter(sp => !this.expeditionBusy(sp.uid))   // les créatures en expédition ne combattent pas
       .map(sp => this.arenaFighter(sp.speciesId, sp.chromatic, 1, sp.uid))
       .sort((a, b) => b.power - a.power || a.name.localeCompare(b.name));
   },

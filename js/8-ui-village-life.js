@@ -28,7 +28,7 @@ Object.assign(UI, {
     const hungry = GameEngine.kitchenHungry().length;
     if (hungry > 0) return { mood: 'point', text: `${hungry} monstre${hungry > 1 ? 's ont' : ' a'} faim : file à la Cuisine !`, urgent: true };
     if (GameEngine.marketSaleIsNew()) return { mood: 'celebrate', text: 'Soldes au Marché aujourd’hui : profites-en !', urgent: true };
-    if (GameEngine.methodClaimable() > 0) return { mood: 'celebrate', text: 'Une récompense t’attend dans ma Case !', urgent: true };
+    if (GameEngine.methodClaimable() > 0) return { mood: 'celebrate', text: 'Une récompense t’attend dans le Carnet (Exercices ▸ Méthodes) !', urgent: true };
     const L = this.VIL_IDLE[period], i = (Math.floor(Date.now() / 600000) + this._vilTap) % L.length;
     return { mood: 'happy', text: L[i], urgent: false };
   },

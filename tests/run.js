@@ -783,7 +783,7 @@ check('Version : CONFIG.BUILD égal au CACHE_NAME de sw.js', sw.includes(`'manal
   check('Village : la place a 3 maisons (Marché, Case de Tiki, Cuisine), sans « undefined », et le Marché/la Cuisine ont leur propre écran', (() => {
     const U = T.UI, bad = h => /undefined|NaN|\[object/.test(h);
     U._vil = 'square'; const sq = U.villageHtml();
-    const houses = ['market', 'tiki', 'kitchen'].every(h => sq.includes(`data-house="${h}"`)) && !bad(sq) && !sq.includes('kitchen-panel');
+    const houses = ['market', 'expedition', 'kitchen'].every(h => sq.includes(`data-house="${h}"`)) && !bad(sq) && !sq.includes('kitchen-panel');
     for (const p of ['day', 'dusk', 'night']) if (bad(T.VillageArt.scene(p))) return false;
     U._vil = 'kitchen'; const k = U.kitchenHtml(); const ks = k.includes('kitchen-panel');
     U._vil = 'square'; return houses && ks; })());
@@ -2390,6 +2390,26 @@ pending.push((async () => {
     const r = G.itemAutoEquip();
     return r.ok && r.n === 3 && G.itemOf(a.uid).kind === 'amulet' && G.itemOf(c.uid).key === 'claw:2' && !!G.itemOf(b.uid) && !!G.itemOf(d.uid) && !G.itemAutoEquip().ok;
   })());
+}
+
+// --- Expéditions ---
+{
+  const G = T.GameEngine, E = T.CONFIG.EXPEDITION;
+  const fresh = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; st.unlocked.market = true; st.specimens = {}; st.shards = 0; return st; };
+  let st = fresh(); const mk = (n = 3) => Array.from({ length: n }, (_, i) => G.createSpecimen(['tupa_diamant', 'honu_cristal', 'tiare_luciole'].map(id => T.SPECIES[id] ? id : 'tupa_diamant')[i % 3], false, 1).uid);
+  check('Expéditions : fermées avant le 1er boss, départ refusé', !G.expeditionOpen() && !G.expeditionStart(mk(), 'lagoon', 'short').ok);
+  st.bosses.lagoon = true;
+  check('Expéditions : départ valide (3 créatures différentes), une seule sortie à la fois, créatures retirées de l\'Arène', (() => { const u = mk(); const bad = G.expeditionStart(u.slice(0, 2), 'lagoon', 'short').ok; const r = G.expeditionStart(u, 'lagoon', 'short'); const again = G.expeditionStart(u, 'lagoon', 'short').ok; return !bad && r.ok && !again && u.every(x => G.expeditionBusy(x)) && !G.arenaRoster().some(x => u.includes(x.uid)); })());
+  check('Expéditions : pas de retour avant l\'heure, retour puis récompenses, fatigue et XP', (() => {
+    const run = G.expeditionRun(), early = G.expeditionClaim(false).ok; run.end = Date.now() - 1;
+    const s0 = st.shards, uid0 = run.uids[0], en0 = G.specimenEnergy(st.specimens[uid0]), r = G.expeditionClaim(false);
+    return !early && r.ok && st.shards === s0 + r.shards && r.shards > 0 && G.specimenEnergy(st.specimens[uid0]) < en0 && r.levels.every(l => l.gained > 0) && !G.expeditionRun() && st.expedition.done === 1;
+  })());
+  check('Expéditions : rang = Bronze / Argent / Or selon la puissance ; Or > Bronze en récompenses', (() => { const R = E.REQ.lagoon; return G.expeditionTier(R[1] - 1, 'lagoon') === 0 && G.expeditionTier(R[1], 'lagoon') === 1 && G.expeditionTier(R[2], 'lagoon') === 2 && G.expeditionRewards('lagoon', 'mid', 2).shards > G.expeditionRewards('lagoon', 'mid', 0).shards; })());
+  check('Expéditions : bonus du calcul (+50 % d\'Éclats, +1 matériau) et matériaux de la zone', (() => { const u = mk(); G.expeditionStart(u, 'lagoon', 'mid'); G.expeditionRun().end = Date.now() - 1; const base = G.expeditionRewards('lagoon', 'mid', G.expeditionRun().tier, u), r = G.expeditionClaim(true); return r.shards === base.shards + Math.round(base.shards * 0.5) && r.mats === base.mats + 1 && st.expedition.mats.coral >= r.mats; })());
+  check('Expéditions : créature trop fatiguée refusée ; XP du jour plafonnée', (() => { const u = mk(); G.setSpecimenEnergy(st.specimens[u[0]], 10); const a = G.expeditionStart(u, 'lagoon', 'short').ok; G.setSpecimenEnergy(st.specimens[u[0]], 100); st.expedition.xpDay = { day: G.bankDayNum(), xp: E.XP_DAY_CAP }; G.expeditionStart(u, 'lagoon', 'long'); G.expeditionRun().end = Date.now() - 1; const x0 = st.specimens[u[1]].xp || 0; const r = G.expeditionClaim(false); return !a && r.ok && (st.specimens[u[1]].xp || 0) === x0; })());
+  check('Expéditions : question du bonus valide (4 choix, bonne réponse présente)', (() => { const u = mk(); G.expeditionStart(u, 'lagoon', 'short'); const run = G.expeditionRun(); const q = G.expeditionQuestion(run); G.expeditionRun().end = Date.now() - 1; G.expeditionClaim(false); return q.choices.length >= 3 && q.answerIndex >= 0 && q.answerIndex < q.choices.length && !!q.explain; })());
+  check('Expéditions : ancienne sauvegarde et données invalides migrées', (() => { const o = T.createDefaultState(); delete o.expedition; const m = T.Storage.migrate(o); const o2 = T.createDefaultState(); o2.expedition = { run: { uids: ['a'], zone: 'x' }, mats: { coral: -4, sap: 3 }, done: 'z' }; const m2 = T.Storage.migrate(o2); return m.expedition.run === null && m2.expedition.run === null && m2.expedition.mats.coral === 0 && m2.expedition.mats.sap === 3 && m2.expedition.done === 0; })());
 }
 
 Promise.all(pending).then(() => {

@@ -173,6 +173,7 @@ Object.assign(UI, {
     if (d.do.startsWith('kt-')) return this.kitchenAction(d);
     if (d.do === 'mk-tab') { this._mk = ['shop', 'days', 'spend', 'items'].includes(d.id) ? d.id : 'shop'; return this.renderMarket(); }
     if (d.do.startsWith('it-')) return this.itemAction(d);
+    if (d.do.startsWith('ex-')) return this.expeditionAction(d);
     if (d.do === 'mk-item') return this._mkItemModal(d.id);
     if (d.do.startsWith('of-')) return this.offerAction(d);
     if (d.do.startsWith('ch-')) return this.chestAction(d);
