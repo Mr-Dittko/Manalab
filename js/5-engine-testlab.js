@@ -16,32 +16,32 @@ const TestLab = {
     { id: 'menagerie', icon: '🦁', label: 'Ménagerie de test (niveaux et étoiles)', desc: 'Les 3 types × 4 raretés, chacun en ★1 niv. 1, ★1 niv. 5, ★★ niv. 8 et ★★★ niv. 10, tous les biomes d\'Arène ouverts, ressources illimitées : tester techniques, spéciales par rareté et équilibrage.', guide: null, unlimited: true,
       steps: ['player', 'lagoonDone', 'forestOpen', 'forestDone', 'plainOpen', 'plainDone', 'volcanoOpen', 'menagerie'] },
     { id: 'new', icon: '🌱', label: 'Nouveau compte', desc: 'Le vrai départ : un élève qui découvre le jeu.', guide: undefined, steps: [] },
-    { id: 'lagoon_ready', icon: '🌊', label: 'Boss du Lagon prêt', desc: 'Toutes les conditions du boss remplies, équipe de 6 créatures.', guide: 'c4_guardian', steps: ['player', 'lagoonTeam', 'meetLagoon'] },
+    { id: 'lagoon_ready', icon: '🌊', label: 'Boss du Lagon prêt', desc: 'Toutes les conditions du boss remplies, équipe de 6 créatures.', guide: 'c4_guardian', steps: ['player', 'lagoonTeam', 'legends', 'meetLagoon'] },
     { id: 'forest_camp', icon: '⛺', label: 'Forêt : clairière et campement', desc: 'Forêt ouverte : scène à 4 lieux (Banian, nids, campement, échelle de corde). Le plan du camp se joue une fois par journée.', guide: null,
-      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'meetForest'] },
+      steps: ['player', 'lagoonTeam', 'legends', 'meetLagoon', 'lagoonDone', 'forestOpen', 'meetForest'] },
     { id: 'plain_farm', icon: '🚜', label: 'Plaine : ferme et moulin', desc: 'Plaine ouverte : scène à 4 lieux (rocher de Tōrea, hautes herbes, ferme, moulin). Le champ du jour se joue une fois par journée.', guide: null,
-      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain'] },
+      steps: ['player', 'lagoonTeam', 'legends', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain'] },
     { id: 'bank_1', icon: '🏦', label: 'Banque : intérêts simples', desc: 'Boss de la Forêt vaincu, 3 000 ✦ en poche : le Coffre de Tiki (village) est ouvert. Bouton « ⏭️ Avancer d\'un jour » pour voir les intérêts.', guide: null,
-      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'meetForest', 'forestDone', 'bankLab'] },
+      steps: ['player', 'lagoonTeam', 'legends', 'meetLagoon', 'lagoonDone', 'forestOpen', 'meetForest', 'forestDone', 'bankLab'] },
     { id: 'bank_2', icon: '🏦', label: 'Banque : intérêts composés', desc: 'Boss de la Plaine vaincu : intérêts composés et tableau simples / composés. 3 000 ✦ en poche.', guide: null,
-      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', 'bankLab'] },
+      steps: ['player', 'lagoonTeam', 'legends', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', 'bankLab'] },
     { id: 'treasure_1', icon: '🗺️', label: 'Chasse au trésor : trésor 1', desc: 'Forêt atteinte, grille de la carte ouverte : l\'indice du 1er éclat vient d\'apparaître dans le Journal (page « Nouveau », rien d\'autre à lire).', guide: 'c6_plain',
-      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'treasure'] },
+      steps: ['player', 'lagoonTeam', 'legends', 'meetLagoon', 'lagoonDone', 'forestOpen', 'treasure'] },
     { id: 'treasure_3', icon: '🗺️', label: 'Chasse au trésor : trésor 3', desc: 'Éclats 1 et 2 trouvés, boss de la Plaine vaincu : l\'indice en kilomètres (échelle) du 3e éclat vient d\'apparaître.', guide: 'c6_plain',
-      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', { treasureFound: ['t1', 't2'] }, 'treasure'] },
+      steps: ['player', 'lagoonTeam', 'legends', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', { treasureFound: ['t1', 't2'] }, 'treasure'] },
     { id: 'treasure_4', icon: '🗺️', label: 'Chasse au trésor : trésor 4', desc: 'Éclats 1 à 3 trouvés, Gardien Alpha vaincu (trésor bonus) : l\'indice à coordonnées négatives (origine au centre de la caldeira) du dernier éclat vient d\'apparaître.', guide: 'c6_plain',
-      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', 'volcanoOpen', 'guardianDone', { treasureFound: ['t1', 't2', 't3'] }, 'treasure'] },
+      steps: ['player', 'lagoonTeam', 'legends', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', 'volcanoOpen', 'guardianDone', { treasureFound: ['t1', 't2', 't3'] }, 'treasure'] },
     { id: 'treasure_2', icon: '🗺️', label: 'Chasse au trésor : trésor 2', desc: '1er éclat déjà trouvé (page du labo lue), boss de la Forêt vaincu : l\'indice relatif du 2e éclat vient d\'apparaître.', guide: 'c6_plain',
-      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', 'forestOpen', 'meetForest', 'forestDone', { treasureFound: ['t1'] }, 'treasure'] },
-    { id: 'forest_route', icon: '🧭', label: 'Forêt : route à tracer', desc: 'Boss du Lagon vaincu : la Traversée vers la Forêt attend (guide et brume).', guide: 'c5_meteor', steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone'] },
+      steps: ['player', 'lagoonTeam', 'legends', 'meetLagoon', 'lagoonDone', 'forestOpen', 'meetForest', 'forestDone', { treasureFound: ['t1'] }, 'treasure'] },
+    { id: 'forest_route', icon: '🧭', label: 'Forêt : route à tracer', desc: 'Boss du Lagon vaincu : la Traversée vers la Forêt attend (guide et brume).', guide: 'c5_meteor', steps: ['player', 'lagoonTeam', 'legends', 'meetLagoon', 'lagoonDone'] },
     { id: 'forest_ready', icon: '🌿', label: 'Forêt ouverte, compagnon prêt', desc: 'Forêt atteinte, boss de la Forêt prêt, compagnon Véri au stade 1 avec 2 leçons sur 3 maîtrisées.', guide: 'c6_plain',
-      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 2 }, 'forestOpen', 'meetForest'] },
+      steps: ['player', 'lagoonTeam', 'legends', 'meetLagoon', 'lagoonDone', { companion: 2 }, 'forestOpen', 'meetForest'] },
     { id: 'plain_route', icon: '🌾', label: 'Plaine : route à tracer', desc: 'Boss de la Forêt vaincu, compagnon au stade 2 : le stade 3 attend un Plan de bataille réussi contre le boss de la Forêt.', guide: 'c6_plain',
-      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true }, 'forestOpen', 'meetForest', 'forestDone'] },
+      steps: ['player', 'lagoonTeam', 'legends', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true }, 'forestOpen', 'meetForest', 'forestDone'] },
     { id: 'volcano_route', icon: '🌋', label: 'Caldeira : route à tracer', desc: 'Les trois germes réunis, compagnon au stade 3 : la Traversée vers la Caldeira attend.', guide: 'c7_volcano',
-      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone'] },
+      steps: ['player', 'lagoonTeam', 'legends', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone'] },
     { id: 'guardian', icon: '👑', label: 'Avant le Gardien Alpha', desc: 'Caldeira atteinte : le boss final est accessible.', guide: null,
-      steps: ['player', 'lagoonTeam', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', 'volcanoOpen'] }
+      steps: ['player', 'lagoonTeam', 'legends', 'meetLagoon', 'lagoonDone', { companion: 3, evolve: true, stage3: true }, 'forestOpen', 'meetForest', 'forestDone', 'plainOpen', 'meetPlain', 'plainDone', 'volcanoOpen'] }
   ],
 
   // Vrai si le point de reprise actif (emplacement de test uniquement) donne ressources illimitées et éclosions instantanées
@@ -125,6 +125,14 @@ const TestLab = {
     const list = GameEngine.biomeSpecies('lagoon').filter(d => !d.companionOnly && !d.ritualOnly && !d.fusionOnly);
     list.forEach(d => GameEngine.createSpecimen(d.id, false));
     list.slice().sort((a, b) => (b.prod || 0) - (a.prod || 0)).slice(0, 3).forEach(d => { GameEngine.createSpecimen(d.id, false); GameEngine.createSpecimen(d.id, false); });
+  },
+
+  // Équipe de choc pour voir les fins de boss : 2 légendaires ★★★ niv. 10 par type (Faune, Marin, Flore), de n'importe quel biome
+  _legends(s) {
+    const list = Object.values(SPECIES).filter(d => d.rarity === 'legendary' && !d.companionOnly && !d.ritualOnly && !d.fusionOnly);
+    for (const type of ['Faune', 'Marin', 'Flore']) list.filter(d => d.type === type).slice(0, 2).forEach(d => {
+      const sp = GameEngine.createSpecimen(d.id, false, 3); sp.xp = GameEngine.levelXpTotal(10);
+    });
   },
 
   // Remplit les conditions d'un boss (réussite récente, bonnes réponses, compétences, espèces)
