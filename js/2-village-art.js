@@ -14,7 +14,8 @@ const VillageArt = {
     market:  { left: 4,  top: 42, w: 34, icon: '🛖', label: 'Marché' },
     expedition: { left: 31, top: 20, w: 38, icon: '🧭', label: 'Expéditions' },
     kitchen: { left: 63, top: 42, w: 34, icon: '🍳', label: 'Cuisine' },
-    bank:    { left: 3,  top: 65, w: 32, icon: '🏦', label: 'Banque' }
+    bank:    { left: 3,  top: 65, w: 30, icon: '🏦', label: 'Banque' },
+    forge:   { left: 67, top: 65, w: 30, icon: '⚒️', label: 'Forge' }
   },
 
   // Moment de la journée d'après l'heure réelle (l'élève voit le jour tomber)
@@ -75,6 +76,11 @@ const VillageArt = {
         <circle cx="50" cy="38" r="8" fill="#fbbf24" stroke="#b45309" stroke-width="2"/><text x="50" y="42" font-size="11" font-weight="800" text-anchor="middle" fill="#7c2d12">✦</text>
         <rect x="40" y="58" width="20" height="20" rx="10" fill="${o.locked ? '#475569' : '#334155'}" stroke="#fbbf24" stroke-width="2"/><circle cx="50" cy="68" r="3" fill="#fbbf24"/>
         <rect x="24" y="56" width="10" height="12" rx="2" fill="#7dd3fc"/><rect x="66" y="56" width="10" height="12" rx="2" fill="#7dd3fc"/>`;
+    } else if (id === 'forge') { // la Forge : atelier en pierre, cheminée qui fume, fournaise rougeoyante et enclume
+      body = `<rect x="16" y="46" width="68" height="32" rx="3" fill="#9ca3af" stroke="#475569" stroke-width="2"/><path d="M10 48 L50 22 L90 48 Z" fill="${thatchDark}" stroke="${wood}" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="68" y="10" width="10" height="26" fill="#6b7280" stroke="#475569" stroke-width="2"/><circle cx="73" cy="6" r="4" fill="#cbd5e1" opacity=".7"/>
+        <rect x="26" y="56" width="22" height="22" rx="4" fill="${o.locked ? '#475569' : '#f97316'}" stroke="#7c2d12" stroke-width="2"/><rect x="31" y="62" width="12" height="12" rx="3" fill="${o.locked ? '#334155' : '#fde047'}"/>
+        <path d="M58 76 h22 l-3 -8 h-16 Z" fill="#374151" stroke="#111827" stroke-width="1.5"/><rect x="62" y="62" width="14" height="6" rx="1" fill="#4b5563"/>`;
     } else if (id === 'expedition') { // camp d'expédition : grande tente, fanion et sac d'explorateur
       body = `<path d="M14 78 L50 24 L86 78 Z" fill="#e7d3a1" stroke="${wood}" stroke-width="2" stroke-linejoin="round"/><path d="M50 24 L50 78 M50 24 L32 78 M50 24 L68 78" stroke="${thatchDark}" stroke-width="1.5" fill="none"/>
         <path d="M42 78 L50 52 L58 78 Z" fill="#3b2a14"/><rect x="49" y="6" width="2.4" height="20" fill="${wood}"/><path d="M51 7 h16 l-4 5 l4 5 h-16 Z" fill="${o.badge > 0 ? '#fbbf24' : '#ef4444'}"/>

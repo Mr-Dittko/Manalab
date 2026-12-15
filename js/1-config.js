@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 270, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 271, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -241,13 +241,21 @@ const CONFIG = {
   // prod = +% d'Éclats/s de la créature ; hp = +% de PV en Arène ; dmg = +% de puissance (dégâts) en Arène. Un objet qui n'est plus porté (créature fusionnée, relâchée…) revient à l'inventaire.
   ITEMS: {
     KINDS: {
-      amulet: { stat: 'prod', pct: [5, 10, 15], price: [400, 1200, 3000] },
-      shell:  { stat: 'hp',   pct: [10, 20, 30], price: [300, 900, 2400] },
-      claw:   { stat: 'dmg',  pct: [5, 10, 15],  price: [300, 900, 2400] }
+      amulet: { stat: 'prod', pct: [5, 10, 15, 20], price: [400, 1200, 3000] },
+      shell:  { stat: 'hp',   pct: [10, 20, 30, 40], price: [300, 900, 2400] },
+      claw:   { stat: 'dmg',  pct: [5, 10, 15, 20],  price: [300, 900, 2400] }
     },
     ORDER: ['amulet', 'shell', 'claw'],
     UNLOCK_BOSS: ['lagoon', 'forest', 'plain'],   // niveau I / II / III d'objet : débloqués par la victoire sur le 1er / 2e / 3e boss
     MASTER: 0.2                                   // bonus de maître (Gardien Alpha apaisé) : les bonus des objets sont 20 % plus efficaces
+  },
+
+  // Forge (Village) : ouverte après le boss de la Forêt. Améliorer : 2 objets identiques de niveau L + matériaux → niveau L+1 (le niveau IV n'existe que par la Forge).
+  // Chance = base + BOOST % par matériau en plus (plafonnée à 100). Échec : les matériaux sont perdus, les objets sont gardés. Fabriquer : objet de niveau I en proportionnalité.
+  FORGE: {
+    UP: { 2: { mat: 'coral', qty: 3, base: 70 }, 3: { mat: 'sap', qty: 4, base: 50 }, 4: { mat: 'plume', qty: 5, base: 30 } },
+    BOOST: 10, MAX_EXTRA: 7,
+    CRAFT: { BASE: 4, MATS: { coral: 4, sap: 6 }, GROUPS: [2, 4, 6, 8] }   // recette de base pour BASE objets, à mettre à l'échelle
   },
 
   // Cosmétiques (Marché › Déco) : aucun effet sur la puissance. Achetés une fois, utilisables sur toutes les créatures / tous les enclos.

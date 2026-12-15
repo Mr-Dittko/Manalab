@@ -175,6 +175,7 @@ Object.assign(UI, {
     if (d.do === 'mk-tab') { this._mk = ['shop', 'days', 'spend', 'items', 'deco'].includes(d.id) ? d.id : 'shop'; return this.renderMarket(); }
     if (d.do.startsWith('it-')) return this.itemAction(d);
     if (d.do.startsWith('co-')) return this.cosmAction(d);
+    if (d.do.startsWith('fg-')) return this.forgeAction(d);
     if (d.do.startsWith('ex-')) return this.expeditionAction(d);
     if (d.do === 'mk-item') return this._mkItemModal(d.id);
     if (d.do.startsWith('of-')) return this.offerAction(d);
@@ -234,11 +235,11 @@ Object.assign(UI, {
     const master = G.itemMaster() ? '<div class="it-master">👑 <strong>Bonus de maître</strong> : le Gardien Alpha est apaisé, tes objets sont 20 % plus efficaces.</div>'
       : '<div class="it-master off">👑 Bonus de maître : apaise le Gardien Alpha pour des objets 20 % plus efficaces.</div>';
     const tiles = K.ORDER.map(kind => {
-      const o = MARKET_DATA.OBJECTS[kind], p = K.KINDS[kind].pct, free = [1, 2, 3].reduce((a, l) => a + G.itemFree(G.itemKey(kind, l)), 0);
+      const o = MARKET_DATA.OBJECTS[kind], p = K.KINDS[kind].pct, free = [1, 2, 3, 4].reduce((a, l) => a + G.itemFree(G.itemKey(kind, l)), 0);
       return this._mkTile(`data-action="market" data-do="it-open" data-id="${kind}"`, o.icon, o.name, `+${p[0]} → +${p[2]} %`, `${o.short} · en stock : ${free}`, `mk-item${open ? '' : ' off'}`, open ? '' : '<span class="mk-tag pill-new">🔒</span>');
     }).join('');
     return `${info}<div class="mk-grid mk-items">${tiles}${this._mkTile(open ? 'data-action="market" data-do="it-roster"' : 'disabled aria-disabled="true"', '🧑‍🔬', 'Équiper', 'Mes créatures', `${n} objet${n > 1 ? 's' : ''} libre${n > 1 ? 's' : ''}`, open ? 'mk-equip' : 'mk-equip off', '')}</div>
-      ${master}<p class="mk-note" style="margin-top:6px;text-align:center;">1 objet par créature. Fusionnée ou relâchée, elle rend son objet à l’inventaire.</p>`;
+      ${master}<p class="mk-note" style="margin-top:6px;text-align:center;">🔨 Le niveau IV s’obtient uniquement à la Forge du Village.</p><p class="mk-note" style="margin-top:6px;text-align:center;">1 objet par créature. Fusionnée ou relâchée, elle rend son objet à l’inventaire.</p>`;
   },
 
   itemAction(d) {
@@ -292,7 +293,7 @@ Object.assign(UI, {
   openItemEquip(uid) {
     const G = GameEngine, sp = state.specimens[uid]; if (!sp) return;
     const def = SPECIES[sp.speciesId], cur = G.itemOf(uid), keys = [];
-    CONFIG.ITEMS.ORDER.forEach(k => [1, 2, 3].forEach(l => { const key = G.itemKey(k, l); if (G.itemFree(key) > 0) keys.push(key); }));
+    CONFIG.ITEMS.ORDER.forEach(k => [1, 2, 3, 4].forEach(l => { const key = G.itemKey(k, l); if (G.itemFree(key) > 0) keys.push(key); }));
     const nm = it => `${MARKET_DATA.OBJECTS[it.kind].icon} ${MARKET_DATA.OBJECTS[it.kind].name} ${MARKET_DATA.TIERS[it.lvl]}`;
     const line = key => { const it = G.itemParse(key); return `<button class="it-row t${it.lvl} it-pick" data-action="market" data-do="it-eq" data-uid="${uid}" data-key="${key}"><div class="it-main"><strong>${nm(it)}</strong><span>${this._itemBonus(it)} ${MARKET_DATA.OBJECTS[it.kind].short}</span></div><span class="it-go">Équiper (×${G.itemFree(key)})</span></button>`; };
     const curHtml = cur ? `<div class="it-row t${cur.lvl} on"><div class="it-main"><strong>${nm(cur)}</strong><span>${this._itemBonus(cur)} ${MARKET_DATA.OBJECTS[cur.kind].short}</span></div>
@@ -315,7 +316,7 @@ Object.assign(UI, {
       const sp = state.specimens[r.uid], where = sp.enclosureId !== null ? 'enc' : 'res', k = [r.speciesId, r.chromatic ? 1 : 0, r.stars, r.level, r.item || '', where, r.companion ? r.uid : ''].join('|');
       if (!groups.has(k)) groups.set(k, { r, where, uids: [] }); groups.get(k).uids.push(r.uid);
     });
-    const inv = CONFIG.ITEMS.ORDER.map(kind => { const per = [1, 2, 3].filter(l => G.itemFree(G.itemKey(kind, l))).map(l => `${MARKET_DATA.TIERS[l]}×${G.itemFree(G.itemKey(kind, l))}`).join(' '); return `<span class="it-inv${per ? '' : ' none'}">${O[kind].icon}<b>${per || '—'}</b></span>`; }).join('');
+    const inv = CONFIG.ITEMS.ORDER.map(kind => { const per = [1, 2, 3, 4].filter(l => G.itemFree(G.itemKey(kind, l))).map(l => `${MARKET_DATA.TIERS[l]}×${G.itemFree(G.itemKey(kind, l))}`).join(' '); return `<span class="it-inv${per ? '' : ' none'}">${O[kind].icon}<b>${per || '—'}</b></span>`; }).join('');
     const chip = (k, v, label, on) => `<button type="button" class="tr-chip${on ? ' on' : ''}" data-action="market" data-do="it-f" data-k="${k}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
     const rows = [...groups.values()].map(g => { const r = g.r;
       return `<button class="it-line" data-action="market" data-do="it-person" data-uid="${g.uids[0]}"><span class="it-fig">${Art.species(r.speciesId, r.chromatic)}</span>

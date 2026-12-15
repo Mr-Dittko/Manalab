@@ -150,7 +150,7 @@ const Storage = {
     const r = raw && typeof raw === 'object' ? raw : {}, def = createDefaultState().market, c = r.conv && typeof r.conv === 'object' ? r.conv : {};
     const q = v => (Number.isInteger(v) && v >= 0 && v <= CONFIG.ECONOMY.CONVERT.MAX_PER_DAY ? v : 0);
     const o = r.offer && typeof r.offer === 'object' ? r.offer : {}, k = r.chest && typeof r.chest === 'object' ? r.chest : {};
-    const K = CONFIG.ITEMS.KINDS, okKey = k => { const [kind, lv] = String(k).split(':'); return !!K[kind] && [1, 2, 3].includes(Number(lv)); };
+    const K = CONFIG.ITEMS.KINDS, okKey = k => { const [kind, lv] = String(k).split(':'); return !!K[kind] && [1, 2, 3, 4].includes(Number(lv)); };
     const inv = {}, equip = {};
     if (r.inv && typeof r.inv === 'object') for (const [k, n] of Object.entries(r.inv)) if (okKey(k) && Number.isInteger(n) && n > 0 && n < 1000) inv[k] = n;
     if (r.equip && typeof r.equip === 'object') for (const [u, k] of Object.entries(r.equip)) if (okKey(k)) equip[u] = k;

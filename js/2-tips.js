@@ -91,6 +91,10 @@ const TIPS = {
     title: '🧭 Les expéditions',
     text: 'Envoie 3 créatures explorer : choisis la destination, la durée (courte, moyenne ou longue) et l’équipe. Plus l’équipe est puissante, meilleur est le rang : 🥉 Bronze, 🥈 Argent, 🥇 Or. Le rang multiplie les récompenses : ×1, ×1,5 ou ×2. Elles reviennent fatiguées mais plus expérimentées. Compare les durées dans le tableau 📊 : laquelle rapporte le plus par heure ?'
   },
+  forge: {
+    title: '⚒️ La Forge',
+    text: 'Améliorer : 2 objets identiques + des matériaux d’expédition donnent 1 objet du niveau suivant, jusqu’au niveau IV (qu’on ne trouve qu’ici). Il y a un % de réussite : chaque matériau en plus l’augmente. Si ça rate, tu perds les matériaux, pas les objets. Fabriquer : calcule les quantités d’une recette avec le même coefficient pour chaque ingrédient.'
+  },
   special: {
     title: '🌟 Attaque spéciale',
     text: 'Dès le niveau 5, chaque créature a une attaque spéciale, une seule fois par combat. La jauge ●●● se remplit quand tu attaques ou que tu encaisses un coup. Réponds alors à une question de maths : juste = effet complet avec ses statuts, faux = effet réduit. Elle dépend du type et de la rareté.'
@@ -124,6 +128,7 @@ const TIP_LIBRARY = [
   { icon: '🏟️', label: 'Arène et combats', tips: [['arena', s => s.unlocked.arena], ['arenaStats', s => s.unlocked.arena], ['fightStats'], ['techs'], ['special'], ['foeSpecial'], ['xp']] },
   { icon: '🍳', label: 'Cuisine', tips: [['kitchen', s => s.unlocked.market]] },
   { icon: '🧭', label: 'Expéditions', tips: [['expedition', s => s.unlocked.market]] },
+  { icon: '⚒️', label: 'Forge', tips: [['forge', s => s.unlocked.market]] },
   { icon: '👑', label: 'Boss et zones', tips: [['guardian', s => s.unlocked.guardian], ['bossPlan', s => s.unlocked.guardian], ['biome']] }
 ];
 

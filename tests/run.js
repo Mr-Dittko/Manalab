@@ -2404,6 +2404,27 @@ pending.push((async () => {
   const html = T.UI.decoShopHtml(), mig = T.Storage._migrateMarket({ cosm: { own: { bow: true, zzz: true }, pet: { u1: 'crown' }, enc: { 0: 'plants' } } });
   check('Cosmétiques : boutique sans erreur, migration nettoie', !/undefined|NaN|\[object/.test(html) && mig.cosm.own.bow && !mig.cosm.own.zzz && !mig.cosm.pet.u1 && !mig.cosm.enc[0]);
 }
+// --- Forge ---
+{
+  const G = T.GameEngine, I = T.CONFIG.ITEMS, F = T.CONFIG.FORGE;
+  Object.assign(T.state(), T.createDefaultState()); const st = T.state();
+  st.unlocked.market = true; st.expedition.mats = { coral: 20, sap: 20, plume: 20 }; st.market.inv = { 'amulet:1': 2, 'claw:2': 2 };
+  check('Forge : fermée avant le boss de la Forêt', !G.forgeOpen() && !G.forgeUpgrade('amulet', 1, 0, 0).ok);
+  st.bosses.forest = true;
+  check('Forge : chance = base + 10 % par matériau, plafonnée à 100', G.forgeChance(2, 0) === F.UP[2].base && G.forgeChance(2, 2) === F.UP[2].base + 20 && G.forgeChance(2, 99) === 100 && G.forgeMaxExtra(4) <= F.MAX_EXTRA);
+  const bad = G.forgeUpgrade('amulet', 1, 0, 0.999);
+  check('Forge : échec = matériaux perdus, objets gardés', bad.ok && !bad.win && G.itemOwned('amulet:1') === 2 && st.expedition.mats.coral === 20 - F.UP[2].qty);
+  const good = G.forgeUpgrade('amulet', 1, 2, 0);
+  check('Forge : réussite = 2 objets → 1 de niveau supérieur, matériaux dépensés', good.ok && good.win && G.itemOwned('amulet:1') === 0 && G.itemOwned('amulet:2') === 1 && st.expedition.mats.coral === 20 - F.UP[2].qty * 2 - 2);
+  check('Forge : sans 2 objets libres ou sans matériaux, refusé', !G.forgeUpgrade('amulet', 1, 0, 0).ok && !(st.expedition.mats.plume = 0, G.forgeUpgrade('claw', 3, 0, 0).ok));
+  check('Forge : niveau IV verrouillé avant le boss de la Plaine', (st.market.inv['claw:3'] = 2, st.expedition.mats.plume = 9, !G.forgeUpgrade('claw', 3, 0, 0).ok));
+  st.bosses.plain = true; const iv = G.forgeUpgrade('claw', 3, 0, 0);
+  check('Forge : niveau IV obtenable (Griffe IV = +20 %), absent de la boutique', iv.ok && G.itemParse('claw:4').pct === I.KINDS.claw.pct[3] && I.KINDS.shell.pct[3] > I.KINDS.shell.pct[2] && !G.itemBuy('claw', 4).ok);
+  const need = G.forgeCraftNeed(6);
+  check('Forge : fabrication — quantités en proportionnalité, faux = rien dépensé', Object.keys(F.CRAFT.MATS).every(m => need[m] === F.CRAFT.MATS[m] * 6 / F.CRAFT.BASE)
+    && !G.forgeCraft('shell', 6, { coral: 1, sap: 1 }).ok && st.expedition.mats.sap === 20 && G.forgeCraft('shell', 6, need).ok && G.itemOwned('shell:1') === 6);
+  check('Forge : niveau IV conservé par la migration', T.Storage._migrateMarket({ inv: { 'amulet:4': 1, 'amulet:5': 1 } }).inv['amulet:4'] === 1 && !T.Storage._migrateMarket({ inv: { 'amulet:5': 1 } }).inv['amulet:5']);
+}
 // --- Expéditions ---
 {
   check('Expéditions : aide rangée + tableau généré', !!T.TIPS.expedition && JSON.stringify(T.TIP_LIBRARY).includes('expedition') && typeof T.UI._exTable === 'function');

@@ -16,6 +16,7 @@ Object.assign(UI, {
       market: { badge: sale ? 1 : 0, sale: !!GameEngine.marketSale() && open, locked: !open, sub: sale ? '🏷️ Soldes' : '' },
       kitchen: { badge: hungry, lit: hungry > 0, locked: !open, sub: hungry ? '⚡ Faim' : '' },
       bank: { badge: GameEngine.bankIsNew() ? 1 : 0, locked: !GameEngine.bankOpen(), sub: GameEngine.bankIsNew() ? '💰 Intérêts' : '' },
+      forge: { badge: 0, locked: !GameEngine.forgeOpen(), sub: '' },
       expedition: { badge: GameEngine.expeditionReady() ? 1 : 0, locked: !GameEngine.expeditionOpen(), sub: GameEngine.expeditionReady() ? '🎒 Retour !' : GameEngine.expeditionRun() ? '⏳ En route' : '' }
     };
   },
@@ -58,6 +59,7 @@ Object.assign(UI, {
 
   villageAction(d) {
     if (d.id === 'expedition') { if (!GameEngine.expeditionOpen()) { this.showToast('🔒 Le camp d’expédition ouvre après le boss du Lagon.', 'cyan'); return; } this.openExpedition(); return; }   // le Carnet de méthodes reste dans Exercices ▸ Méthodes
+    if (d.id === 'forge') { this.openForge(); return; }
     if ((d.id === 'market' || d.id === 'kitchen') && !GameEngine.marketOpen()) { this.showToast('🔒 Le village ouvre après quelques éclosions.', 'cyan'); return; }
     if (d.id === 'bank' && !GameEngine.bankOpen()) { this.showToast('🔒 Le Coffre de Tiki ouvre après le boss de la Forêt.', 'cyan'); return; }
     this._vil = ['market', 'kitchen', 'bank'].includes(d.id) ? d.id : 'square';

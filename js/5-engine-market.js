@@ -187,11 +187,11 @@ Object.assign(GameEngine, {
 // ---- Objets équipables (Amulette / Carapace / Griffe) : inventaire = achetés − portés ; un objet dont la créature a disparu revient seul à l'inventaire ----
 Object.assign(GameEngine, {
   itemKey(kind, lvl) { return `${kind}:${lvl}`; },
-  itemParse(key) { const [kind, lv] = String(key || '').split(':'), K = CONFIG.ITEMS.KINDS[kind], lvl = Number(lv); if (!K || !(lvl >= 1 && lvl <= 3)) return null; const pct = K.pct[lvl - 1]; return { kind, lvl, stat: K.stat, pct, eff: Math.round(pct * (1 + this.itemMaster()) * 10) / 10, key }; },
+  itemParse(key) { const [kind, lv] = String(key || '').split(':'), K = CONFIG.ITEMS.KINDS[kind], lvl = Number(lv); if (!K || !(lvl >= 1 && lvl <= 4)) return null; const pct = K.pct[lvl - 1]; return { kind, lvl, stat: K.stat, pct, eff: Math.round(pct * (1 + this.itemMaster()) * 10) / 10, key }; },
   // Bonus de maître : Gardien Alpha apaisé → bonus des objets × 1,2
   itemMaster() { return state.guardianDefeated ? CONFIG.ITEMS.MASTER : 0; },
   // Déblocage par les boss : niveau 1 (Léviathan), 2 (Banian), 3 (Migrateur)
-  itemLevelOpen(lvl) { return state.teacherMode || !!state.bosses[CONFIG.ITEMS.UNLOCK_BOSS[lvl - 1]]; },
+  itemLevelOpen(lvl) { return lvl === 4 ? this.forgeOpen() && this.itemLevelOpen(3) : state.teacherMode || !!state.bosses[CONFIG.ITEMS.UNLOCK_BOSS[lvl - 1]]; },
   itemsOpen() { return this.marketOpen() && this.itemLevelOpen(1); },
   itemPrice(kind, lvl) { return CONFIG.ITEMS.KINDS[kind].price[lvl - 1] * this.marketScale(); },
 
@@ -240,7 +240,7 @@ Object.assign(GameEngine, {
   // Griffes puis Carapaces aux plus puissantes (Arène). Ne touche jamais à un objet déjà porté.
   itemAutoEquip() {
     const free = [];
-    CONFIG.ITEMS.ORDER.forEach(kind => [3, 2, 1].forEach(l => { const key = this.itemKey(kind, l); for (let i = this.itemFree(key); i > 0; i--) free.push(this.itemParse(key)); }));
+    CONFIG.ITEMS.ORDER.forEach(kind => [4, 3, 2, 1].forEach(l => { const key = this.itemKey(kind, l); for (let i = this.itemFree(key); i > 0; i--) free.push(this.itemParse(key)); }));
     if (!free.length) return { ok: false, msg: 'Aucun objet libre à équiper.' };
     const bare = () => this.arenaRoster().filter(r => !state.market.equip[r.uid]);
     let n = 0;
