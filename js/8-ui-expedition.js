@@ -92,9 +92,9 @@ Object.assign(UI, {
   // Choix de l'équipe : liste des créatures disponibles
   _exPick() {
     const G = GameEngine, X = this._ex, I = ARENA_DATA.TYPE_ICON, E = CONFIG.EXPEDITION;
-    const rows = G.arenaRoster().map(r => { const sp = state.specimens[r.uid], en = Math.round(G.specimenEnergy(sp)), ok = en >= E.MIN_ENERGY, on = X.team.includes(r.uid);
+    const rows = G.arenaRoster().map(r => { const sp = state.specimens[r.uid], en = Math.round(G.specimenEnergy(sp)), need = E.DURS[X.dur].need, ok = en >= need, on = X.team.includes(r.uid);
       return `<button class="it-line${on ? ' ex-on' : ''}" data-action="market" data-do="ex-tog" data-uid="${r.uid}" ${ok || on ? '' : 'disabled'}><span class="it-fig">${Art.species(r.speciesId, r.chromatic)}</span>
-        <span class="it-main"><strong>${r.name}</strong><small>${r.companion ? '💞' : '★'.repeat(r.stars || 1)} Niv.${r.level} · ${I[r.type] || ''} · ⚔️ ${r.power} · ⚡ ${en} %${ok ? '' : ' (trop fatiguée)'}</small></span>
+        <span class="it-main"><strong>${r.name}</strong><small>${r.companion ? '💞' : '★'.repeat(r.stars || 1)} Niv.${r.level} · ${I[r.type] || ''} · ⚔️ ${r.power} · ⚡ ${en} %${ok ? '' : ` (il faut ⚡ ${need} %)`}</small></span>
         <span class="it-add">${on ? '✓' : '＋'}</span></button>`; }).join('');
     this.openModal(`<h2 style="text-align:center;margin-bottom:6px;">Choisis 3 créatures <small>(${X.team.length}/3)</small></h2>
       <p class="mk-note" style="text-align:center;margin-bottom:8px;">Touche pour ajouter ou retirer. Elles ne combattent pas pendant l’expédition.</p>
@@ -160,7 +160,7 @@ Object.assign(UI, {
     if (d.do === 'ex-back2') return this.openExpedition();
     if (d.do === 'ex-tog') { const i = X.team.indexOf(d.uid); if (i >= 0) X.team.splice(i, 1); else if (X.team.length < 3) X.team.push(d.uid); else this.showToast('3 créatures maximum.', 'cyan'); return this._exPick(); }
     if (d.do === 'ex-auto') {
-      const E = CONFIG.EXPEDITION, pool = G.arenaRoster().filter(r => G.specimenEnergy(state.specimens[r.uid]) >= E.MIN_ENERGY), team = [];
+      const E = CONFIG.EXPEDITION, pool = G.arenaRoster().filter(r => G.specimenEnergy(state.specimens[r.uid]) >= E.DURS[X.dur].need), team = [];
       const types = new Set();   // d'abord les plus fortes de types différents (+25 %), puis les suivantes
       pool.forEach(r => { if (team.length < 3 && !types.has(r.type)) { team.push(r.uid); types.add(r.type); } });
       pool.forEach(r => { if (team.length < 3 && !team.includes(r.uid)) team.push(r.uid); });

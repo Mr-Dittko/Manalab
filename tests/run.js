@@ -2427,6 +2427,12 @@ pending.push((async () => {
 }
 // --- Expéditions ---
 {
+  const G = T.GameEngine, E = T.CONFIG.EXPEDITION;
+  let okQ = true; for (let i = 0; i < 40; i++) { const q = G.expeditionQuestion({ zone: 'lagoon', dur: 'short', power: 238 + i }); const c = q.choices; if (new Set(c).size !== c.length || !c.length) okQ = false; if (q.kind === 'pct' && /atteint/.test(q.prompt)) okQ = false; }
+  check('Expéditions : question en % au-dessus du seuil Or → dépassement, choix distincts', okQ);
+  check('Expéditions : énergie minimale croissante avec la durée', E.ORDER.every((d, i) => i === 0 || E.DURS[d].need > E.DURS[E.ORDER[i - 1]].need) && E.ORDER.every(d => E.DURS[d].need >= E.DURS[d].energy));
+}
+{
   check('Expéditions : aide rangée + tableau généré', !!T.TIPS.expedition && JSON.stringify(T.TIP_LIBRARY).includes('expedition') && typeof T.UI._exTable === 'function');
 }
 {

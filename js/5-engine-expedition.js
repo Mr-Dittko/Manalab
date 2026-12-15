@@ -36,8 +36,8 @@ Object.assign(GameEngine, {
     if (this.expeditionRun()) return { ok: false, msg: 'Une expédition est déjà en cours.' };
     if (!this.expeditionZoneOpen(zone) || !E.DURS[dur]) return { ok: false, msg: 'Destination indisponible.' };
     if (!Array.isArray(uids) || uids.length !== 3 || new Set(uids).size !== 3 || uids.some(u => !state.specimens[u])) return { ok: false, msg: 'Choisis 3 créatures différentes.' };
-    const tired = uids.find(u => this.specimenEnergy(state.specimens[u]) < E.MIN_ENERGY);
-    if (tired) return { ok: false, msg: `${SPECIES[state.specimens[tired].speciesId].name} est trop fatiguée (il faut ${E.MIN_ENERGY} % d’énergie). Cuisine de Tiki !` };
+    const tired = uids.find(u => this.specimenEnergy(state.specimens[u]) < E.DURS[dur].need);
+    if (tired) return { ok: false, msg: `${SPECIES[state.specimens[tired].speciesId].name} est trop fatiguée (il faut ${E.DURS[dur].need} % d’énergie pour cette durée). Cuisine de Tiki !` };
     const power = this.expeditionPower(uids), tier = this.expeditionTier(power, zone), now = Date.now();
     state.expedition.run = { uids: uids.slice(), zone, dur, start: now, end: now + E.DURS[dur].min * 60000, power, tier };
     this.emit('stateChanged', { areas: ['market', 'arena', 'nav', 'map'] });
@@ -88,11 +88,12 @@ Object.assign(GameEngine, {
   expeditionQuestion(run) {
     const r = run || this.expeditionRun(), EG = ExerciseGenerators, R = CONFIG.EXPEDITION.REQ[r.zone][2], P = Math.max(1, r.power);
     const h = [2, 3, 4, 5][Math.floor(Math.random() * 4)], rate = [4, 6, 8, 12][Math.floor(Math.random() * 4)], v = [6, 8, 9, 12][Math.floor(Math.random() * 4)];
-    const pct = Math.min(100, Math.round(P / R * 100)), kind = EG.nextVariant('expedition:' + r.zone, ['rate', 'speed', 'pct']);
+    const over = P > R * 1.05, pct = over ? Math.round(P / R * 100) : Math.min(100, Math.round(P / R * 100)), kind = EG.nextVariant('expedition:' + r.zone, ['rate', 'speed', 'pct']);
     const V = {
       rate: { ans: rate * h, wr: [rate + h, rate * h + rate, rate * (h - 1), rate * h * 2], cat: 'propor', unit: ' matériaux', q: `Ton équipe rapporte ${rate} matériaux par heure d’exploration. Combien en rapporte-t-elle en ${h} h ?`, ex: `Proportionnalité : ${h} fois plus de temps, ${h} fois plus de matériaux : ${rate} × ${h} = ${rate * h}.` },
       speed: { ans: v * h, wr: [v + h, v * h + v, v * (h - 1), v * h * 2], cat: 'propor', unit: ' km', q: `Ton équipe marche à ${v} km/h pendant ${h} h. Quelle distance parcourt-elle ?`, ex: `Distance = vitesse × temps = ${v} × ${h} = ${v * h} km.` },
-      pct: { ans: pct, wr: [100 - pct, Math.round(pct / 2), Math.min(100, pct + 10), Math.max(5, pct - 10)], cat: 'pourcentage', unit: ' %', q: `Pour décrocher l’Or, il fallait une puissance de ${R}. Ton équipe avait ${P}. Environ quel pourcentage du seuil Or a-t-elle atteint ?`, ex: `${P} ÷ ${R} × 100 ≈ ${pct} % (arrondi à l’unité).` }
+      pct: over ? { ans: pct - 100, wr: [pct, 100, Math.round((pct - 100) / 2), pct - 100 + 10], cat: 'pourcentage', unit: ' %', q: `Pour décrocher l’Or, il fallait une puissance de ${R}. Ton équipe avait ${P}. De combien de pour cent dépasse-t-elle le seuil Or ?`, ex: `${P} ÷ ${R} × 100 ≈ ${pct} % du seuil, donc ${pct} − 100 = ${pct - 100} % de plus (arrondi à l’unité).` }
+        : { ans: pct, wr: [100 - pct, Math.round(pct / 2), Math.min(99, pct + 10), Math.max(5, pct - 10)], cat: 'pourcentage', unit: ' %', q: `Pour décrocher l’Or, il fallait une puissance de ${R}. Ton équipe avait ${P}. Environ quel pourcentage du seuil Or a-t-elle atteint ?`, ex: `${P} ÷ ${R} × 100 ≈ ${pct} % (arrondi à l’unité).` }
     }[kind];
     const ch = EG._numChoices(V.ans, V.wr, x => `${x}${V.unit}`, kind === 'pct' ? 5 : 2);
     return EG._remember({ key: `exped_${kind}_${r.zone}_${r.dur}_${V.ans}_${h}`, cat: V.cat, difficulty: 'medium', prompt: `🧭 ${V.q}`, choices: ch.choices, answerIndex: ch.answerIndex, explain: V.ex, kind });
