@@ -187,7 +187,12 @@ Object.assign(GameEngine, {
 // ---- Objets équipables (Amulette / Carapace / Griffe) : inventaire = achetés − portés ; un objet dont la créature a disparu revient seul à l'inventaire ----
 Object.assign(GameEngine, {
   itemKey(kind, lvl) { return `${kind}:${lvl}`; },
-  itemParse(key) { const [kind, lv] = String(key || '').split(':'), K = CONFIG.ITEMS.KINDS[kind], lvl = Number(lv); return K && lvl >= 1 && lvl <= 3 ? { kind, lvl, stat: K.stat, pct: K.pct[lvl - 1], key } : null; },
+  itemParse(key) { const [kind, lv] = String(key || '').split(':'), K = CONFIG.ITEMS.KINDS[kind], lvl = Number(lv); if (!K || !(lvl >= 1 && lvl <= 3)) return null; const pct = K.pct[lvl - 1]; return { kind, lvl, stat: K.stat, pct, eff: Math.round(pct * (1 + this.itemMaster()) * 10) / 10, key }; },
+  // Bonus de maître : Gardien Alpha apaisé → bonus des objets × 1,2
+  itemMaster() { return state.guardianDefeated ? CONFIG.ITEMS.MASTER : 0; },
+  // Déblocage par les boss : niveau 1 (Léviathan), 2 (Banian), 3 (Migrateur)
+  itemLevelOpen(lvl) { return state.teacherMode || !!state.bosses[CONFIG.ITEMS.UNLOCK_BOSS[lvl - 1]]; },
+  itemsOpen() { return this.marketOpen() && this.itemLevelOpen(1); },
   itemPrice(kind, lvl) { return CONFIG.ITEMS.KINDS[kind].price[lvl - 1] * this.marketScale(); },
 
   // Objets portés par des créatures qui existent encore (les autres sont libérés)
@@ -200,11 +205,12 @@ Object.assign(GameEngine, {
   itemFree(key) { const used = Object.values(this.itemEquipMap()).filter(k => k === key).length; return Math.max(0, this.itemOwned(key) - used); },
   itemOf(uid) { return uid ? this.itemParse(state.market.equip[uid]) : null; },
   // Multiplicateur de la stat ('prod' | 'hp' | 'dmg') pour la créature uid (1 sans objet)
-  itemMult(uid, stat) { const it = this.itemOf(uid); return it && it.stat === stat ? 1 + it.pct / 100 : 1; },
+  itemMult(uid, stat) { const it = this.itemOf(uid); return it && it.stat === stat ? 1 + it.eff / 100 : 1; },
 
   itemBuy(kind, lvl) {
     if (!this.marketOpen()) return { ok: false, msg: 'Le Marché est fermé.' };
     if (!CONFIG.ITEMS.KINDS[kind] || ![1, 2, 3].includes(lvl)) return { ok: false, msg: 'Objet inconnu.' };
+    if (!this.itemLevelOpen(lvl)) return { ok: false, msg: 'Pas encore débloqué : apaise le boss correspondant.' };
     const price = this.itemPrice(kind, lvl), key = this.itemKey(kind, lvl);
     if (state.shards < price) return { ok: false, msg: `Il te faut ${Utils.formatNum(price)} ✦.` };
     if (this.itemOwned(key) >= 99) return { ok: false, msg: 'Stock plein pour cet objet.' };
@@ -229,6 +235,22 @@ Object.assign(GameEngine, {
     delete state.market.equip[uid];
     this.emit('stateChanged', { areas: ['enclosures', 'arena', 'market', 'hud'] });
     return { ok: true };
+  },
+  // Équipement auto : donne les objets libres aux créatures SANS objet — Amulettes aux créatures d'enclos les plus productives,
+  // Griffes puis Carapaces aux plus puissantes (Arène). Ne touche jamais à un objet déjà porté.
+  itemAutoEquip() {
+    const free = [];
+    CONFIG.ITEMS.ORDER.forEach(kind => [3, 2, 1].forEach(l => { const key = this.itemKey(kind, l); for (let i = this.itemFree(key); i > 0; i--) free.push(this.itemParse(key)); }));
+    if (!free.length) return { ok: false, msg: 'Aucun objet libre à équiper.' };
+    const bare = () => this.arenaRoster().filter(r => !state.market.equip[r.uid]);
+    let n = 0;
+    const put = (it, r) => { if (r && this.itemEquip(r.uid, it.key).ok) n++; };
+    free.filter(i => i.kind === 'amulet').forEach(it => {
+      const r = bare().filter(x => state.specimens[x.uid].enclosureId !== null).sort((a, b) => Utils.specimenRate(SPECIES[b.speciesId], b.chromatic, b.stars) - Utils.specimenRate(SPECIES[a.speciesId], a.chromatic, a.stars))[0];
+      put(it, r);
+    });
+    ['claw', 'shell'].forEach(kind => free.filter(i => i.kind === kind).forEach(it => put(it, bare()[0])));
+    return n ? { ok: true, n } : { ok: false, msg: 'Toutes tes créatures portent déjà un objet.' };
   },
   itemInventoryCount() { return Object.keys(state.market.inv).reduce((n, k) => n + this.itemFree(k), 0); }
 });

@@ -17,10 +17,10 @@ Object.assign(UI, {
     const map = new Map();
     roster.forEach(r => {
       if (F.type !== 'all' && r.type !== F.type) return;
-      const key = r.companion || !F.group ? r.uid : r.speciesId + (r.chromatic ? '*' : '') + ':' + r.stars + ':' + r.level;
+      const key = r.companion || !F.group ? r.uid : r.speciesId + (r.chromatic ? '*' : '') + ':' + r.stars + ':' + r.level + ':' + (r.item || '');
       if (!map.has(key)) {
         const m = GameEngine.arenaMatch(r, foes);
-        map.set(key, { speciesId: r.speciesId, name: r.name, type: r.type, rarity: SPECIES[r.speciesId].rarity, stars: r.stars, level: r.level, chromatic: r.chromatic, companion: r.companion, power: r.power, energy: r.energy, adv: m.adv, dis: m.dis, uids: [] });
+        map.set(key, { speciesId: r.speciesId, name: r.name, type: r.type, rarity: SPECIES[r.speciesId].rarity, stars: r.stars, level: r.level, chromatic: r.chromatic, companion: r.companion, item: r.item, power: r.power, energy: r.energy, adv: m.adv, dis: m.dis, uids: [] });
       }
       map.get(key).uids.push(r.uid); // le roster est déjà trié par puissance : le 1er uid est le meilleur
     });
@@ -52,6 +52,7 @@ Object.assign(UI, {
       ${m ? `<span class="atp-ms">${m}</span>` : ''}
       ${it.uids.length > 1 ? `<span class="res-count">×${it.uids.length}</span>` : ''}
       ${k ? `<span class="atp-sel">✓${k > 1 ? k : ''}</span>` : ''}
+      ${it.item ? this.itemBadgeHtml(it.item, 'corner') : ''}
       ${it.chromatic ? '<span class="dex-tile-chroma" aria-hidden="true">🌈</span>' : ''}${it.companion ? '<span class="res-comp" aria-hidden="true">💞</span>' : ''}
     </button>`;
   },
@@ -63,14 +64,14 @@ Object.assign(UI, {
     const chip = (k, v, label, on) => `<button type="button" class="dex-chip ${on ? 'on' : ''}" data-atp="${k}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
     const slots = Array.from({ length: A.TEAM_SIZE }, (_, i) => {
       const r = team[i] && roster.find(x => x.uid === team[i]);
-      return r ? `<button type="button" class="arena-slot full atp-slot" data-atp-rm="${r.uid}" aria-label="Retirer ${r.name}"><span class="arena-order">${i + 1}</span><div class="afm-fig">${Art.species(r.speciesId, r.chromatic)}</div><strong>${r.name}</strong><small>${this.starsHtml(r.stars)} ${ARENA_DATA.TYPE_ICON[r.type]} ⚔️ ${r.power}</small></button>`
+      return r ? `<button type="button" class="arena-slot full atp-slot" data-atp-rm="${r.uid}" aria-label="Retirer ${r.name}"><span class="arena-order">${i + 1}</span><div class="afm-fig">${Art.species(r.speciesId, r.chromatic)}</div><strong>${r.name}</strong><small>${this.starsHtml(r.stars)} ${ARENA_DATA.TYPE_ICON[r.type]} ⚔️ ${r.power}</small>${r.item ? this.itemBadgeHtml(r.item, 'corner') : ''}</button>`
         : `<div class="arena-slot atp-slot"><span class="arena-order">${i + 1}</span><div class="arena-plus">＋</div><small>Libre</small></div>`;
     }).join('');
     const types = [['all', '🗂️ Tous'], ...['Marin', 'Flore', 'Faune'].map(t => [t, `${ARENA_DATA.TYPE_ICON[t]} ${t}`])];
     return `<div class="atp">
       <div class="panel-title" style="margin-bottom:6px;">🧩 Ton équipe <small>(${team.length}/${A.TEAM_SIZE} · ordre 1·2·3)</small></div>
       ${this.typeLegendHtml(foes)}
-      <div class="arena-slots">${slots}</div>
+      <div class="arena-slots">${slots}</div>${this.itemTeamSummaryHtml(team.map(u => roster.find(r => r.uid === u)))}
       <div class="dex-filters">
         <div class="dex-row">${types.map(t => chip('type', t[0], t[1], F.type === t[0])).join('')}${chip('group', '', '📚 Grouper', F.group)}</div>
         <div class="dex-row">${this.ATP_SORTS.map(s => chip('sort', s[0], s[1], F.sort === s[0])).join('')}</div>

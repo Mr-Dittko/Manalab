@@ -59,7 +59,7 @@ Object.assign(UI, {
       <div class="boss-chips">${chips}</div>
       <details class="boss-more"><summary>📖 Voir les règles</summary>${rules}</details>
       <div class="arena-step"><h3 class="arena-h">Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto" title="Les plus puissantes, celle qui a l’avantage de type en premier">⭐ Conseillée</button></h3>
-        <div class="arena-slots">${slots}</div><div class="arena-pickrow">${cards}</div></div>
+        <div class="arena-slots">${slots}</div>${this.itemTeamSummaryHtml(team)}<div class="arena-pickrow">${cards}</div></div>
       <div class="arena-stats arena-analysis${pl ? '' : ' plan-todo'}"><h3 class="arena-h">🧮 Plan de bataille ${this.tipBtn('bossPlan')}</h3>${plan}${tip}
         <div class="ac-syn">${sy.syn ? `✨ Synergie <strong>${sy.syn.name}</strong> : +${Math.round(sy.bonus * 100)} % de dégâts` : '💡 Mélange les types pour une synergie.'}</div></div>
       <div class="arena-go-gap"></div>`;

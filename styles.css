@@ -2004,3 +2004,27 @@ button.locked::after {
 .en-item { position: absolute; top: 2px; left: 2px; z-index: 2; width: 26px; height: 26px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 0.85rem; line-height: 1; color: #fff; border: 1px dashed rgba(255, 255, 255, 0.35); background: rgba(5, 16, 26, 0.85); cursor: pointer; }
 .en-item::after { content: ''; position: absolute; inset: -9px; }
 .en-item.t1 { border: 2px solid #cd8b4e; } .en-item.t2 { border: 2px solid #cbd5e1; } .en-item.t3 { border: 2px solid #facc15; box-shadow: 0 0 8px rgba(250, 204, 21, 0.6); }
+
+/* Objets : verrouillage par boss, bonus de maître, liste « Équiper », pastilles dans l'Arène */
+.it-lock { margin: 0 0 8px; padding: 10px; border-radius: var(--radius-sm); border: 1px solid rgba(250, 204, 21, 0.55); background: rgba(250, 204, 21, 0.1); font-size: 0.84rem; line-height: 1.35; }
+.it-lock.soft { border-color: rgba(46, 242, 224, 0.4); background: rgba(46, 242, 224, 0.08); }
+.it-master { margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid #facc15; background: rgba(250, 204, 21, 0.13); font-size: 0.82rem; text-align: center; }
+.it-master.off { border-color: var(--glass-border); background: rgba(255, 255, 255, 0.04); color: var(--text-muted); }
+.mk-tile.off[disabled] { cursor: default; }
+.it-row.locked { opacity: 0.5; filter: grayscale(0.7); }
+.it-invbar { display: flex; gap: 6px; margin-bottom: 8px; }
+.it-inv { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 4px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.05); font-size: 1.1rem; }
+.it-inv b { font-size: 0.7rem; color: #fde68a; font-weight: 800; } .it-inv.none { opacity: 0.55; }
+.it-lines { display: grid; gap: 6px; }
+.it-line { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 5px 10px 5px 6px; text-align: left; font: inherit; color: #fff; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.05); cursor: pointer; }
+.it-line .it-main strong { font-size: 0.88rem; } .it-line .it-main small { font-size: 0.72rem; color: var(--text-muted); } .it-line em { font-style: normal; color: var(--accent-cyan); }
+.it-add { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, 0.4); color: var(--accent-cyan); font-weight: 800; }
+.it-bdg { display: inline-grid; place-items: center; width: 22px; height: 22px; margin: 0 3px; border-radius: 50%; font-size: 0.78rem; line-height: 1; vertical-align: middle; background: rgba(5, 16, 26, 0.85); border: 2px solid #cd8b4e; }
+.it-bdg.t2 { border-color: #cbd5e1; } .it-bdg.t3 { border-color: #facc15; box-shadow: 0 0 6px rgba(250, 204, 21, 0.6); }
+.it-bdg.big { width: 38px; height: 38px; font-size: 1.15rem; flex: none; margin: 0; }
+.it-bdg.corner { position: absolute; top: 3px; left: 3px; z-index: 3; margin: 0; width: 22px; height: 22px; }
+.it-sum { margin: 6px 0; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid rgba(250, 204, 21, 0.45); background: rgba(250, 204, 21, 0.08); font-size: 0.78rem; text-align: center; } .it-sum small { color: var(--text-muted); }
+.as-card, .atp-slot, .arena-slot.full { position: relative; }
+.arena-slot .it-bdg.corner, .as-card .it-bdg.corner, .atp-slot .it-bdg.corner { left: auto; right: 3px; }
+.it-autobtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.2; }
+.it-autobtn small { display: block; font-size: 0.68rem; font-weight: 600; opacity: 0.85; }

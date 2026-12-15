@@ -53,7 +53,7 @@ Object.assign(UI, {
     const slots = Array.from({ length: A.TEAM_SIZE }, (_, i) => {
       const u = team[i];
       return u ? `<div class="arena-slot full slot-${SPECIES[u.speciesId].rarity}"><span class="arena-order">${i + 1}</span>
-          <button type="button" class="as-card" data-action="arena" data-do="pick" data-id="${u.uid}" aria-label="Retirer ${u.name}"><div class="afm-fig">${art(u)}</div><strong>${u.companion ? '💞 ' : ''}${u.name}</strong>${this.unitStars(u) ? `<small>${this.unitStars(u)}</small>` : ''}
+          <button type="button" class="as-card" data-action="arena" data-do="pick" data-id="${u.uid}" aria-label="Retirer ${u.name}"><div class="afm-fig">${art(u)}</div><strong>${u.companion ? '💞 ' : ''}${u.name}</strong>${u.item ? this.itemBadgeHtml(u.item, 'corner') : ''}${this.unitStars(u) ? `<small>${this.unitStars(u)}</small>` : ''}
             <small>${ARENA_DATA.TYPE_ICON[u.type] || ''} ${u.type} · Niv.${u.level}</small><small>⚔️ ${u.power} · ❤️ ${u.hpMax}</small><small>⚡ ${u.speed} · 🛡️ ${u.defense}</small></button>
           <div class="as-move"><button type="button" data-action="arena" data-do="mv" data-id="${u.uid}" data-dir="-1" aria-label="Reculer d’une place" ${i === 0 ? 'disabled' : ''}>◀</button><button type="button" data-action="arena" data-do="mv" data-id="${u.uid}" data-dir="1" aria-label="Avancer d’une place" ${i === team.length - 1 ? 'disabled' : ''}>▶</button></div></div>`
         : `<div class="arena-slot"><span class="arena-order">${i + 1}</span><div class="arena-plus">＋</div><small>Choisis</small></div>`;
@@ -93,7 +93,7 @@ Object.assign(UI, {
       <div class="arena-step"><h3 class="arena-h">Adversaires <span class="arena-h-btns"><button class="btn btn-sm btn-ghost arena-mini-btn arena-types-btn" data-action="arena" data-do="types">🧠 Types</button><button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="reroll">🎲 Autres</button></span></h3>
         <div class="arena-foes">${foes}</div>${this.typeLegendHtml(ar.foes)}</div>`,
       team: `<div class="arena-step"><h3 class="arena-h">Équipe <small>(ordre 1·2·3)</small> <button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="auto" title="Les plus puissantes, celle qui a l’avantage de type en premier">⭐ Conseillée</button></h3>
-        <div class="arena-slots">${slots}</div>
+        <div class="arena-slots">${slots}</div>${this.itemTeamSummaryHtml(team)}
         <div class="arena-pickrow">${cards}<button class="btn btn-sm btn-ghost arena-mini-btn" data-action="arena" data-do="train" style="margin-top:6px;">🏋️ Entraîner mes créatures</button></div></div>`,
       plan: this._arenaPlan(team, ar.foes, sy)
     };
@@ -156,7 +156,7 @@ Object.assign(UI, {
   _asHudInner(u, hp, arr, front, isDead) {
     const dead = typeof isDead === 'function' ? isDead : i => isDead.has(i);
     const pips = arr.map((t, i) => `<i class="${dead(i) ? 'ko' : i === front ? 'on' : ''}"></i>`).join('');
-    return `<div class="as-name"><strong>${u.name}</strong>${this.unitStars(u)}${this._typePill(u.type)}</div>
+    return `<div class="as-name"><strong>${u.name}</strong>${u.item ? this.itemBadgeHtml(u.item) : ''}${this.unitStars(u)}${this._typePill(u.type)}</div>
       ${this._hpBar({ hp: hp.hp, hpMax: hp.hpMax })}<div class="as-pips" aria-hidden="true">${pips}</div>${this._fxPills(u)}`;
   },
 

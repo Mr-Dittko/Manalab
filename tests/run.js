@@ -2370,6 +2370,28 @@ pending.push((async () => {
   check('Objets : ancienne sauvegarde et données invalides migrées sans erreur', (() => { const o = T.createDefaultState(); delete o.market.inv; delete o.market.equip; const m = T.Storage.migrate(o); const o2 = T.createDefaultState(); o2.market.inv = { 'zzz:9': 3, 'claw:2': 2, 'amulet:1': -1 }; o2.market.equip = { u1: 'bad', u2: 'shell:3' }; const m2 = T.Storage.migrate(o2); return m.market.inv && m.market.equip && m2.market.inv['claw:2'] === 2 && Object.keys(m2.market.inv).length === 1 && Object.keys(m2.market.equip).join() === 'u2'; })());
 }
 
+// --- Objets : déblocage par boss, bonus de maître, équipement auto ---
+{
+  const G = T.GameEngine;
+  const fresh = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; st.unlocked.market = true; st.shards = 1e6; st.specimens = {}; return st; };
+  let st = fresh();
+  check('Objets : verrouillés au départ (aucun achat), niveau I après le boss du Lagon, II après la Forêt, III après la Plaine', (() => {
+    const a = !G.itemsOpen() && !G.itemBuy('claw', 1).ok;
+    st.bosses.lagoon = true; const b = G.itemsOpen() && G.itemBuy('claw', 1).ok && !G.itemBuy('claw', 2).ok;
+    st.bosses.forest = true; const c = G.itemBuy('claw', 2).ok && !G.itemBuy('claw', 3).ok;
+    st.bosses.plain = true; return a && b && c && G.itemBuy('claw', 3).ok;
+  })());
+  check('Objets : bonus de maître (Gardien Alpha) = bonus × 1,2', (() => { st = fresh(); st.bosses = { lagoon: true, forest: true, plain: true }; const sp = G.createSpecimen('tupa_diamant', false, 1); G.itemBuy('claw', 3); G.itemEquip(sp.uid, 'claw:3'); const a = G.itemMult(sp.uid, 'dmg'); st.guardianDefeated = true; return a === 1.15 && Math.abs(G.itemMult(sp.uid, 'dmg') - 1.18) < 1e-9; })());
+  check('Objets : équipement auto — amulette en enclos, griffe/carapace aux plus fortes, sans toucher aux objets déjà portés', (() => {
+    st = fresh(); st.bosses = { lagoon: true, forest: true, plain: true };
+    const a = G.createSpecimen('tupa_diamant', false, 1), b = G.createSpecimen('tupa_diamant', false, 3), c = G.createSpecimen('tupa_diamant', false, 2), d = G.createSpecimen('tupa_diamant', false, 1);
+    st.enclosures[0].slots[0] = a.uid; a.enclosureId = st.enclosures[0].id;
+    G.itemBuy('amulet', 1); G.itemBuy('claw', 1); G.itemBuy('shell', 1); G.itemBuy('claw', 2); G.itemEquip(c.uid, 'claw:2');
+    const r = G.itemAutoEquip();
+    return r.ok && r.n === 3 && G.itemOf(a.uid).kind === 'amulet' && G.itemOf(c.uid).key === 'claw:2' && !!G.itemOf(b.uid) && !!G.itemOf(d.uid) && !G.itemAutoEquip().ok;
+  })());
+}
+
 Promise.all(pending).then(() => {
   console.log(failures === 0 ? '\nTous les tests passent.' : `\n${failures} test(s) en échec.`);
   process.exit(failures === 0 ? 0 : 1);

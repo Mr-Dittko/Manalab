@@ -30,7 +30,7 @@ Object.assign(GameEngine, {
     const power = Math.max(1, Math.round(basePower * this.itemMult(uid, 'dmg')));   // Griffe : + de dégâts
     const hpMax = Math.round(basePower * CONFIG.ARENA.HP_MULT * this.itemMult(uid, 'hp'));   // Carapace : + de PV
     const companion = !!uid && this.isCompanion(uid);
-    return { uid, speciesId, rarity: def.rarity, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, level, speed: Math.round(this.arenaSpeed(def, stars) * lm), defense: Math.round(this.arenaDefense(def, stars) * lm), techs: this.arenaTechsAt(def, level), techLocked: this.arenaTechList(def).filter(t => t.lvl > level), fx: [], healUsed: 0, charge: 0, specialUsed: false, hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion, foe: !uid && starsOverride !== null };
+    return { uid, speciesId, rarity: def.rarity, name: (sp && this.isCompanionAny(uid) && sp.nick) || def.name, type: def.type, power, level, speed: Math.round(this.arenaSpeed(def, stars) * lm), defense: Math.round(this.arenaDefense(def, stars) * lm), techs: this.arenaTechsAt(def, level), techLocked: this.arenaTechList(def).filter(t => t.lvl > level), fx: [], healUsed: 0, charge: 0, specialUsed: false, hp: hpMax, hpMax, chromatic: !!chromatic, stars, energy, companion, item: (uid && state.market.equip[uid]) || null, foe: !uid && starsOverride !== null };
   },
 
   _arenaFoeLevel(diff) { const [lo, hi] = CONFIG.ARENA.ENEMY_LEVEL[diff]; return lo + Math.floor(this._arenaRng() * (hi - lo + 1)); },

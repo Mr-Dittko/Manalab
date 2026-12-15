@@ -202,17 +202,40 @@ Object.assign(UI, {
       { question: GameEngine.marketQuestion(id, sale.pct), title: '🏷️ Caisse de Tiki : calcule la remise' });
   },
 
-  // ---- Objets équipables : onglet du Marché, fiche d'un objet, équipement d'une créature ----
-  _itemBonus(kind, lvl) { const it = GameEngine.itemParse(GameEngine.itemKey(kind, lvl)); return `+${it.pct} % ${MARKET_DATA.OBJECTS[kind].short}`; },
+  // ---- Objets équipables : onglet du Marché, fiche d'un objet, équipement des créatures ----
+  _ITEM_LOCK: ['le Léviathan du Lagon', 'l’Ancien Banian', 'le Grand Migrateur'],
+  _ITEM_BOSS: ['Lagon', 'Forêt', 'Plaine'],
+  _itemF: { f: 'all', type: 'all' },   // filtres de la liste « Équiper »
+
+  _itemBonus(it) { return `+${it.eff % 1 ? String(it.eff).replace('.', ',') : it.eff} %`; },
+  // Pastille d'objet (enclos, Arène, combat) : icône + liseré bronze / argent / or
+  itemBadgeHtml(key, cls = '') {
+    const it = GameEngine.itemParse(key); if (!it) return '';
+    const o = MARKET_DATA.OBJECTS[it.kind];
+    return `<span class="it-bdg t${it.lvl} ${cls}" title="${o.name} ${MARKET_DATA.TIERS[it.lvl]} : ${this._itemBonus(it)} ${o.short}" aria-label="${o.name} niveau ${it.lvl}">${o.icon}</span>`;
+  },
+  // Résumé des bonus d'objets d'une équipe (liste de fighters avec .item)
+  itemTeamSummaryHtml(team) {
+    const t = (team || []).map(u => GameEngine.itemParse(u.item)).filter(it => it && it.stat !== 'prod');
+    if (!t.length) return '';
+    const sum = st => t.filter(it => it.stat === st).reduce((a, it) => a + it.eff, 0), n = t.length;
+    const parts = [sum('hp') ? `🛡️ +${String(sum('hp')).replace('.', ',')} % PV` : '', sum('dmg') ? `⚔️ +${String(sum('dmg')).replace('.', ',')} % dégâts` : ''].filter(Boolean);
+    return `<div class="it-sum">🎒 ${n} objet${n > 1 ? 's' : ''} porté${n > 1 ? 's' : ''} : ${parts.join(' · ')} <small>(cumulés sur l’équipe)</small></div>`;
+  },
 
   itemsShopHtml() {
-    const G = GameEngine, K = CONFIG.ITEMS, n = G.itemInventoryCount();
+    const G = GameEngine, K = CONFIG.ITEMS, n = G.itemInventoryCount(), open = G.itemsOpen();
+    const nextLvl = [1, 2, 3].find(l => !G.itemLevelOpen(l));
+    const info = !open ? `<div class="it-lock">🔒 <strong>Objets verrouillés.</strong> Apaise <strong>${this._ITEM_LOCK[0]}</strong> pour ouvrir l’étal : niveau I d’abord, puis II (${this._ITEM_BOSS[1]}) et III (${this._ITEM_BOSS[2]}).</div>`
+      : nextLvl ? `<div class="it-lock soft">🔓 Niveau${nextLvl > 1 ? 'x' : ''} ${[1, 2, 3].filter(l => G.itemLevelOpen(l)).map(l => MARKET_DATA.TIERS[l]).join(' · ')} ouvert${nextLvl > 2 ? 's' : ''}. Niveau ${MARKET_DATA.TIERS[nextLvl]} : apaise ${this._ITEM_LOCK[nextLvl - 1]}.</div>` : '';
+    const master = G.itemMaster() ? '<div class="it-master">👑 <strong>Bonus de maître</strong> : le Gardien Alpha est apaisé, tes objets sont 20 % plus efficaces.</div>'
+      : '<div class="it-master off">👑 Bonus de maître : apaise le Gardien Alpha pour des objets 20 % plus efficaces.</div>';
     const tiles = K.ORDER.map(kind => {
       const o = MARKET_DATA.OBJECTS[kind], p = K.KINDS[kind].pct, free = [1, 2, 3].reduce((a, l) => a + G.itemFree(G.itemKey(kind, l)), 0);
-      return this._mkTile(`data-action="market" data-do="it-open" data-id="${kind}"`, o.icon, o.name, `+${p[0]} → +${p[2]} %`, `${o.short} · en stock : ${free}`, 'mk-item', '');
+      return this._mkTile(`data-action="market" data-do="it-open" data-id="${kind}"`, o.icon, o.name, `+${p[0]} → +${p[2]} %`, `${o.short} · en stock : ${free}`, `mk-item${open ? '' : ' off'}`, open ? '' : '<span class="mk-tag pill-new">🔒</span>');
     }).join('');
-    return `<div class="mk-grid mk-items">${tiles}${this._mkTile('data-action="market" data-do="it-roster"', '🧑‍🔬', 'Équiper', 'Mes créatures', `${n} objet${n > 1 ? 's' : ''} libre${n > 1 ? 's' : ''}`, 'mk-equip', '')}</div>
-      <p class="mk-note" style="margin-top:8px;text-align:center;">1 objet par créature. Si elle est fusionnée ou relâchée, l’objet revient à ton inventaire.</p>`;
+    return `${info}<div class="mk-grid mk-items">${tiles}${this._mkTile(open ? 'data-action="market" data-do="it-roster"' : 'disabled aria-disabled="true"', '🧑‍🔬', 'Équiper', 'Mes créatures', `${n} objet${n > 1 ? 's' : ''} libre${n > 1 ? 's' : ''}`, open ? 'mk-equip' : 'mk-equip off', '')}</div>
+      ${master}<p class="mk-note" style="margin-top:6px;text-align:center;">1 objet par créature. Fusionnée ou relâchée, elle rend son objet à l’inventaire.</p>`;
   },
 
   itemAction(d) {
@@ -236,16 +259,22 @@ Object.assign(UI, {
       this.openItemEquip(d.uid); return this.renderDirty();
     }
     if (d.do === 'it-person') return this.openItemEquip(d.uid);
+    if (d.do === 'it-auto') {
+      const r = G.itemAutoEquip();
+      this.showToast(r.ok ? `🎒 ${r.n} objet${r.n > 1 ? 's' : ''} équipé${r.n > 1 ? 's' : ''} automatiquement.` : r.msg, r.ok ? 'gold' : 'cyan'); if (r.ok) AudioFX.play('correct');
+      this.openItemRoster(); return this.renderDirty();
+    }
+    if (d.do === 'it-f') { this._itemF[d.k] = d.v; return this.openItemRoster(); }
   },
 
-  // Fiche d'un objet : 3 niveaux, prix, prix par % (à comparer), achat
+  // Fiche d'un objet : 3 niveaux (verrouillés tant que le boss n'est pas apaisé), prix, prix par % (à comparer), achat
   _itemShopModal(kind) {
     const G = GameEngine, o = MARKET_DATA.OBJECTS[kind], fmt = Utils.formatNum;
     const rows = [1, 2, 3].map(l => {
-      const price = G.itemPrice(kind, l), key = G.itemKey(kind, l), it = G.itemParse(key), can = state.shards >= price;
-      return `<div class="it-row t${l}"><div class="it-main"><strong>${o.icon} Niveau ${MARKET_DATA.TIERS[l]}</strong><span>+${it.pct} % ${o.short}</span>
-          <small>${fmt(price)} ✦ · soit ${G._mkFmt(price / it.pct)} ✦ par % · en stock : ${G.itemFree(key)}</small></div>
-        <button class="btn ${can ? 'btn-gold' : 'btn-ghost'} it-buy" data-action="market" data-do="it-buy" data-id="${kind}" data-lvl="${l}" ${can ? '' : 'disabled'}>Acheter</button></div>`;
+      const price = G.itemPrice(kind, l), key = G.itemKey(kind, l), it = G.itemParse(key), open = G.itemLevelOpen(l) && G.itemsOpen(), can = open && state.shards >= price;
+      return `<div class="it-row t${l}${open ? '' : ' locked'}"><div class="it-main"><strong>${open ? '' : '🔒 '}${o.icon} Niveau ${MARKET_DATA.TIERS[l]}</strong><span>${this._itemBonus(it)} ${o.short}</span>
+          <small>${open ? `${fmt(price)} ✦ · soit ${G._mkFmt(price / it.eff)} ✦ par % · en stock : ${G.itemFree(key)}` : `Apaise ${this._ITEM_LOCK[l - 1]} pour l’ouvrir`}</small></div>
+        <button class="btn ${can ? 'btn-gold' : 'btn-ghost'} it-buy" data-action="market" data-do="it-buy" data-id="${kind}" data-lvl="${l}" ${can ? '' : 'disabled'}>${open ? 'Acheter' : '🔒'}</button></div>`;
     }).join('');
     this.openModal(`<h2 style="text-align:center;margin-bottom:6px;">${o.icon} ${o.name}</h2>
       <p style="text-align:center;margin-bottom:8px;font-size:0.86rem;">${o.desc}</p>
@@ -256,34 +285,46 @@ Object.assign(UI, {
     document.getElementById('btn-it-close').addEventListener('click', () => this.closeModal());
   },
 
-  // Équiper une créature : objet porté + objets libres
+  // Une créature : objet porté + objets libres
   openItemEquip(uid) {
     const G = GameEngine, sp = state.specimens[uid]; if (!sp) return;
     const def = SPECIES[sp.speciesId], cur = G.itemOf(uid), keys = [];
     CONFIG.ITEMS.ORDER.forEach(k => [1, 2, 3].forEach(l => { const key = G.itemKey(k, l); if (G.itemFree(key) > 0) keys.push(key); }));
-    const line = key => { const it = G.itemParse(key), o = MARKET_DATA.OBJECTS[it.kind]; return `<button class="it-row t${it.lvl} it-pick" data-action="market" data-do="it-eq" data-uid="${uid}" data-key="${key}"><div class="it-main"><strong>${o.icon} ${o.name} ${MARKET_DATA.TIERS[it.lvl]}</strong><span>+${it.pct} % ${o.short}</span></div><span class="it-go">Équiper (×${G.itemFree(key)})</span></button>`; };
-    const curHtml = cur ? `<div class="it-row t${cur.lvl} on"><div class="it-main"><strong>${MARKET_DATA.OBJECTS[cur.kind].icon} ${MARKET_DATA.OBJECTS[cur.kind].name} ${MARKET_DATA.TIERS[cur.lvl]}</strong><span>${this._itemBonus(cur.kind, cur.lvl)}</span></div>
+    const nm = it => `${MARKET_DATA.OBJECTS[it.kind].icon} ${MARKET_DATA.OBJECTS[it.kind].name} ${MARKET_DATA.TIERS[it.lvl]}`;
+    const line = key => { const it = G.itemParse(key); return `<button class="it-row t${it.lvl} it-pick" data-action="market" data-do="it-eq" data-uid="${uid}" data-key="${key}"><div class="it-main"><strong>${nm(it)}</strong><span>${this._itemBonus(it)} ${MARKET_DATA.OBJECTS[it.kind].short}</span></div><span class="it-go">Équiper (×${G.itemFree(key)})</span></button>`; };
+    const curHtml = cur ? `<div class="it-row t${cur.lvl} on"><div class="it-main"><strong>${nm(cur)}</strong><span>${this._itemBonus(cur)} ${MARKET_DATA.OBJECTS[cur.kind].short}</span></div>
         <button class="btn btn-ghost it-buy" data-action="market" data-do="it-un" data-uid="${uid}">Retirer</button></div>` : '<p class="mk-note" style="text-align:center;">Aucun objet équipé.</p>';
-    this.openModal(`<div class="it-head"><span class="it-fig">${Art.species(def.id, sp.chromatic)}</span><div><h2>${def.name}</h2><small>${this.starsHtml ? this.starsHtml(G.starsOf(sp)) : ''} Niv. ${G.levelOf(sp)}</small></div></div>
+    this.openModal(`<div class="it-head"><span class="it-fig">${Art.species(def.id, sp.chromatic)}</span><div><h2>${def.name}</h2><small>${this.starsHtml ? this.starsHtml(G.starsOf(sp)) : ''} Niv. ${G.levelOf(sp)} · ${sp.enclosureId !== null ? '🏝️ Enclos' : '📦 Réserve'}</small></div></div>
       <h3 class="it-h">Objet porté</h3>${curHtml}
       <h3 class="it-h">Dans ton inventaire</h3>
       ${keys.length ? `<div class="it-list">${keys.map(line).join('')}</div>` : '<p class="mk-note" style="text-align:center;">Rien de libre. Passe au 🛖 Marché, onglet 🎒 Objets.</p>'}
-      <button class="btn btn-ghost" style="width:100%;margin-top:8px;" id="btn-it-close">Fermer</button>`);
+      <button class="btn btn-primary" style="width:100%;margin-top:8px;" id="btn-it-back">← Retour à la liste</button>`);
     document.querySelectorAll('#modal-box [data-do="it-eq"],#modal-box [data-do="it-un"]').forEach(b => b.addEventListener('click', () => this.itemAction({ do: b.dataset.do, uid: b.dataset.uid, key: b.dataset.key })));
-    document.getElementById('btn-it-close').addEventListener('click', () => { this.closeModal(); this.renderDirty(); });
+    document.getElementById('btn-it-back').addEventListener('click', () => { this.renderDirty(); this.openItemRoster(); });
   },
 
-  // Liste de toutes les créatures (enclos et réserve) pour leur équiper un objet
+  // Liste des créatures : bandeau d'inventaire, filtres, « Équiper auto », lignes compactes regroupées
   openItemRoster() {
-    const G = GameEngine, list = G.arenaRoster().slice(0, 60);
-    const rows = list.map(r => { const it = G.itemOf(r.uid), o = it && MARKET_DATA.OBJECTS[it.kind];
-      return `<button class="it-row it-pick" data-action="market" data-do="it-person" data-uid="${r.uid}"><span class="it-fig">${Art.species(r.speciesId, r.chromatic)}</span>
-        <div class="it-main"><strong>${r.name}</strong><span>${r.companion ? '' : '★'.repeat(r.stars || 1) + ' '}Niv. ${r.level}</span></div><span class="it-go">${it ? `${o.icon} ${MARKET_DATA.TIERS[it.lvl]}` : '🎒 +'}</span></button>`; }).join('');
-    this.openModal(`<h2 style="text-align:center;margin-bottom:6px;">🧑‍🔬 Équiper une créature</h2>
-      <p class="mk-note" style="text-align:center;margin-bottom:8px;">Touche une créature pour lui donner (ou retirer) un objet.</p>
-      <div class="it-list">${rows || '<p class="mk-note">Aucune créature.</p>'}</div>
+    const G = GameEngine, F = this._itemF, I = ARENA_DATA.TYPE_ICON, O = MARKET_DATA.OBJECTS;
+    const roster = G.arenaRoster().filter(r => (F.type === 'all' || r.type === F.type) && (F.f === 'all' || (F.f === 'eq' ? !!r.item : !r.item)));
+    const groups = new Map();
+    roster.forEach(r => {
+      const sp = state.specimens[r.uid], where = sp.enclosureId !== null ? 'enc' : 'res', k = [r.speciesId, r.chromatic ? 1 : 0, r.stars, r.level, r.item || '', where, r.companion ? r.uid : ''].join('|');
+      if (!groups.has(k)) groups.set(k, { r, where, uids: [] }); groups.get(k).uids.push(r.uid);
+    });
+    const inv = CONFIG.ITEMS.ORDER.map(kind => { const per = [1, 2, 3].filter(l => G.itemFree(G.itemKey(kind, l))).map(l => `${MARKET_DATA.TIERS[l]}×${G.itemFree(G.itemKey(kind, l))}`).join(' '); return `<span class="it-inv${per ? '' : ' none'}">${O[kind].icon}<b>${per || '—'}</b></span>`; }).join('');
+    const chip = (k, v, label, on) => `<button type="button" class="tr-chip${on ? ' on' : ''}" data-action="market" data-do="it-f" data-k="${k}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
+    const rows = [...groups.values()].map(g => { const r = g.r;
+      return `<button class="it-line" data-action="market" data-do="it-person" data-uid="${g.uids[0]}"><span class="it-fig">${Art.species(r.speciesId, r.chromatic)}</span>
+        <span class="it-main"><strong>${r.name}${g.uids.length > 1 ? ` <em>×${g.uids.length}</em>` : ''}</strong><small>${r.companion ? '💞' : '★'.repeat(r.stars || 1)} Niv.${r.level} · ${I[r.type] || ''} · ${g.where === 'enc' ? '🏝️ Enclos' : '📦 Réserve'}</small></span>
+        ${r.item ? this.itemBadgeHtml(r.item, 'big') : '<span class="it-add">＋</span>'}</button>`; }).join('');
+    this.openModal(`<h2 style="text-align:center;margin-bottom:6px;">🧑‍🔬 Équiper mes créatures</h2>
+      <div class="it-invbar" aria-label="Objets libres">${inv}</div>
+      <div class="tr-filters">${chip('f', 'all', 'Toutes', F.f === 'all')}${chip('f', 'eq', 'Équipées', F.f === 'eq')}${chip('f', 'none', 'Sans objet', F.f === 'none')}<span class="tr-sep"></span>${chip('type', 'all', '🗂️', F.type === 'all')}${chip('type', 'Faune', '🐾', F.type === 'Faune')}${chip('type', 'Marin', '🌊', F.type === 'Marin')}${chip('type', 'Flore', '🌿', F.type === 'Flore')}</div>
+      <button class="btn btn-gold it-autobtn" style="width:100%;margin-bottom:8px;min-height:48px;" data-action="market" data-do="it-auto" ${G.itemInventoryCount() ? '' : 'disabled'}>✨ Équiper auto <small>(amulettes en enclos, griffes et carapaces aux plus fortes)</small></button>
+      <div class="it-lines">${rows || '<p class="mk-note" style="text-align:center;">Aucune créature avec ce filtre.</p>'}</div>
       <button class="btn btn-ghost" style="width:100%;margin-top:8px;" id="btn-it-close">Fermer</button>`);
-    document.querySelectorAll('#modal-box [data-do="it-person"]').forEach(b => b.addEventListener('click', () => this.openItemEquip(b.dataset.uid)));
-    document.getElementById('btn-it-close').addEventListener('click', () => this.closeModal());
+    document.querySelectorAll('#modal-box [data-action="market"]').forEach(b => b.addEventListener('click', () => this.itemAction({ do: b.dataset.do, uid: b.dataset.uid, k: b.dataset.k, v: b.dataset.v })));
+    document.getElementById('btn-it-close').addEventListener('click', () => { this.closeModal(); this.renderDirty(); });
   }
 });
