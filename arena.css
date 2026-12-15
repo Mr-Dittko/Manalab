@@ -524,9 +524,9 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .en-pills .en-pill { flex: 1; min-width: 0; padding: 3px 4px; min-height: 34px; gap: 3px; }
 .en-pills .en-pill strong { font-size: 0.78rem; white-space: nowrap; } .en-pills .en-pill small { font-size: 0.66rem; white-space: nowrap; }
 .en-scene { margin: 4px 0 6px; }
-.en-scene .reservoir-box .btn { min-height: 34px; }
+.en-scene .reservoir-box .btn { min-height: 44px; }
 .en-head { flex-wrap: nowrap; align-items: center; } .en-head .panel-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
-.en-head .comp-mini { width: 38px; height: 38px; min-height: 38px; }
+.en-head .comp-mini { width: 44px; height: 44px; min-height: 44px; }
 /* Couvoir : les nids reposent sur les socles (contenu aligné en bas de l'alcôve) */
 .inc-pod { justify-content: flex-end; background: rgba(5, 10, 24, 0.4); }
 .inc-pod.empty { flex-direction: column-reverse; justify-content: flex-start; }
@@ -546,7 +546,7 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .tr-left.none { background: rgba(251, 113, 133, 0.16); border-color: #fb7185; }
 .tr-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 6px; }
 .tr-sep { flex: 1 0 8px; }
-.tr-chip { min-height: 38px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.05); color: #fff; font: inherit; font-size: 0.76rem; font-weight: 700; }
+.tr-chip { min-height: 44px; min-width: 44px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.05); color: #fff; font: inherit; font-size: 0.76rem; font-weight: 700; }
 .tr-chip.on { border-color: var(--accent-cyan); background: rgba(46, 242, 224, 0.16); }
 .tr-chip.wide { width: 100%; margin-bottom: 6px; border-radius: var(--radius-sm); }
 .tr-grp { display: flex; align-items: center; gap: 8px; padding: 5px 6px; margin-bottom: 5px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.04); }

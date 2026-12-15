@@ -56,3 +56,8 @@ Le point de reprise à jour est en fin d'`AGENT.md` (« Point de reprise (build 
 ## Étoiles ★ (build 219) et suite
 - **Fait** : étoiles 1 à 3 par créature (éclosion 1★ ou 2★, fusion d'identiques = +1★, 3★ puis fusion de rareté) avec bonus de production et de puissance d'Arène. Détails : `AGENT.md`, ligne « Build 219 ».
 - **Prochaine étape** : les **niveaux** des créatures (à définir avec le propriétaire : expérience au combat ? lien avec les étoiles ?), puis équilibrage des multiplicateurs avec de vrais élèves.
+
+## Idées validées pour la suite (à planifier)
+- **Objets équipables** (build à venir) : 1 objet par créature ; 3 objets au Marché : 🍀 Amulette (+% production), 🛡️ Carapace (+PV Arène), ⚔️ Griffe (+dégâts Arène) ; équilibrage dans `1-config.js`, bonus modérés.
+- **Plus tard** : Expéditions (récompenses : objets ou matériaux), Forge au Village (fabriquer/fusionner des objets avec les matériaux), objets de décoration des enclos à acheter au Marché (cosmétique).
+- Autres idées en réserve : défi du jour avec série, badges/titres de maths, météo de l'île, duel de classe par code.

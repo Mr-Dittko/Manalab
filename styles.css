@@ -1802,7 +1802,7 @@ html[data-tab="incubator"] #chip-mana, html[data-tab="exercises"] #chip-mana { d
 /* --- ManaDex : grille de vignettes + filtres (js/8-ui-manadex.js) --- */
 .dex-filters { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 .dex-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
-.dex-chip { flex: 0 0 auto; min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(140, 178, 196, 0.35); background: rgba(5, 18, 30, 0.7); color: var(--text-main, #e6f4ff); font-weight: 700; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
+.dex-chip { flex: 0 0 auto; min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(140, 178, 196, 0.35); background: rgba(5, 18, 30, 0.7); color: var(--text-main, #e6f4ff); font-weight: 700; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
 .dex-chip.on { background: rgba(46, 242, 224, 0.2); border-color: var(--accent-cyan); color: #e6fffb; }
 .dex-chip:disabled { opacity: 0.45; cursor: default; }
 .dex-search { overflow: visible; }
@@ -1979,3 +1979,9 @@ button.locked::after {
 .ending-choice.current { border-color: var(--accent-amber); box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35); }
 .ending-choice.current::after { content: '✓'; position: absolute; right: 14px; color: var(--accent-amber); font-weight: 800; }
 .ending-choice { position: relative; }
+
+/* Audit 360 px : zones tactiles ≥ 44 px, indice de défilement des filtres, bouton de récolte */
+.dex-filters .dex-row { padding-right: 28px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); }
+.slot-remove-btn::after { content: ''; position: absolute; inset: -12px; }
+.btn[data-action="collect"] { min-height: 44px; }
+.en-head .comp-mini { width: 44px; height: 44px; min-height: 44px; }

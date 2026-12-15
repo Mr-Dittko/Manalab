@@ -194,7 +194,7 @@ Object.assign(UI, {
       [e.choice || t, '📜', 'Ton parcours (générique)', () => this.showEndCredits(e.choice || 'keep', none)]
     ].filter(x => x[0]);
     this.openModal(`<div class="help-box"><h2>🎬 Revoir les fins</h2><p class="help-sub">Les scènes que tu as débloquées. Toucher l’écran pendant une scène la passe.</p>
-      <div class="ending-choices">${items.map((x, i) => `<button class="ending-choice" data-rp="${i}"><span>${x[1]}</span><div><strong>${x[2]}</strong></div></button>`).join('')}</div>
+      ${items.length ? '' : '<p class="help-sub" style="margin:14px 0;">🌫️ Aucune scène à revoir pour l’instant. Elles apparaîtront au fil de ton aventure (apaiser le Gardien, planter les germes, choisir ta fin).</p>'}<div class="ending-choices">${items.map((x, i) => `<button class="ending-choice" data-rp="${i}"><span>${x[1]}</span><div><strong>${x[2]}</strong></div></button>`).join('')}</div>
       <button id="rp-close" class="btn btn-primary" style="width:100%;margin-top:8px;">Fermer</button></div>`);
     document.querySelectorAll('#modal-box [data-rp]').forEach(b => b.addEventListener('click', () => items[Number(b.dataset.rp)][3]()));
     document.getElementById('rp-close').addEventListener('click', () => this.closeModal());
