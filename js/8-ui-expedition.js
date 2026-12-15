@@ -26,6 +26,32 @@ Object.assign(UI, {
     const run = G.expeditionRun();
     if (run) return G.expeditionReady() ? this._exReady(run) : this._exRunning(run);
     this._exBuild();
+    if (!state.seenTips.expedition) { this.showTip('expedition'); const ok = document.getElementById('btn-tip-ok'); if (ok) ok.addEventListener('click', () => this.openExpedition()); }
+  },
+
+  // Tableau récapitulatif : généré depuis CONFIG.EXPEDITION (aucune valeur en dur)
+  _exTable() {
+    const E = CONFIG.EXPEDITION, D = EXPEDITION_DATA, O = E.ORDER, fmt = Utils.formatNum, pc = n => `${Math.round(n * 100)} %`;
+    const row = (label, f) => `<tr><th scope="row">${label}</th>${O.map(d => `<td>${f(d, E.DURS[d])}</td>`).join('')}</tr>`;
+    const tiers = [0, 1, 2], tm = E.TIER_MULT;
+    const rows = [
+      row('Durée', (d, c) => c.min >= 60 ? `${c.min / 60} h` : `${c.min} min`),
+      row('Fatigue', (d, c) => `−${c.energy} %`),
+      row('XP / créature', (d, c) => `+${c.xp}`),
+      row('✦ 🥉 Bronze', (d, c) => fmt(c.shards)),
+      row('✦ 🥈 Argent', (d, c) => fmt(Math.round(c.shards * tm[1]))),
+      row('✦ 🥇 Or', (d, c) => fmt(Math.round(c.shards * tm[2]))),
+      row('Mana 🥉/🥈/🥇', (d, c) => tiers.map(t => Math.max(1, Math.round(c.manaQty * tm[t]))).join(' / ') + (c.mana === 'pure' ? ' pur' : '')),
+      row('Matériaux 🥉/🥈/🥇', (d, c) => c.mats ? tiers.map(t => Math.round(c.mats * tm[t])).join(' / ') : '—'),
+      row('🎁 Objet 🥉/🥈/🥇', (d, c) => c.item[2] ? c.item.map(pc).join(' / ') : '—'),
+      row('✦ par heure (🥉)', (d, c) => fmt(Math.round(c.shards * 60 / c.min)))
+    ].join('');
+    this.openModal(`<h2 style="text-align:center;margin-bottom:4px;">📊 Récompenses</h2>
+      <p class="mk-note" style="text-align:center;margin-bottom:8px;">Éclats du Lagon. Le rang multiplie tout : ${tm.map(m => '×' + String(m).replace('.', ',')).join(' · ')}. Forêt ×${E.SCALE.forest}, Plaine ×${E.SCALE.plain}.</p>
+      <div class="ex-tbl-wrap"><table class="ex-tbl"><thead><tr><th></th>${O.map(d => `<th>${D.DURS[d].icon}<br>${D.DURS[d].name}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+      <ul class="mk-note ex-tbl-notes"><li>🌈 3 types différents : +${pc(E.TYPE_BONUS)} d’Éclats.</li><li>🧮 Petit calcul au retour : +${E.BONUS.shardsPct} % d’Éclats et +${E.BONUS.mats} matériau.</li><li>Court = beaucoup d’Éclats par heure, mais long = objets et matériaux.</li></ul>
+      <button class="btn btn-primary" style="width:100%;min-height:48px;margin-top:8px;" data-action="market" data-do="ex-back2">Retour</button>`);
+    this._exBind();
   },
 
   // --- Préparer ---
@@ -45,12 +71,12 @@ Object.assign(UI, {
         ${this._exRewardsHtml(pv.rewards, pv.rewards.typesBonus ? '<span>🌈 +25 % (3 types)</span>' : '')}</div>`
       : `<div class="ex-prev"><small>Choisis 3 créatures pour voir le rang et les récompenses prévus. Une équipe de 3 types différents gagne +25 % d’Éclats.</small></div>`;
     const mats = Object.keys(D.MATS).map(id => `${D.MATS[id].icon} ${state.expedition.mats[id]}`).join(' · ');
-    this.openModal(`<h2 style="text-align:center;margin-bottom:4px;">🧭 Camp d’expédition</h2>
+    this.openModal(`<h2 style="text-align:center;margin-bottom:4px;">🧭 Camp d’expédition ${this.tipBtn('expedition')}</h2>
       <p class="mk-note" style="text-align:center;margin-bottom:8px;">Envoie une équipe de 3 : plus elle est forte, meilleur est le rang. Ça fatigue les créatures et leur donne de l’expérience.</p>
       <h3 class="it-h">Destination</h3><div class="tr-filters">${zones}</div>
       <h3 class="it-h">Durée</h3><div class="ex-durs">${durs}</div>
       <h3 class="it-h">Équipe</h3><div class="ex-slots">${slots}</div>
-      <div class="ex-btnrow"><button class="btn btn-ghost" data-action="market" data-do="ex-auto" style="flex:1;min-height:44px;">⭐ Équipe conseillée</button></div>
+      <div class="ex-btnrow"><button class="btn btn-ghost" data-action="market" data-do="ex-auto" style="flex:1;min-height:44px;">⭐ Équipe conseillée</button><button class="btn btn-ghost" data-action="market" data-do="ex-table" style="flex:1;min-height:44px;">📊 Tableau</button></div>
       ${tierHtml}
       <button class="btn btn-gold" style="width:100%;margin-top:8px;min-height:48px;" data-action="market" data-do="ex-go" ${full ? '' : 'disabled'}>🧭 Partir en expédition</button>
       <p class="mk-note" style="text-align:center;margin:6px 0;">Matériaux : ${mats}</p>
@@ -89,6 +115,7 @@ Object.assign(UI, {
         ${this._exRewardsHtml(G.expeditionRewards(run.zone, run.dur, run.tier, run.uids))}</div>
       <p class="mk-note" style="text-align:center;margin:8px 0;">Tu peux fermer le jeu : l’équipe rentre toute seule.</p>
       ${can ? '<button class="btn btn-ghost" style="width:100%;margin-bottom:6px;" data-action="market" data-do="ex-skip">⏭️ Terminer maintenant (test)</button>' : ''}
+      <button class="btn btn-ghost" style="width:100%;margin-bottom:6px;min-height:44px;" data-action="market" data-do="ex-table">📊 Tableau des récompenses</button>
       <button class="btn btn-ghost" style="width:100%;" id="btn-ex-close">Fermer</button>`);
     this._exBind();
     const tick = () => {
@@ -129,6 +156,8 @@ Object.assign(UI, {
     if (d.do === 'ex-dur') { X.dur = d.v; return this._exBuild(); }
     if (d.do === 'ex-pick') return this._exPick();
     if (d.do === 'ex-back') return this._exBuild();
+    if (d.do === 'ex-table') return this._exTable();
+    if (d.do === 'ex-back2') return this.openExpedition();
     if (d.do === 'ex-tog') { const i = X.team.indexOf(d.uid); if (i >= 0) X.team.splice(i, 1); else if (X.team.length < 3) X.team.push(d.uid); else this.showToast('3 créatures maximum.', 'cyan'); return this._exPick(); }
     if (d.do === 'ex-auto') {
       const E = CONFIG.EXPEDITION, pool = G.arenaRoster().filter(r => G.specimenEnergy(state.specimens[r.uid]) >= E.MIN_ENERGY), team = [];

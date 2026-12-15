@@ -2394,6 +2394,9 @@ pending.push((async () => {
 
 // --- Expéditions ---
 {
+  check('Expéditions : aide rangée + tableau généré', !!T.TIPS.expedition && JSON.stringify(T.TIP_LIBRARY).includes('expedition') && typeof T.UI._exTable === 'function');
+}
+{
   const G = T.GameEngine, E = T.CONFIG.EXPEDITION;
   const fresh = () => { Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.teacherMode = false; st.unlocked.market = true; st.specimens = {}; st.shards = 0; return st; };
   let st = fresh(); const mk = (n = 3) => Array.from({ length: n }, (_, i) => G.createSpecimen(['tupa_diamant', 'honu_cristal', 'tiare_luciole'].map(id => T.SPECIES[id] ? id : 'tupa_diamant')[i % 3], false, 1).uid);

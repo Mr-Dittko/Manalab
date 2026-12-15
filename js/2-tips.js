@@ -87,6 +87,10 @@ const TIPS = {
     title: '🍳 La Cuisine de Tiki',
     text: 'Une créature fatiguée frappe moins fort : la Cuisine la remet en forme. 1) Lis la recette : elle est donnée pour un petit groupe. 2) Choisis combien de créatures tu nourris. 3) Calcule la quantité de chaque ingrédient : même coefficient pour tous (on multiplie ou on divise). 4) Verse, puis cuisine : un seul essai ! Plus le dosage est juste, plus l’énergie remonte. 💡 Le tableau de Tiki t’aide. En tête : coupe en dizaines et unités.'
   },
+  expedition: {
+    title: '🧭 Les expéditions',
+    text: 'Envoie 3 créatures explorer : choisis la destination, la durée (courte, moyenne ou longue) et l’équipe. Plus l’équipe est puissante, meilleur est le rang : 🥉 Bronze, 🥈 Argent, 🥇 Or. Le rang multiplie les récompenses : ×1, ×1,5 ou ×2. Elles reviennent fatiguées mais plus expérimentées. Compare les durées dans le tableau 📊 : laquelle rapporte le plus par heure ?'
+  },
   special: {
     title: '🌟 Attaque spéciale',
     text: 'Dès le niveau 5, chaque créature a une attaque spéciale, une seule fois par combat. La jauge ●●● se remplit quand tu attaques ou que tu encaisses un coup. Réponds alors à une question de maths : juste = effet complet avec ses statuts, faux = effet réduit. Elle dépend du type et de la rareté.'
@@ -119,6 +123,7 @@ const TIP_LIBRARY = [
   { icon: '🧬', label: 'Fusion et ManaDex', tips: [['fusion', s => s.unlocked.fusion], ['manadex', s => s.unlocked.manadex]] },
   { icon: '🏟️', label: 'Arène et combats', tips: [['arena', s => s.unlocked.arena], ['arenaStats', s => s.unlocked.arena], ['fightStats'], ['techs'], ['special'], ['foeSpecial'], ['xp']] },
   { icon: '🍳', label: 'Cuisine', tips: [['kitchen', s => s.unlocked.market]] },
+  { icon: '🧭', label: 'Expéditions', tips: [['expedition', s => s.unlocked.market]] },
   { icon: '👑', label: 'Boss et zones', tips: [['guardian', s => s.unlocked.guardian], ['bossPlan', s => s.unlocked.guardian], ['biome']] }
 ];
 

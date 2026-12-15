@@ -2047,3 +2047,12 @@ button.locked::after {
 .ex-rw.big span { font-size: 0.95rem; padding: 5px 12px; }
 .ex-lv { padding: 3px 0; font-size: 0.86rem; }
 .it-line.ex-on { border-color: var(--accent-cyan); background: rgba(46, 242, 224, 0.1); }
+
+/* Expéditions : tableau récapitulatif */
+.ex-tbl-wrap { overflow-x: auto; }
+.ex-tbl { width: 100%; border-collapse: collapse; font-size: 0.74rem; text-align: center; }
+.ex-tbl th, .ex-tbl td { padding: 6px 3px; border-bottom: 1px solid var(--glass-border); }
+.ex-tbl thead th { font-size: 0.76rem; color: #fde68a; }
+.ex-tbl tbody th { text-align: left; font-weight: 700; color: var(--text-muted); width: 34%; }
+.ex-tbl td { font-weight: 800; }
+.ex-tbl-notes { margin: 8px 0 0 16px; padding: 0; font-size: 0.78rem; line-height: 1.4; }
