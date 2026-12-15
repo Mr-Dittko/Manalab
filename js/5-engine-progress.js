@@ -49,6 +49,8 @@ Object.assign(GameEngine, {
     // Pour tout tester : Éclats et Mana en abondance (achats d'enclos, d'incubateurs, de boosts)
     state.shards = Math.max(state.shards, 100000);
     for (const k of ['raw', 'pure', 'prismatic']) state.mana[k] = Math.max(state.mana[k], 10);
+    // Matériaux d'expédition en abondance (Forge)
+    for (const m of ['coral', 'sap', 'plume']) state.expedition.mats[m] = Math.max(state.expedition.mats[m] || 0, 999);
     this.emit('stateChanged', { areas: ['hud', 'nav', 'enclosures', 'fusion', 'manadex', 'incubator', 'exercises'] });
   },
 

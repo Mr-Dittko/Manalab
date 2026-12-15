@@ -14,7 +14,8 @@ Object.assign(UI, {
 
   openForge() {
     if (!GameEngine.forgeOpen()) { this.showToast('🔒 La Forge ouvre après le boss de la Forêt.', 'cyan'); return; }
-    this.openModal(`<h2 style="text-align:center;margin-bottom:4px;">⚒️ La Forge ${this.tipBtn('forge')}</h2>
+    if (!state.seenTips.forge) return this._forgeTuto(0);
+    this.openModal(`<h2 style="text-align:center;margin-bottom:4px;">⚒️ La Forge <button class="tip-btn" data-action="market" data-do="fg-tuto-0" aria-label="Aide">❓</button></h2>
       <p class="mk-note" style="text-align:center;">Tes matériaux d’expédition (🪸🪵🪶) servent ici.</p>
       <p class="fg-box">${this._fgMats()}</p>
       <div class="fg-menu">
@@ -24,7 +25,23 @@ Object.assign(UI, {
       <p class="mk-note" style="text-align:center;">Fabrique, puis améliore : c’est comme ça qu’on obtient le niveau IV.</p>
       <button class="btn btn-ghost" style="width:100%;" id="btn-fg-close">Fermer</button>`);
     this._fgBind();
-    if (!state.seenTips.forge) { this.showTip('forge'); const ok = document.getElementById('btn-tip-ok'); if (ok) ok.addEventListener('click', () => this.openForge()); }
+  },
+
+  // Tutoriel de Tiki (1re ouverture, puis bouton ❓) : 3 écrans courts
+  _FG_TUTO: [
+    { t: '⚒️ Bienvenue à la Forge !', l: ['Tes expéditions rapportent des matériaux : 🪸 corail (Lagon), 🪵 sève (Forêt), 🪶 plume (Plaine).', 'Ici, tu les transformes en objets pour tes créatures.', 'Deux outils : Fabriquer, puis Améliorer.'] },
+    { t: '① 🔨 Fabriquer', l: ['Tu crées des objets de niveau I avec tes matériaux : aucun Éclat à payer.', 'Tiki te donne une recette pour 4 objets.', 'À toi de calculer les quantités pour 2, 6 ou 8 objets : même coefficient pour tous les ingrédients !', 'Une erreur ne coûte rien : tu réessaies.'] },
+    { t: '② ⚒️ Améliorer', l: ['Avec 2 objets identiques et des matériaux, tu obtiens 1 objet du niveau au-dessus.', 'Il y a un % de réussite. Chaque matériau en plus l’augmente de 10 %.', 'Si ça rate, tu perds les matériaux mais tu gardes tes objets.', 'Le niveau IV n’existe qu’ici (après le boss de la Plaine) !'] }
+  ],
+  _forgeTuto(i = 0) {
+    const S = this._FG_TUTO, s = S[i], last = i === S.length - 1;
+    state.seenTips.forge = true;
+    this.openModal(`<div style="text-align:center;"><div class="tiki tiki-lg tip-mini" data-mood="happy">${Art.tiki()}</div>
+      <h2>${s.t}</h2><ul class="tip-bullets">${s.l.map(t => `<li>${t}</li>`).join('')}</ul>
+      <p class="mk-note" style="margin:10px 0 4px;">${S.map((_, n) => n === i ? '●' : '○').join(' ')}</p>
+      <button class="btn btn-gold" style="width:100%;min-height:48px;" data-action="market" data-do="${last ? 'fg-home' : 'fg-tuto-' + (i + 1)}">${last ? 'Compris, à la Forge !' : 'Suivant →'}</button>
+      ${i > 0 ? `<button class="btn btn-ghost" style="width:100%;margin-top:6px;" data-action="market" data-do="fg-tuto-${i - 1}">← Précédent</button>` : ''}</div>`);
+    this._fgBind();
   },
 
   _forgeUp() {
@@ -75,6 +92,7 @@ Object.assign(UI, {
     const G = GameEngine, F = this._fg, C = CONFIG.FORGE.CRAFT;
     const k = d.do;
     if (k === 'fg-home') return this.openForge();
+    { const t = /^fg-tuto-(\d)$/.exec(k); if (t) return this._forgeTuto(Number(t[1])); }
     if (k === 'fg-up') return this._forgeUp();
     if (k === 'fg-craft') return this._forgeCraft();
     if (k === 'fg-kind') { F.kind = d.v; return document.querySelector('#modal-box [data-do="fg-make"]') ? this._forgeCraft() : this._forgeUp(); }

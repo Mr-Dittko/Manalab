@@ -135,32 +135,51 @@ Object.assign(UI, {
     document.getElementById('quest-close').addEventListener('click', () => this.closeModal());
   },
 
+  // Texte → puces courtes (une idée par ligne)
+  _bullets(text) { return `<ul class="tip-bullets">${String(text).split(/(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Ý0-9])/u).map(t => `<li>${t}</li>`).join('')}</ul>`; },
+  _helpPage(title, body, back) {
+    this.openModal(`<div class="help-box"><div class="tiki tiki-lg tip-mini" data-mood="happy">${Art.tiki()}</div><h2>${title}</h2>${body}
+      <button id="hp-back" class="btn btn-ghost" style="width:100%;margin-top:10px;min-height:48px;">← Retour</button></div>`);
+    document.getElementById('hp-back').addEventListener('click', back);
+    return document.getElementById('modal-box');
+  },
+  _helpLoops() {
+    const row = a => `<div class="help-loop">${a.map(s => `<span>${s}</span>`).join('<b>→</b>')}</div>`;
+    this._helpPage('🔁 Les boucles du jeu', `<div class="help-card"><strong>Le jeu</strong>${row(this.LOOP)}<small class="help-sub">Les maths te donnent du Mana et des Éclats, qui te donnent des créatures.</small></div>
+      <div class="help-card"><strong>La puissance</strong>${row(this.LOOP2)}<small class="help-sub">Tes créatures s’entraînent, montent de niveau et d’étoiles, et battent les boss.</small></div>`, () => this.openHelpModal());
+  },
+  _helpGloss(n = null) {
+    if (n !== null && this.GLOSSARY[n]) { const [t, d] = this.GLOSSARY[n]; this._helpPage(t, this._bullets(d), () => this._helpGloss()); return; }
+    const m = this._helpPage('📚 Les mots du labo', `<div class="tip-grid">${this.GLOSSARY.map(([t], k) => `<button class="tip-tile" data-gl="${k}">${t}</button>`).join('')}</div>`, () => this.openHelpModal());
+    m.querySelectorAll('[data-gl]').forEach(b => b.addEventListener('click', () => this._helpGloss(Number(b.dataset.gl))));
+  },
+
   openHelpModal() {
     const mission = GameEngine.getMission();
     const keys = { arena: 'arena', biome: 'guardian', map: 'map', incubator: 'incubator', exercises: 'exercises', enclosures: 'enclosures', fusion: 'fusion', manadex: 'manadex', journal: 'journal' };
     const tip = TIPS[keys[this.activeTab]];
-    const loop = this.LOOP.map(s => `<span>${s}</span>`).join('<b>→</b>');
-    const gloss = this.GLOSSARY.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('');
     const canResume = state.guide.off && GUIDE_STEPS.some(st => !state.guide.done[st.id]);
+    const tile = (id, ic, label, sub = '') => `<button class="tip-tile" id="${id}"><span class="tt-ic">${ic}</span><strong>${label}</strong>${sub ? `<small>${sub}</small>` : ''}</button>`;
     this.openModal(`
       <div class="help-box">
-        <div class="tiki tiki-lg" data-mood="happy">${Art.tiki()}</div>
+        <div class="tiki tiki-lg tip-mini" data-mood="happy">${Art.tiki()}</div>
         <h2>💡 Besoin d’aide ?</h2>
-        ${mission ? `<div class="help-card"><strong>🎯 À faire maintenant</strong><p>${mission.text}</p>
+        ${mission ? `<div class="help-card help-now"><strong>🎯 À faire maintenant</strong><p>${mission.text}</p>
           <button id="help-go" class="btn btn-sm btn-primary">Y aller</button></div>` : ''}
-        ${tip ? `<div class="help-card"><strong>${tip.title}</strong><p>${tip.text}</p></div>` : ''}
-        <div class="help-card"><strong>🔁 La boucle du jeu</strong><div class="help-loop">${loop}</div>
-          <small class="help-sub">Les maths te donnent du Mana et des Éclats, qui te donnent des créatures.</small></div>
-        <div class="help-card"><strong>💪 La boucle de puissance</strong><div class="help-loop">${this.LOOP2.map(s => `<span>${s}</span>`).join('<b>→</b>')}</div>
-          <small class="help-sub">Tes créatures s’entraînent, montent de niveau et d’étoiles, et deviennent assez fortes pour battre les boss.</small></div>
-        <details class="help-card"><summary><strong>📚 Les mots du labo</strong></summary><dl class="help-gloss">${gloss}</dl></details>
-        <button id="help-tips" class="btn btn-ghost" style="width:100%;margin-bottom:10px;">📖 Aides de Tiki</button>
-        <div class="story-actions">
-          <button id="help-session" class="btn btn-ghost">📊 Bilan de la séance</button>
-          ${canResume ? '<button id="help-guide" class="btn btn-ghost">▶ Reprendre le guide</button>' : ''}
-          <button id="help-close" class="btn btn-primary">Fermer</button>
+        <div class="tip-grid">
+          ${tip ? tile('help-here', '🖥️', 'Cet écran', 'À quoi il sert') : ''}
+          ${tile('help-tips', '📖', 'Aides de Tiki', 'Par sujet')}
+          ${tile('help-loops', '🔁', 'Boucles du jeu', 'Comment ça marche')}
+          ${tile('help-gloss', '📚', 'Mots du labo', `${this.GLOSSARY.length} mots`)}
+          ${tile('help-session', '📊', 'Bilan', 'De la séance')}
+          ${canResume ? tile('help-guide', '▶️', 'Reprendre le guide', '') : ''}
         </div>
+        <button id="help-close" class="btn btn-primary" style="width:100%;margin-top:10px;min-height:48px;">Fermer</button>
       </div>`);
+    const on = (id, fn) => { const e = document.getElementById(id); if (e) e.addEventListener('click', fn); };
+    on('help-here', () => this._helpPage(tip.title, this._bullets(tip.text), () => this.openHelpModal()));
+    on('help-loops', () => this._helpLoops());
+    on('help-gloss', () => this._helpGloss());
     document.getElementById('help-close').addEventListener('click', () => this.closeModal());
     const go = document.getElementById('help-go');
     if (go) go.addEventListener('click', () => { this.closeModal(); this.goToTab(mission.tab); });
