@@ -85,3 +85,8 @@
 .mill-blades { transform-box: fill-box; transform-origin: center; animation: mill-spin 9s linear infinite; }
 @keyframes mill-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .mill-blades { animation: none; } }
+
+/* Expédition en cours : bottes qui marchent au-dessus de la tente */
+.vil-away { position: absolute; left: 50%; top: -4%; font-size: 1.1rem; pointer-events: none; animation: vil-away 1.6s ease-in-out infinite; }
+@keyframes vil-away { 0% { transform: translate(-80%, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(60%, -10px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vil-away { animation: none; opacity: 1; } }

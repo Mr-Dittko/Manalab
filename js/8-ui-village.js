@@ -17,7 +17,7 @@ Object.assign(UI, {
       kitchen: { badge: hungry, lit: hungry > 0, locked: !open, sub: hungry ? '⚡ Faim' : '' },
       bank: { badge: GameEngine.bankIsNew() ? 1 : 0, locked: !GameEngine.bankOpen(), sub: GameEngine.bankIsNew() ? '💰 Intérêts' : '' },
       forge: { badge: 0, locked: !GameEngine.forgeOpen(), sub: '' },
-      expedition: { badge: GameEngine.expeditionReady() ? 1 : 0, locked: !GameEngine.expeditionOpen(), sub: GameEngine.expeditionReady() ? '🎒 Retour !' : GameEngine.expeditionRun() ? '⏳ En route' : '' }
+      expedition: { away: !!GameEngine.expeditionRun() && !GameEngine.expeditionReady(), badge: GameEngine.expeditionReady() ? 1 : 0, locked: !GameEngine.expeditionOpen(), sub: GameEngine.expeditionReady() ? '🎒 Retour !' : GameEngine.expeditionRun() ? '⏳ En route' : '' }
     };
   },
 
@@ -28,7 +28,7 @@ Object.assign(UI, {
       return `<button class="vil-house ${i.locked ? 'locked' : ''} ${i.lit ? 'pulse' : ''}" data-action="market" data-do="vil" data-id="${id}" data-house="${id}"
           aria-label="${h.label}${i.locked ? ' (fermé)' : ''}" style="left:${h.left}%;top:${h.top}%;width:${h.w}%;">
         ${A.house(id, i)}
-        ${i.badge > 0 ? `<span class="map-badge vil-badge">${i.badge}</span>` : ''}
+        ${i.badge > 0 ? `<span class="map-badge vil-badge">${i.badge}</span>` : ''}${i.away ? '<span class="vil-away" aria-hidden="true">🥾</span>' : ''}
         <span class="vil-label">${h.icon} ${h.label}${i.locked ? ' 🔒' : ''}${i.sub ? `<small>${i.sub}</small>` : ''}</span>
       </button>`;
     }).join('');

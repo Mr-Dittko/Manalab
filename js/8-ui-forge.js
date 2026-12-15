@@ -15,12 +15,13 @@ Object.assign(UI, {
   openForge() {
     if (!GameEngine.forgeOpen()) { this.showToast('🔒 La Forge ouvre après le boss de la Forêt.', 'cyan'); return; }
     this.openModal(`<h2 style="text-align:center;margin-bottom:4px;">⚒️ La Forge ${this.tipBtn('forge')}</h2>
-      <p class="mk-note" style="text-align:center;">Les matériaux des expéditions servent ici.</p>
+      <p class="mk-note" style="text-align:center;">Tes matériaux d’expédition (🪸🪵🪶) servent ici.</p>
       <p class="fg-box">${this._fgMats()}</p>
       <div class="fg-menu">
-        <button class="btn btn-gold" data-action="market" data-do="fg-up"><strong>⚒️ Améliorer</strong><small>2 objets identiques → 1 objet de niveau supérieur (jusqu’au IV)</small></button>
-        <button class="btn btn-primary" data-action="market" data-do="fg-craft"><strong>🔨 Fabriquer</strong><small>Calcule les matériaux d’une recette</small></button>
+        <button class="btn btn-primary" data-action="market" data-do="fg-craft"><strong>① 🔨 Fabriquer</strong><small>Crée des objets niveau I avec tes matériaux, sans dépenser d’Éclats</small></button>
+        <button class="btn btn-gold" data-action="market" data-do="fg-up"><strong>② ⚒️ Améliorer</strong><small>2 objets identiques → 1 objet du niveau au-dessus (jusqu’au IV)</small></button>
       </div>
+      <p class="mk-note" style="text-align:center;">Fabrique, puis améliore : c’est comme ça qu’on obtient le niveau IV.</p>
       <button class="btn btn-ghost" style="width:100%;" id="btn-fg-close">Fermer</button>`);
     this._fgBind();
     if (!state.seenTips.forge) { this.showTip('forge'); const ok = document.getElementById('btn-tip-ok'); if (ok) ok.addEventListener('click', () => this.openForge()); }
@@ -51,6 +52,7 @@ Object.assign(UI, {
     const base = Object.keys(C.MATS).map(m => `${C.MATS[m]} ${D[m].icon}`).join(' + ');
     const step = m => `<div class="fg-step"><span>${D[m].icon}</span><button aria-label="Moins" data-action="market" data-do="fg-m-${m}">−</button><output>${F[m]}</output><button aria-label="Plus" data-action="market" data-do="fg-p-${m}">＋</button><small>(tu as ${G.forgeMat(m)})</small></div>`;
     this.openModal(`<h2 style="text-align:center;margin-bottom:4px;">🔨 Fabriquer</h2>
+      <p class="mk-note" style="text-align:center;">Transforme tes matériaux en objets niveau I, <b>gratuitement</b> (sans Éclats). Tu devras calculer les bonnes quantités.</p>
       ${this._fgKinds()}
       <div class="fg-box">Recette pour <b>${C.BASE} objets</b> : ${base}<br><small>Calcule les quantités pour <b>${F.n} objets</b> (même coefficient pour tous les ingrédients).</small></div>
       <div class="fg-chips">${ns}</div>${Object.keys(C.MATS).map(step).join('')}

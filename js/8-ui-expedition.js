@@ -138,7 +138,26 @@ Object.assign(UI, {
     this._exBind();
   },
 
-  _exReport(r) {
+  // Petites animations (≈ 1 à 2 s, un toucher pour passer ; aucune si « réduire les animations »)
+  _exAnim(html, ms, done) {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+    const el = document.createElement('div'); el.className = 'ex-anim'; el.innerHTML = html; document.body.appendChild(el);
+    let over = false; const end = () => { if (over) return; over = true; el.remove(); done(); };
+    el.addEventListener('click', end); setTimeout(end, ms);
+  },
+  _exDepartAnim(run, done) {
+    const figs = run.uids.map((u, i) => { const sp = state.specimens[u]; return sp ? `<span class="exa-walker" style="--i:${i}">${Art.species(sp.speciesId, sp.chromatic)}</span>` : ''; }).join('');
+    this._exAnim(`<div class="exa-sky"><div class="exa-title">${EXPEDITION_DATA.ZONES[run.zone].icon} En route !</div><div class="exa-track">${figs}</div></div>`, 1500, done);
+  },
+  _exReturnAnim(r, done) {
+    const D = EXPEDITION_DATA, fly = [`✦`, `💧`, r.mats ? D.MATS[r.matId].icon : '', r.item ? '🎁' : '', '✨', '⭐'].filter(Boolean)
+      .map((e, i, a) => `<span class="exa-fly" style="--a:${Math.round(-70 + 140 * (i / Math.max(1, a.length - 1)))}deg;--d:${0.5 + i * 0.12}s">${e}</span>`).join('');
+    this._exAnim(`<div class="exa-sky exa-t${r.tier}"><div class="exa-title">${D.TIERS[r.tier].icon} Bienvenue !</div><div class="exa-bag">🎒${fly}</div></div>`, 2300, done);
+  },
+
+  _exReport(r) { this._exReturnAnim(r, () => this._exReportModal(r)); },
+
+  _exReportModal(r) {
     const D = EXPEDITION_DATA;
     const lv = r.levels.map(l => `<div class="ex-lv">${l.name} : ${l.gained > 0 ? `+${l.gained} XP` : 'XP au maximum / plafond du jour'}${l.to > l.from ? ` · <b>Niveau ${l.to} !</b>` : ''}</div>`).join('');
     this.openModal(`<div style="text-align:center;"><span class="chromatic-badge">${D.TIERS[r.tier].icon} EXPÉDITION RÉUSSIE · ${D.TIERS[r.tier].name.toUpperCase()}</span>
@@ -169,7 +188,7 @@ Object.assign(UI, {
     if (d.do === 'ex-go') {
       const r = G.expeditionStart(X.team, X.zone, X.dur);
       if (!r.ok) return this.showToast(r.msg, 'danger');
-      AudioFX.play('click'); X.team = []; this.markDirty(['market', 'arena', 'nav']); this.renderDirty(); return this._exRunning(r.run);
+      AudioFX.play('click'); X.team = []; this.markDirty(['market', 'arena', 'nav']); this.renderDirty(); return this._exDepartAnim(r.run, () => this._exRunning(r.run));
     }
     if (d.do === 'ex-skip') { G.expeditionSkip(); return this.openExpedition(); }
     if (d.do === 'ex-claim') { const r = G.expeditionClaim(false); if (!r.ok) return this.showToast(r.msg, 'danger'); this.markDirty(['market', 'arena', 'enclosures', 'nav', 'hud']); this.renderDirty(); return this._exReport(r); }

@@ -170,18 +170,30 @@ Object.assign(UI, {
     if (g) g.addEventListener('click', () => { this.closeModal(); Guide.turnOn(); });
   },
 
-  // Bibliothèque d'aides : lecture seule, par écran. Les aides pas encore ouvertes (et pas encore utiles) restent grisées.
-  openTipLibrary(from = 'help') {
+  // Bibliothèque d'aides : lecture seule, en 3 niveaux courts (rubriques → aides → explication en puces). Les aides pas encore utiles restent grisées.
+  openTipLibrary(from = 'help', gi = null, key = null) {
     const open = (k, cond) => !!(state.seenTips[k] || state.teacherMode || !cond || cond(state));
-    const groups = TIP_LIBRARY.map(g => {
-      const rows = g.tips.map(([k, cond]) => open(k, cond)
-        ? `<details class="tip-row"><summary>${TIPS[k].title}${state.seenTips[k] ? '' : ' <em>nouveau</em>'}</summary><p>${TIPS[k].text}</p></details>`
-        : `<div class="tip-row locked">🔒 ${TIPS[k].title.replace(/^\S+\s/, '')} <small>à découvrir en jouant</small></div>`).join('');
-      return `<div class="help-card"><strong>${g.icon} ${g.label}</strong>${rows}</div>`;
-    }).join('');
-    this.openModal(`<div class="help-box"><div class="tiki tiki-lg" data-mood="happy">${Art.tiki()}</div>
-      <h2>📖 Aides de Tiki</h2><p class="tip-lib-lead">Touche un titre pour relire l’explication.</p>${groups}
-      <button id="tiplib-back" class="btn btn-primary" style="width:100%;">${from === 'help' ? '← Retour' : 'Fermer'}</button></div>`);
-    document.getElementById('tiplib-back').addEventListener('click', () => from === 'help' ? this.openHelpModal() : this.closeModal());
+    const back = (label, fn, id) => `<button id="${id}" class="btn btn-ghost" style="width:100%;margin-top:10px;min-height:48px;">${label}</button>`;
+    let body, onBack, backLabel;
+    if (key && TIPS[key]) {   // 3) une aide : titre + phrases courtes en puces
+      const bullets = TIPS[key].text.split(/(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Ý0-9🔨⚒️🍳🎒])/u).map(t => `<li>${t}</li>`).join('');
+      body = `<h2>${TIPS[key].title}</h2><ul class="tip-bullets">${bullets}</ul>`;
+      onBack = () => this.openTipLibrary(from, gi); backLabel = '← Retour';
+    } else if (gi !== null && TIP_LIBRARY[gi]) {   // 2) les aides d'une rubrique, en rectangles
+      const g = TIP_LIBRARY[gi];
+      body = `<h2>${g.icon} ${g.label}</h2><div class="tip-grid one">${g.tips.map(([k, cond]) => open(k, cond)
+        ? `<button class="tip-tile" data-tip-open="${k}">${TIPS[k].title}${state.seenTips[k] ? '' : ' <em>nouveau</em>'}</button>`
+        : `<div class="tip-tile locked">🔒 ${TIPS[k].title.replace(/^\S+\s/, '')}<small>à découvrir en jouant</small></div>`).join('')}</div>`;
+      onBack = () => this.openTipLibrary(from); backLabel = '← Rubriques';
+    } else {   // 1) les rubriques, en grille
+      body = `<h2>📖 Aides de Tiki</h2><p class="tip-lib-lead">Choisis un sujet.</p><div class="tip-grid">${TIP_LIBRARY.map((g, n) => {
+        const nb = g.tips.filter(([k, cond]) => open(k, cond)).length, nw = g.tips.filter(([k, cond]) => open(k, cond) && !state.seenTips[k]).length;
+        return `<button class="tip-tile${nb ? '' : ' locked'}" data-tip-grp="${n}"><span class="tt-ic">${g.icon}</span><strong>${g.label}</strong><small>${nb ? `${nb} aide${nb > 1 ? 's' : ''}${nw ? ' · nouveau' : ''}` : '🔒'}</small></button>`; }).join('')}</div>`;
+      onBack = () => from === 'help' ? this.openHelpModal() : this.closeModal(); backLabel = from === 'help' ? '← Retour' : 'Fermer';
+    }
+    this.openModal(`<div class="help-box"><div class="tiki tiki-lg tip-mini" data-mood="happy">${Art.tiki()}</div>${body}${back(backLabel, null, 'tiplib-back')}</div>`);
+    document.getElementById('tiplib-back').addEventListener('click', onBack);
+    document.querySelectorAll('#modal-box [data-tip-grp]').forEach(b => b.addEventListener('click', () => { if (!b.classList.contains('locked')) this.openTipLibrary(from, Number(b.dataset.tipGrp)); }));
+    document.querySelectorAll('#modal-box [data-tip-open]').forEach(b => b.addEventListener('click', () => { state.seenTips[b.dataset.tipOpen] = true; this.openTipLibrary(from, gi, b.dataset.tipOpen); }));
   }
 });

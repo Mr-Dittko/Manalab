@@ -93,7 +93,7 @@ const TIPS = {
   },
   forge: {
     title: '⚒️ La Forge',
-    text: 'Améliorer : 2 objets identiques + des matériaux d’expédition donnent 1 objet du niveau suivant, jusqu’au niveau IV (qu’on ne trouve qu’ici). Il y a un % de réussite : chaque matériau en plus l’augmente. Si ça rate, tu perds les matériaux, pas les objets. Fabriquer : calcule les quantités d’une recette avec le même coefficient pour chaque ingrédient.'
+    text: '🔨 Fabriquer : transforme tes matériaux en objets niveau I, sans Éclats. Calcule les quantités avec le même coefficient pour chaque ingrédient. ⚒️ Améliorer : 2 objets identiques + matériaux = 1 objet du niveau au-dessus, jusqu’au IV (seulement ici). Il y a un % de réussite ; si ça rate, tu perds les matériaux, pas les objets.'
   },
   special: {
     title: '🌟 Attaque spéciale',
