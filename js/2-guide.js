@@ -86,6 +86,10 @@ const GUIDE_STEPS = [
     text: () => `Prochain objectif : découvrir ${CONFIG.LAGOON_BOSS.species} espèces du Lagon. Le bouton 💡 Aide, en haut, me fait revenir si tu hésites.`,
     button: 'À moi de jouer !' },
 
+  { id: 'c1_help', kind: 'spot', ok: true, when: s => !!s.guide.done.c1_end,
+    go: 'Un dernier conseil !',
+    aim: () => ({ tab: 'map', sel: '#btn-help', text: 'Ce bouton 💡 ouvre « Aides de Tiki » : une aide par écran, plus les mots du labo. Relis-les quand tu veux !' }) },
+
   // Message discret (toast), sans bulle plein écran : l'élan de la 3e éclosion n'est pas coupé
   { id: 'c2_team', kind: 'note', when: s => s.stats.eggsHatched >= 3,
     text: '🦎 Tiki : tes créatures forment aussi l’équipe qui explorera l’île. Les types qui se renforcent (synergies) feront la différence !' },
