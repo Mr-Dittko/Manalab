@@ -64,7 +64,7 @@ Object.assign(UI, {
           ${it || GameEngine.itemsOpen() ? `<button class="en-item t${it ? it.lvl : 0}" data-action="item-open" data-uid="${uid}" aria-label="${it ? `${od.name} niveau ${it.lvl} : changer` : 'Équiper un objet'}">${it ? od.icon : '🎒'}</button>` : ''}
           <button class="slot-remove-btn" data-action="remove-specimen" data-uid="${uid}" title="Envoyer en réserve">×</button>
           <div class="creature-svg-sm">${Art.species(def.id, sp.chromatic)}${this.cosmPetHtml(uid)}</div>
-          <small class="en-rate">+${Utils.formatRate(Utils.specimenRate(def, sp.chromatic, sp.stars) * GameEngine.itemMult(uid, 'prod'))}/s${sp.chromatic ? ' 🌈' : ''} · N${GameEngine.levelOf(sp)}</small><span class="res-stars">${this.starsHtml(GameEngine.starsOf(sp))}</span></div>`;
+          <small class="en-rate">+${Utils.formatRate(Utils.specimenRate(def, sp.chromatic, sp.stars) * GameEngine.itemMult(uid, 'prod'))}/s${sp.chromatic ? ' 🌈' : ''}${GameEngine.arenaOpen() ? ` · N${GameEngine.levelOf(sp)}` : ''}</small><span class="res-stars">${this.starsHtml(GameEngine.starsOf(sp))}</span></div>`;
     }).join('');
     const info = `<strong style="color:#2ef2e0;">+${stats.finalProd.toFixed(1).replace(/\.0$/, '')} ✦/s</strong> · ${stats.activeSynergy
       ? `✨ ${stats.activeSynergy.name} <strong style="color:#2ef2e0;">+${Math.round(stats.synBonus * 100)}%</strong>`

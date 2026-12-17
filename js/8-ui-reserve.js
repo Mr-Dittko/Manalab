@@ -41,7 +41,7 @@ Object.assign(UI, {
     return `<button type="button" class="dex-tile res-tile rar-b-${it.def.rarity} ${it.chromatic ? 'chromatic-card' : ''}" ${attr}="${i}" aria-label="${it.def.name}${it.uids.length > 1 ? ' ×' + it.uids.length : ''}">
       <span class="dex-tile-art">${Art.species(it.def.id, it.chromatic)}</span>
       <span class="dex-tile-name">${it.def.name}</span>
-      <span class="res-tile-rate">+${Utils.formatRate(it.rate)}/s · Niv.${it.level}</span>
+      <span class="res-tile-rate">+${Utils.formatRate(it.rate)}/s${GameEngine.arenaOpen() ? ` · Niv.${it.level}` : ''}</span>
       ${it.uids.length > 1 ? `<span class="res-count">×${it.uids.length}</span>` : ''}
       ${it.companion ? '' : `<span class="res-stars">${this.starsHtml(it.stars)}</span>`}
       ${it.chromatic ? '<span class="dex-tile-chroma" aria-hidden="true">🌈</span>' : ''}
@@ -115,13 +115,13 @@ Object.assign(UI, {
 
   // Niveau, barre d'XP et bouton d'entraînement d'une créature (fiche de la Réserve)
   _levelBoxHtml(uid) {
-    const sp = state.specimens[uid]; if (!sp) return '';
+    const sp = state.specimens[uid]; if (!sp || !GameEngine.arenaOpen()) return '';   // niveaux, XP, spéciale : cachés jusqu'à l'Arène
     const li = GameEngine.levelInfo(sp), pct = li.need ? Math.min(100, Math.round(li.into / li.need * 100)) : 100;
     const def = SPECIES[sp.speciesId], sd = ARENA_DATA.SPECIAL[def.type], lock = li.level < CONFIG.ARENA.SPECIAL.LEVEL ? ` <small>(niv. ${CONFIG.ARENA.SPECIAL.LEVEL})</small>` : '';
     return `<div class="res-level"><strong>Niv. ${li.level} / ${li.cap}</strong>${li.banked ? ' <small>XP en réserve : gagne une ★ pour monter</small>' : li.maxed ? ' <small>niveau max</small>' : ` <small>${li.into} / ${li.need} XP</small>`}
       <span class="progress-track tr-bar"><span class="progress-fill" style="width:${li.atCap && !li.banked ? 100 : pct}%"></span></span>
       <small class="res-special">✨ ${sd.icon} <b>${sd.name}</b>${lock} : ${ARENA_DATA.specialText(def.type, def.rarity)}</small>
-      ${GameEngine.trainingOpen() ? '<button type="button" class="btn btn-sm btn-ghost" id="res-train">🏋️ Entraîner</button>' : '<small class="res-special">🔒 L’entraînement se débloque avec l’Arène.</small>'}</div>`;
+      ${GameEngine.trainingOpen() ? '<button type="button" class="btn btn-sm btn-ghost" id="res-train">🏋️ Entraîner</button>' : ''}</div>`;
   },
 
   // Emplacement libre d'un enclos : choisir qui y mettre (meilleurs d'abord, espèces regroupées)

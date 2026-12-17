@@ -298,7 +298,7 @@ Object.assign(UI, {
     const line = key => { const it = G.itemParse(key); return `<button class="it-row t${it.lvl} it-pick" data-action="market" data-do="it-eq" data-uid="${uid}" data-key="${key}"><div class="it-main"><strong>${nm(it)}</strong><span>${this._itemBonus(it)} ${MARKET_DATA.OBJECTS[it.kind].short}</span></div><span class="it-go">Équiper (×${G.itemFree(key)})</span></button>`; };
     const curHtml = cur ? `<div class="it-row t${cur.lvl} on"><div class="it-main"><strong>${nm(cur)}</strong><span>${this._itemBonus(cur)} ${MARKET_DATA.OBJECTS[cur.kind].short}</span></div>
         <button class="btn btn-ghost it-buy" data-action="market" data-do="it-un" data-uid="${uid}">Retirer</button></div>` : '<p class="mk-note" style="text-align:center;">Aucun objet équipé.</p>';
-    this.openModal(`<div class="it-head"><span class="it-fig">${Art.species(def.id, sp.chromatic)}</span><div><h2>${def.name}</h2><small>${this.starsHtml ? this.starsHtml(G.starsOf(sp)) : ''} Niv. ${G.levelOf(sp)} · ${sp.enclosureId !== null ? '🏝️ Enclos' : '📦 Réserve'}</small></div></div>
+    this.openModal(`<div class="it-head"><span class="it-fig">${Art.species(def.id, sp.chromatic)}</span><div><h2>${def.name}</h2><small>${this.starsHtml ? this.starsHtml(G.starsOf(sp)) : ''}${G.arenaOpen() ? ` Niv. ${G.levelOf(sp)}` : ''} · ${sp.enclosureId !== null ? '🏝️ Enclos' : '📦 Réserve'}</small></div></div>
       <h3 class="it-h">Objet porté</h3>${curHtml}
       <h3 class="it-h">Dans ton inventaire</h3>
       ${keys.length ? `<div class="it-list">${keys.map(line).join('')}</div>` : '<p class="mk-note" style="text-align:center;">Rien de libre. Passe au 🛖 Marché, onglet 🎒 Objets.</p>'}
