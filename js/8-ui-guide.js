@@ -127,9 +127,11 @@ const Guide = {
   update() {
     // Pendant un combat d'Arène/de boss et son bilan (victoire, récompenses), Tiki attend : on ne couvre pas l'animation
     const inFight = UI.activeTab === 'arena' && UI._ar && UI._ar.view !== 'prep';
-    if (!this.active() || UI._modalOpen || inFight) { this.hide(); return; }
+    if (!this.active() || UI._modalOpen || (inFight && !UI._ar.guided)) { this.hide(); return; }
     const st = this.current();
-    if (!st) { this.hide(); return; }
+    if (!st || (inFight && !st.fight)) { this.hide(); return; }
+    // Bulles du 1er combat : on attend la fin des animations (écran VS, tour, victoire), puis on revient
+    if (st.fight && (UI._ar.busy || document.querySelector('.as-intro, .as-banner'))) { this.hide(); clearTimeout(this._wait); this._wait = setTimeout(() => this.update(), 600); return; }
     const l = this.layer();
     l.style.display = '';
     document.documentElement.classList.add('guide-on');
@@ -165,7 +167,7 @@ const Guide = {
       else if (this._arrived === st.id) { this._arrived = ''; this.finish(st); this._stepKey = ''; this.update(); return; }
     }
     const text = route ? st.go : aim.text;
-    const showOk = !route && st.ok;
+    const showOk = !route && (st.ok || aim.ok) && !aim.wait;
     const soft = this.soft(st), key = `s:${st.id}|${text}|${showOk}|${soft}`;
     l.className = soft ? 'guide-layer soft' : 'guide-layer';
     state.guide.shown[st.id] = true;

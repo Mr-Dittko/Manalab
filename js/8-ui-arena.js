@@ -43,7 +43,7 @@ Object.assign(UI, {
     const me = f.team[f.front];
     if (f.foePending) return void this.maybeTip('foeSpecial', true);
     if (me && GameEngine.arenaSpecialInfo(f, me).ok) return void this.maybeTip('special', true);
-    if (f.turns === 0) return void this.maybeTip('fightStats');
+    if (f.turns === 0) return void (this._ar.guided && Guide.active() || this.maybeTip('fightStats'));   // 1er combat guidé : les bulles de Tiki expliquent déjà les stats
     if (me && ((me.techs || []).length && f.turns >= 3 || [...f.team, ...f.foes].some(u => (u.fx || []).some(x => ARENA_DATA.TECH[x.id])))) this.maybeTip('techs');
   },
 
@@ -302,8 +302,10 @@ Object.assign(UI, {
         break;
       }
       case 'start': {
+        const first = state.arena.fights < 1;   // le compteur monte dès l'entrée
         const f = GameEngine.arenaStart(ar.team, ar.biome, ar.diff, ar.foes, ar.plan && ar.plan.ok ? ar.plan.bonus : 0);
         if (!f) { this.showToast('Pas assez d’Éclats pour entrer dans l’Arène.', 'danger'); return; }
+        ar.guided = !ar.boss && first;   // 1er combat : Tiki commente (js/2-guide.js)
         ar.fight = f; ar.events = []; ar.techOpen = false; ar.view = 'fight'; ar.calc = ar.biome === 'lagoon';
         this.renderArena(); this.arenaIntro(); // écran « VS » (8-ui-arena-show.js)
         return;

@@ -6,12 +6,25 @@
      - 'dialog' : fenêtre plein écran avec Tiki (moments forts uniquement)
      - 'spot'   : l'écran s'assombrit, seul l'élément à toucher reste éclairé (mode discret `soft` : simple contour qui pulse, sans assombrir)
      - 'note'   : simple message (toast), sans écran ni clic
+     `bubble: true` / `fight: true` = étape finie par le bouton OK de la bulle (aim.ok) ; `fight` : reste affichée pendant le 1er combat d'Arène.
      `ahead: true` = étape comptée quand le joueur la devance ; au bout de CONFIG.GUIDE.AHEAD_FOR_SOFT, le guide passe en mode discret.
    Chaque étape : { id, kind, skipIf(s), ... }
      dialog : title, text (texte ou fonction(s)), button, chapter (étiquette facultative « Chapitre N · Lieu »)
      spot   : aim(s) -> { tab, sel, text }, go (texte pendant le trajet), done(s) | ok:true
    Textes courts (25 mots max), pour des élèves de 4e / 3e.
    ========================================================================== */
+// --- Tutoriel d'Arène (après « Types ») : visite guidée Terrain → Équipe → Plan → Combattre, puis le 1er combat. L'état d'écran vient de UI._ar (éphémère) ---
+const AR_PREP = s => !!UI._ar && UI._ar.view === 'prep' && !UI._ar.boss && s.unlocked.arena;   // étapes de préparation : seulement sur l'accueil/sous-pages d'Arène
+const AR_FIGHT = view => () => !!UI._ar && !!UI._ar.guided && !UI._ar.boss && UI._ar.view === view;   // étapes de combat : seulement au 1er combat (UI._ar.guided)
+const AR_HOME = () => setTimeout(() => { if (UI._ar) { UI._ar.page = 'hub'; UI.markDirty(['arena']); } }, 0);   // retour à l'accueil de l'Arène après une sous-page
+// Sur l'accueil : montre l'élément à toucher (sel) (wait = pas de bouton OK) ; sur sa page : `onPage` ; ailleurs : le bouton de retour
+const AR_VISIT = (sel, page, hubText, onPage) => () => {
+  const p = (UI._ar && UI._ar.page) || 'hub';
+  return p === 'hub' ? { tab: 'arena', sel, text: hubText, wait: true }
+    : p === page ? Object.assign({ tab: 'arena' }, onPage)
+    : { tab: 'arena', sel: '.ah-back', text: 'Retourne à l’accueil de l’Arène.', wait: true };
+};
+
 const GUIDE_INCUBATING = s => s.incubators.some(i => i.unlocked && i.egg);
 const GUIDE_HATCHED = s => s.stats.eggsHatched >= 1;
 
@@ -149,6 +162,49 @@ const GUIDE_STEPS = [
     aim: () => ({ tab: 'arena', sel: '.arena-types-btn',
       text: 'Touche « 🧠 Types » : Flore, Marin et Faune se battent en triangle. Bien choisir, c’est +25 % de dégâts !' }),
     done: s => !!s.seenTips.arenaTypes },
+
+  // Visite guidée de l'Arène : on touche chaque lieu (Terrain, Équipe, Plan), puis Combattre. Les anciens joueurs (déjà un combat) la passent.
+  { id: 'c3_ar_terrain', kind: 'spot', bubble: true, when: AR_PREP, skipIf: s => s.arena && s.arena.fights >= 1,
+    go: 'Dans l’Arène, touche Terrain.',
+    aim: AR_VISIT('.ah-spot.terrain', 'terrain', 'Touche 🗺️ Terrain : tu y choisis le lieu et la difficulté du combat.',
+      { sel: '.arena-diffs', ok: true, text: 'Plus c’est dur, plus il y a d’ennemis et d’✦ à gagner. Les paliers s’ouvrent en gagnant. Reste en Facile pour débuter !' }) },
+
+  { id: 'c3_ar_foes', kind: 'spot', bubble: true, when: AR_PREP, skipIf: s => s.arena && s.arena.fights >= 1,
+    go: 'Dans l’Arène, touche Terrain.',
+    aim: AR_VISIT('.ah-spot.terrain', 'terrain', 'Touche 🗺️ Terrain pour voir tes adversaires.',
+      { sel: '.arena-foes', ok: true, text: 'Tes adversaires : type, niveau, ⚔️ puissance, ⚡ vitesse. Plus ces chiffres sont grands, plus ils sont forts.' }),
+    onDone: AR_HOME },
+
+  { id: 'c3_ar_team', kind: 'spot', bubble: true, when: AR_PREP, skipIf: s => s.arena && s.arena.fights >= 1,
+    go: 'Dans l’Arène, touche Équipe.',
+    aim: AR_VISIT('.ah-spot.team', 'team', 'Touche 🛡️ Équipe : ce sont les créatures qui vont se battre.',
+      { sel: '.arena-slots', ok: true, text: 'Ton équipe est déjà prête : tes plus fortes. Le n°1 attaque en premier, ◀ ▶ change l’ordre. ⭐ Conseillée la refait pour toi.' }),
+    onDone: AR_HOME },
+
+  { id: 'c3_ar_plan', kind: 'spot', when: AR_PREP, skipIf: s => s.arena && s.arena.fights >= 1,
+    go: 'Dans l’Arène, touche Plan.',
+    aim: AR_VISIT('.ah-spot.plan', 'plan', 'Touche 🧮 Plan : un petit calcul qui rend tes créatures plus fortes.',
+      { sel: '.ac-go', wait: true, text: 'Réussis ce calcul : bonus de dégâts pendant tout le combat. Touche « Calculer » !' }),
+    done: () => !!(UI._ar && UI._ar.plan), onDone: AR_HOME },
+
+  { id: 'c3_ar_go', kind: 'spot', bubble: true, when: AR_PREP, skipIf: s => s.arena && s.arena.fights >= 1,
+    go: 'Retourne à l’accueil de l’Arène.',
+    aim: AR_VISIT('.ah-go', 'hub', 'Tout est prêt ! Touche ⚔️ Combattre : entrer coûte des ✦, la victoire en rapporte plus.', {}) },
+
+  // Le 1er combat : quelques bulles au bon moment (fight: true = Tiki reste affiché pendant le combat, une fois l'animation finie)
+  { id: 'c3_ar_f1', kind: 'spot', fight: true, when: AR_FIGHT('fight'),
+    aim: () => ({ tab: 'arena', sel: '.arena-scene', ok: true, text: 'Combat au tour par tour : ta créature (en bas) contre l’ennemi (en haut). Chacun a des PV ; à 0, c’est K.O. !' }) },
+  { id: 'c3_ar_f2', kind: 'spot', fight: true, when: AR_FIGHT('fight'),
+    aim: () => ({ tab: 'arena', sel: '.arena-atks', ok: true, text: 'Chaque attaque affiche sa chance de toucher (%) et ses dégâts. « 80 % · 20 dégâts » = 16 en moyenne par coup : c’est le 🔍 Calcul. Choisis !' }) },
+  { id: 'c3_ar_f3', kind: 'spot', fight: true, when: () => AR_FIGHT('fight')() && UI._ar.fight && UI._ar.fight.turns >= 1,
+    aim: () => ({ tab: 'arena', sel: '.arena-log', ok: true, text: 'Raté ? C’est le hasard : une attaque à 70 % rate 3 fois sur 10. Sur beaucoup de coups, on se rapproche de la probabilité.' }) },
+  { id: 'c3_ar_f4', kind: 'spot', fight: true, when: () => AR_FIGHT('fight')() && UI._ar.fight && UI._ar.fight.turns >= 1 && !!document.querySelector('.arena-special, .arena-special-gauge'),
+    aim: () => ({ tab: 'arena', sel: '.arena-special, .arena-special-gauge', ok: true, text: 'La jauge ✨ se charge quand tu frappes ou encaisses. Pleine : une question de maths, bonne réponse = pleine puissance.' }) },
+  { id: 'c3_ar_f5', kind: 'spot', fight: true, when: () => AR_FIGHT('fight')() && UI._ar.fight && UI._ar.fight.turns >= 1 && !!document.querySelector('.arena-benchrow'),
+    aim: () => ({ tab: 'arena', sel: '.arena-benchrow', ok: true, text: 'Ton banc : changer de créature prend ton tour. Pratique face à un désavantage de type !' }) },
+  { id: 'c3_ar_end', kind: 'spot', fight: true, when: AR_FIGHT('result'),
+    aim: () => ({ tab: 'arena', sel: '.arena-stats', ok: true, text: 'Le Bilan de maths compare tes touches à la probabilité attendue. Entraîne aussi tes créatures 🏋️ pour qu’elles montent de niveau !' }),
+    onDone: s => { s.seenTips.fightStats = true; } },
 
   // ---------- Quand la fatigue se fait sentir : la Cuisine de Tiki ----------
   { id: 'c3_kitchen', kind: 'spot',

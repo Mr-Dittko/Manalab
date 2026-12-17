@@ -369,7 +369,7 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
 {
   const ids = T.GUIDE_STEPS.map(g => g.id);
   check('Guide : étapes uniques et valides', new Set(ids).size === ids.length && T.GUIDE_STEPS.every(g => (g.kind === 'dialog' || g.kind === 'spot' || g.kind === 'note') && (!g.skipIf || typeof g.skipIf === 'function')));
-  check('Guide : étape spot = aim + (done ou ok)', T.GUIDE_STEPS.filter(g => g.kind === 'spot').every(g => typeof g.aim === 'function' && (g.ok || typeof g.done === 'function')));
+  check('Guide : étape spot = aim + (done ou ok)', T.GUIDE_STEPS.filter(g => g.kind === 'spot').every(g => typeof g.aim === 'function' && (g.ok || g.bubble || g.fight || typeof g.done === 'function')));
   const st = T.state();
   Object.assign(st, T.createDefaultState());
   check('Guide : nouvelle partie = bienvenue', T.Guide.current().id === 'c1_welcome');
@@ -2464,6 +2464,14 @@ check('Atelier : « Avant l\'Arène » = chapitre 1 bouclé, Arène fermée à 1
     const before = !s.unlocked.arena && !G.arenaOpen() && !!s.guide.done.c1_end && !!s.guide.done.c1_help && !s.guide.done.c3_arena && s.unlocked.producer;
     s.stats.eggsHatched++; const newly = G.checkUnlocks();
     return before && newly.includes('arena') && s.unlocked.arena && !s.unlocked.guardian && L.PRESETS.every(p => p.group); } finally { T.__swap(prev); } })());
+
+// --- Tutoriel d'Arène : visite guidée + 1er combat ---
+check('Guide Arène : Terrain → Adversaires → Équipe → Plan → Combattre → 6 bulles de combat, entre « Types » et la Cuisine ; anciens joueurs (1 combat) : préparation passée', (() => {
+  const ids = T.GUIDE_STEPS.map(g => g.id), i0 = ids.indexOf('c3_arena_types'), want = ['c3_ar_terrain', 'c3_ar_foes', 'c3_ar_team', 'c3_ar_plan', 'c3_ar_go', 'c3_ar_f1', 'c3_ar_f2', 'c3_ar_f3', 'c3_ar_f4', 'c3_ar_f5', 'c3_ar_end'];
+  const inOrder = want.every((id, k) => ids[i0 + 1 + k] === id) && ids.indexOf('c3_kitchen') > ids.indexOf('c3_ar_end');
+  const st = id => T.GUIDE_STEPS.find(g => g.id === id), vet = { arena: { fights: 1 } }, fresh = { arena: { fights: 0 } };
+  const aims = want.every(id => typeof st(id).aim === 'function') && ['c3_ar_f1', 'c3_ar_f2', 'c3_ar_f3', 'c3_ar_f4', 'c3_ar_f5', 'c3_ar_end'].every(id => st(id).fight);
+  return inOrder && aims && ['c3_ar_terrain', 'c3_ar_foes', 'c3_ar_team', 'c3_ar_plan', 'c3_ar_go'].every(id => st(id).skipIf(vet) && !st(id).skipIf(fresh)); })());
 
 // --- Expéditions ---
 {
