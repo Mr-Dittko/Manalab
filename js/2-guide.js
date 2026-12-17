@@ -244,6 +244,28 @@ const GUIDE_STEPS = [
       ? { tab: 'biome', sel: '.boss-card', text: 'Voici le Léviathan. Le défi se mérite : la liste te dit ce qu’il te manque. Chaque boss vaincu donne un germe !' }
       : { tab: 'biome', sel: '.vil-house[data-house="tohora"]', text: 'Voici la fosse de Tohorā, le Léviathan du Lagon. Touche-la : le défi se mérite, la liste te dit ce qu’il te manque. Chaque boss vaincu donne un germe !' } },
 
+  // Boss du Lagon prêt : 3 astuces pour le battre (entraînement, techniques, spéciale), une seule visite de la page Équipe de l'Arène
+  { id: 'c4_prep', kind: 'dialog', when: s => s.unlocked.arena && !s.bosses.lagoon && GameEngine.canChallengeBoss('lagoon'), skipIf: s => s.bosses.lagoon,
+    title: 'Tohorā t’attend !',
+    text: 'Tes conditions sont remplies. Avant de le défier, renforce tes créatures : je te montre 3 astuces pour le battre.',
+    button: 'Je t’écoute' },
+
+  { id: 'c4_prep_train', kind: 'spot', bubble: true, when: AR_PREP, skipIf: s => s.bosses.lagoon,
+    go: 'Va dans l’Arène : 3 astuces contre le boss.',
+    aim: AR_VISIT('.ah-spot.team', 'team', 'Touche 🛡️ Équipe : l’entraînement s’y trouve.',
+      { sel: '[data-do="train"]', ok: true, text: '🏋️ Entraîner : une question de maths = de l’XP pour une créature (10 fois par jour). Plus de niveaux, plus de force !' }) },
+
+  { id: 'c4_prep_tech', kind: 'spot', bubble: true, when: AR_PREP, skipIf: s => s.bosses.lagoon,
+    go: 'Va dans l’Arène : 3 astuces contre le boss.',
+    aim: AR_VISIT('.ah-spot.team', 'team', 'Touche 🛡️ Équipe pour la suite.',
+      { sel: '.arena-slots', ok: true, text: '✨ Techniques : elles remplacent ton attaque, avec un % de réussite et un statut (brûlure, poison, saignement…). Chaque niveau en débloque.' }) },
+
+  { id: 'c4_prep_special', kind: 'spot', bubble: true, when: AR_PREP, skipIf: s => s.bosses.lagoon,
+    go: 'Va dans l’Arène : 3 astuces contre le boss.',
+    aim: AR_VISIT('.ah-spot.team', 'team', 'Touche 🛡️ Équipe pour la suite.',
+      { sel: '.arena-slots', ok: true, text: '🌟 Spéciale : dès le niveau 5, une fois par combat. La jauge se charge en combat, puis une question de maths : juste = effet complet.' }),
+    onDone: AR_HOME },
+
   // ---------- Chapitres 5 à 7 : Forêt, Plaine, Volcan ----------
   { id: 'c5_meteor', kind: 'dialog', chapter: 'Chapitre 2 · La Forêt des Murmures', when: s => s.bosses && s.bosses.lagoon,
     title: 'Une nouvelle destination !',
