@@ -24,11 +24,13 @@ Object.assign(UI, {
 
   _labPanel() {
     const inLab = Storage.slot() === 'test', cur = this._labPreset();
+    const groups = []; for (const p of TestLab.PRESETS) { let g = groups.find(x => x.name === p.group); if (!g) groups.push(g = { name: p.group, items: [] }); g.items.push(p); }   // thèmes repliables (écran court sur téléphone)
+    const openGroup = cur ? cur.group : (groups[1] || groups[0]).name;
     this.openModal(`
       <div class="lab">
         <h2 style="text-align:center;margin-bottom:6px;">🧪 Atelier de test</h2>
         <p class="lab-lead">${inLab ? `Tu joues dans l’<strong>emplacement de test</strong>${cur ? ` (point de reprise : ${cur.icon} ${cur.label})` : ''}.` : 'Joue un point de reprise comme un nouveau compte, <strong>sans toucher à ta vraie partie</strong>, qui reste intacte dans son propre emplacement.'}</p>
-        <div class="lab-list">${TestLab.PRESETS.map(p => `<button type="button" class="lab-card${cur && cur.id === p.id ? ' on' : ''}" data-lab="${p.id}"><b>${p.icon} ${p.label}</b><small>${p.desc}</small></button>`).join('')}</div>
+        <div class="lab-list">${groups.map(g => `<details class="lab-group"${g.name === openGroup ? ' open' : ''}><summary>${g.name}<small>${g.items.length}</small></summary><div class="lab-list">${g.items.map(p => `<button type="button" class="lab-card${cur && cur.id === p.id ? ' on' : ''}" data-lab="${p.id}"><b>${p.icon} ${p.label}</b><small>${p.desc}</small></button>`).join('')}</div></details>`).join('')}</div>
         ${inLab ? '<button type="button" class="btn btn-lg btn-gold" id="lab-leave" style="width:100%;margin-top:10px;">↩ Revenir à ma partie</button>' : ''}
         <button type="button" class="btn btn-ghost" id="lab-close" style="width:100%;margin-top:8px;">Fermer</button>
       </div>`);

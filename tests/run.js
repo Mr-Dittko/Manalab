@@ -2457,6 +2457,14 @@ check('Flash-quiz : une question déjà revue ne revient pas avant le délai (si
   st.questionHistory[0].lastSeen = Date.now() - (T.CONFIG.REVIEW_GAP_SEC + 5) * 1000;
   let later = 0; for (let i = 0; i < 80; i++) { st.recentQ = []; if (EG.flashcard(st.questionHistory).key === q.key) later++; }
   return again === 0 && later > 0; })());
+// --- Atelier : « Avant l'Arène » (chapitre 1 bouclé, 1 éclosion avant l'ouverture) et thèmes ---
+check('Atelier : « Avant l\'Arène » = chapitre 1 bouclé, Arène fermée à 1 éclosion près, guide sur l\'ouverture ; tous les points de reprise ont un thème', (() => {
+  const L = T.TestLab, G = T.GameEngine, prev = T.state(), s = L.build('arena_eve'); T.__swap(s);
+  try {
+    const before = !s.unlocked.arena && !G.arenaOpen() && !!s.guide.done.c1_end && !!s.guide.done.c1_help && !s.guide.done.c3_arena && s.unlocked.producer;
+    s.stats.eggsHatched++; const newly = G.checkUnlocks();
+    return before && newly.includes('arena') && s.unlocked.arena && !s.unlocked.guardian && L.PRESETS.every(p => p.group); } finally { T.__swap(prev); } })());
+
 // --- Expéditions ---
 {
   const G = T.GameEngine, E = T.CONFIG.EXPEDITION;
