@@ -29,11 +29,13 @@ Object.assign(GameEngine, {
   },
 
   // --- Entraînement : une bonne réponse donne de l'XP à la créature choisie (limité par jour) ---
+  // L'entraînement s'ouvre avec l'Arène (c'est là que l'XP et les niveaux sont expliqués) ; mode enseignant : toujours
+  trainingOpen() { return !!state.teacherMode || !!state.unlocked.arena; },
   trainingLeft() { const t = state.training, P = CONFIG.LEVELS.TRAIN.PER_DAY; return t.day === this.bankDayNum() ? Math.max(0, P - t.used) : P; },
   // Appelé après une BONNE réponse. Renvoie { ok, gained, from, to } ou { ok: false }
   trainSpecimen(uid, diff) {
     const sp = state.specimens[uid], X = CONFIG.LEVELS.TRAIN.XP[diff];
-    if (!sp || !X || this.trainingLeft() <= 0) return { ok: false };
+    if (!sp || !X || !this.trainingOpen() || this.trainingLeft() <= 0) return { ok: false };
     const t = state.training, today = this.bankDayNum();
     if (t.day !== today) { t.day = today; t.used = 0; }
     t.used++;

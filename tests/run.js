@@ -2075,7 +2075,7 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     f = mk({ charge: 3, level: 4 }); ok = ok && G.arenaSpecialInfo(f, f.team[0]).why === 'niv. 5';
     G._arenaRng = old; return ok; })());
   check('Entraînement : XP selon la difficulté, limité par jour, ancienne sauvegarde sans bloc training valide', (() => {
-    Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.specimens.t1 = { uid: 't1', speciesId: 'tupa_corail', chromatic: false, enclosureId: null };
+    Object.assign(T.state(), T.createDefaultState()); const st = T.state(); st.unlocked.arena = true; st.specimens.t1 = { uid: 't1', speciesId: 'tupa_corail', chromatic: false, enclosureId: null };
     const L2 = T.CONFIG.LEVELS.TRAIN; let ok = G.trainingLeft() === L2.PER_DAY;
     const r = G.trainSpecimen('t1', 'hard'); ok = ok && r.ok && r.gained === L2.XP.hard && st.specimens.t1.xp === L2.XP.hard && G.trainingLeft() === L2.PER_DAY - 1;
     for (let i = 0; i < L2.PER_DAY + 3; i++) G.trainSpecimen('t1', 'easy');
@@ -2434,6 +2434,20 @@ check('Vigies : fermées tant que le boss du biome n’est pas apaisé (ouvertes
   st.bosses.lagoon = true; const one = T.GameEngine.vigieOpen('lagoon') && !T.GameEngine.vigieOpen('forest');
   st.bosses.lagoon = false; st.teacherMode = true; const teach = T.GameEngine.vigieOpen('plain');
   Object.assign(st.bosses, save.b); st.teacherMode = save.t; return closed && one && teach;
+})());
+check('Entraînement : fermé tant que l’Arène ne l’est pas (aucune XP donnée), ouvert en mode enseignant', (() => {
+  const st = T.state(), sv = { a: st.unlocked.arena, t: st.teacherMode }, uid = Object.keys(st.specimens)[0];
+  st.teacherMode = false; st.unlocked.arena = false;
+  const closed = !T.GameEngine.trainingOpen() && (!uid || T.GameEngine.trainSpecimen(uid, 'easy').ok === false);
+  st.unlocked.arena = true; const open = T.GameEngine.trainingOpen();
+  st.unlocked.arena = false; st.teacherMode = true; const teach = T.GameEngine.trainingOpen();
+  st.unlocked.arena = sv.a; st.teacherMode = sv.t; return closed && open && teach;
+})());
+check('Objets : équipement fermé tant que le Marché et le 1er boss ne sont pas atteints', (() => {
+  const st = T.state(), sv = { m: st.unlocked.market, b: st.bosses.lagoon, t: st.teacherMode };
+  st.teacherMode = false; st.unlocked.market = false; st.bosses.lagoon = false;
+  const closed = !T.GameEngine.itemsOpen(); st.unlocked.market = true; st.bosses.lagoon = true; const open = T.GameEngine.itemsOpen();
+  st.unlocked.market = sv.m; st.bosses.lagoon = sv.b; st.teacherMode = sv.t; return closed && open;
 })());
 // --- Expéditions ---
 {

@@ -129,6 +129,7 @@ Object.assign(UI, {
   _trf: { hideMax: true, type: 'all', sort: 'next' },
 
   openTraining() {
+    if (!GameEngine.trainingOpen()) return;
     const left = GameEngine.trainingLeft(), F = this._trf, I = ARENA_DATA.TYPE_ICON;
     const all = GameEngine.arenaRoster().map(r => { const sp = state.specimens[r.uid], li = GameEngine.levelInfo(sp); return { r, li, frac: li.need ? li.into / li.need : 1, blocked: li.maxed || (li.atCap && !li.banked) || li.banked }; });
     const visible = all.filter(x => (F.type === 'all' || x.r.type === F.type) && !(F.hideMax && x.blocked));
@@ -156,6 +157,7 @@ Object.assign(UI, {
   },
 
   openTrainChoice(uid) {
+    if (!GameEngine.trainingOpen()) return;
     const sp = state.specimens[uid]; if (!sp) return;
     const def = SPECIES[sp.speciesId], li = GameEngine.levelInfo(sp), X = CONFIG.LEVELS.TRAIN.XP;
     const rows = [['easy', 'Facile', '🟢'], ['medium', 'Moyen', '🔵'], ['hard', 'Difficile', '🟣']].map(([k, label, ic]) =>

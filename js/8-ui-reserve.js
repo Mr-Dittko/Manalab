@@ -121,7 +121,7 @@ Object.assign(UI, {
     return `<div class="res-level"><strong>Niv. ${li.level} / ${li.cap}</strong>${li.banked ? ' <small>XP en réserve : gagne une ★ pour monter</small>' : li.maxed ? ' <small>niveau max</small>' : ` <small>${li.into} / ${li.need} XP</small>`}
       <span class="progress-track tr-bar"><span class="progress-fill" style="width:${li.atCap && !li.banked ? 100 : pct}%"></span></span>
       <small class="res-special">✨ ${sd.icon} <b>${sd.name}</b>${lock} : ${ARENA_DATA.specialText(def.type, def.rarity)}</small>
-      <button type="button" class="btn btn-sm btn-ghost" id="res-train">🏋️ Entraîner</button></div>`;
+      ${GameEngine.trainingOpen() ? '<button type="button" class="btn btn-sm btn-ghost" id="res-train">🏋️ Entraîner</button>' : '<small class="res-special">🔒 L’entraînement se débloque avec l’Arène.</small>'}</div>`;
   },
 
   // Emplacement libre d'un enclos : choisir qui y mettre (meilleurs d'abord, espèces regroupées)

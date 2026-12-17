@@ -291,7 +291,7 @@ Object.assign(UI, {
 
   // Une créature : objet porté + objets libres
   openItemEquip(uid) {
-    const G = GameEngine, sp = state.specimens[uid]; if (!sp) return;
+    const G = GameEngine, sp = state.specimens[uid]; if (!sp || (!G.itemsOpen() && !G.itemOf(uid))) return;   // objets : après le 1er boss et l'ouverture du Marché
     const def = SPECIES[sp.speciesId], cur = G.itemOf(uid), keys = [];
     CONFIG.ITEMS.ORDER.forEach(k => [1, 2, 3, 4].forEach(l => { const key = G.itemKey(k, l); if (G.itemFree(key) > 0) keys.push(key); }));
     const nm = it => `${MARKET_DATA.OBJECTS[it.kind].icon} ${MARKET_DATA.OBJECTS[it.kind].name} ${MARKET_DATA.TIERS[it.lvl]}`;
