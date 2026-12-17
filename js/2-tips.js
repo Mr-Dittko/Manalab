@@ -45,7 +45,7 @@ const TIPS = {
   },
   streak: {
     title: '🔥 Série de bonnes réponses',
-    text: 'Chaque bonne réponse d’affilée ajoute 5 % de chance d’avoir une créature Chromatique (production ×3). Tous les 3 succès, tu gagnes une dose de Mana bonus. Une erreur remet la série à 0.'
+    text: 'Chaque bonne réponse d’affilée ajoute 1 % de chance d’avoir une créature Chromatique (25 % au maximum) (production ×3). Tous les 3 succès, tu gagnes une dose de Mana bonus. Une erreur remet la série à 0.'
   },
   overcharge: {
     title: '⚡ Surcharge : Stop ou Encore',

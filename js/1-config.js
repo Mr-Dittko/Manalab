@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 290, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 291, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -24,8 +24,8 @@ const CONFIG = {
 
   // Chance Chromatique & Jauge de Chance Garantie (Pity)
   CHROMATIC_CHANCE: 0.01,        // 1% de base
-  STREAK_CHROMATIC_BONUS: 0.05,  // +5% par niveau de Série/Combo
-  MAX_CHROMATIC_CHANCE: 0.75,    // Plafond à 75% pour garder le frisson
+  STREAK_CHROMATIC_BONUS: 0.01,  // +1% par niveau de Série/Combo (avant : +5 %, trop de Chromatiques dès le début)
+  MAX_CHROMATIC_CHANCE: 0.25,    // Plafond à 25 % (avant : 75 %)
   PRODUCTION_MULT: 0.25,         // échelle globale de la production des créatures (équilibrage)
   PRODUCTION_EXP: 0.5,           // production = √prod × PRODUCTION_MULT : courbe compressée (un légendaire ne produit plus 16× un commun mais ≈ 4×)
   CHROMATIC_PROD_MULT: 3,        // Une créature Chromatique produit x3
