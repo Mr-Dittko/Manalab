@@ -23,13 +23,15 @@ Object.assign(UI, {
 
   villageHtml() {
     const info = this.villageInfo(), A = VillageArt, hour = new Date().getHours();
+    this._vilPrev = this._vilPrev || {};   // maisons qui étaient fermées au dernier affichage : elles se révèlent quand elles s'ouvrent
     const houses = Object.keys(A.HOUSES).map(id => {
-      const h = A.HOUSES[id], i = info[id];
-      return `<button class="vil-house ${i.locked ? 'locked' : ''} ${i.lit ? 'pulse' : ''}" data-action="market" data-do="vil" data-id="${id}" data-house="${id}"
+      const h = A.HOUSES[id], i = info[id], reveal = this._vilPrev[id] === true && !i.locked;
+      this._vilPrev[id] = !!i.locked;
+      return `<button class="vil-house ${i.locked ? 'locked' : ''} ${reveal ? 'reveal' : ''} ${i.lit ? 'pulse' : ''}" data-action="market" data-do="vil" data-id="${id}" data-house="${id}"
           aria-label="${h.label}${i.locked ? ' (fermé)' : ''}" style="left:${h.left}%;top:${h.top}%;width:${h.w}%;">
         ${A.house(id, i)}
         ${i.badge > 0 ? `<span class="map-badge vil-badge">${i.badge}</span>` : ''}${i.away ? '<span class="vil-away" aria-hidden="true">🥾</span>' : ''}
-        <span class="vil-label">${h.icon} ${h.label}${i.locked ? ' 🔒' : ''}${i.sub ? `<small>${i.sub}</small>` : ''}</span>
+        <span class="vil-label">${h.icon} ${h.label}${i.sub ? `<small>${i.sub}</small>` : ''}</span>
       </button>`;
     }).join('');
     return `<div class="vil-full"><div class="vil-scene vil-${A.period(hour)}">${A.scene(A.period(hour))}${houses}${this.villageLifeHtml(A.period(hour))}</div></div>`;
