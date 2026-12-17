@@ -2473,6 +2473,14 @@ check('Guide Arène : Terrain → Adversaires → Équipe → Plan → Combattre
   const aims = want.every(id => typeof st(id).aim === 'function') && ['c3_ar_f1', 'c3_ar_f2', 'c3_ar_f3', 'c3_ar_f4', 'c3_ar_f5', 'c3_ar_end'].every(id => st(id).fight);
   return inOrder && aims && ['c3_ar_terrain', 'c3_ar_foes', 'c3_ar_team', 'c3_ar_plan', 'c3_ar_go'].every(id => st(id).skipIf(vet) && !st(id).skipIf(fresh)); })());
 
+// --- Compagnons : plafond de niveau selon le stade ; boss du Lagon à 50 bonnes réponses ---
+check('Niveaux : le plafond d\'un compagnon suit son stade (5 / 8 / 10), les autres créatures suivent leurs étoiles ; boss du Lagon : 50 bonnes réponses dont ≥ 30 réelles', (() => {
+  const G = T.GameEngine, mk = id => ({ speciesId: id, stars: 1, xp: G.levelXpTotal(10) });
+  const lv = id => G.levelOf(mk(id));
+  const std = { speciesId: Object.values(T.SPECIES).find(d => !d.companionOnly && d.rarity === 'common').id, stars: 1, xp: G.levelXpTotal(10) };
+  return lv('veri_braise') === 5 && lv('veri_brasier') === 8 && lv('veri_magma') === 10 && G.levelOf(std) === 5
+    && T.CONFIG.LAGOON_BOSS.minWins === 50 && T.CONFIG.LAGOON_BOSS.minWins - T.CONFIG.ARENA.PREP_CAP.lagoon >= 30; })());
+
 // --- Expéditions ---
 {
   const G = T.GameEngine, E = T.CONFIG.EXPEDITION;

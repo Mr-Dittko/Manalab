@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 293, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 294, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -96,7 +96,7 @@ const CONFIG = {
   FIRST_HATCH_RESERVOIR: 30,
   RESERVOIR_WORTH_MIN: 20,       // à partir de là, le Lagon signale « ça vaut le coup de récolter »
   // Boss du Lagon (biome 1) : espèces du Lagon découvertes ET maîtrise sur les dernières réponses
-  LAGOON_BOSS: { species: 7, window: 20, minAccuracy: 0.7, minHard: 3, minWins: 85 },
+  LAGOON_BOSS: { species: 7, window: 20, minAccuracy: 0.7, minHard: 3, minWins: 50 },
 
   // Biomes suivants : coût d'un œuf (puits d'Éclats), maîtrise requise pour le boss
   // (compteurs « depuis l'ouverture du biome »), chance d'un exercice centré sur la compétence du biome
@@ -187,7 +187,7 @@ const CONFIG = {
     REWARD_MANA: { easy: 'raw', medium: 'pure', hard: 'prismatic' },
     // Préparation du boss : une victoire vaut quelques bonnes réponses, plafonnées par biome
     PREP_WINS: { easy: 1, medium: 2, hard: 3 },
-    PREP_CAP: { lagoon: 40, forest: 20, plain: 20 }
+    PREP_CAP: { lagoon: 20, forest: 20, plain: 20 }
   },
 
   // Combat de boss de biome (build 57) : un seul adversaire énorme, deux repères (point faible, attaque spéciale annoncée).

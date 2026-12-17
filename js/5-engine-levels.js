@@ -10,12 +10,14 @@ Object.assign(GameEngine, {
   levelXpTotal(n) { return CONFIG.LEVELS.XP_STEP * (n * (n - 1) / 2); },
   levelFromXp(xp) { let L = 1; while (L < CONFIG.LEVELS.MAX && xp >= this.levelXpTotal(L + 1)) L++; return L; },
   levelCap(stars) { return CONFIG.LEVELS.CAP[Math.min(CONFIG.STARS.MAX, Math.max(1, stars | 0 || 1)) - 1]; },
-  levelOf(sp) { return sp ? Math.min(this.levelCap(this.starsOf(sp)), this.levelFromXp((sp && sp.xp) || 0)) : 1; },
+  // Étoiles qui fixent le plafond de niveau : celles de la créature ; un compagnon (unique, donc sans fusion) est plafonné par son stade d'évolution (1 → ★1, 2 → ★★, 3 → ★★★)
+  capStars(sp) { const d = sp && SPECIES[sp.speciesId]; return Math.max(this.starsOf(sp), d && d.companionOnly ? Math.min(CONFIG.STARS.MAX, d.stage || 1) : 1); },
+  levelOf(sp) { return sp ? Math.min(this.levelCap(this.capStars(sp)), this.levelFromXp((sp && sp.xp) || 0)) : 1; },
   levelMult(level) { return 1 + CONFIG.LEVELS.STAT_PER_LEVEL * (Math.max(1, level | 0) - 1); },
 
   // Infos pour l'affichage : niveau, plafond, XP dans le niveau, XP nécessaire pour le suivant, XP en réserve (au plafond)
   levelInfo(sp) {
-    const xp = (sp && sp.xp) || 0, level = this.levelOf(sp), cap = this.levelCap(this.starsOf(sp));
+    const xp = (sp && sp.xp) || 0, level = this.levelOf(sp), cap = this.levelCap(this.capStars(sp));
     const lvlXp = this.levelFromXp(xp), atCap = level >= cap;
     return { level, cap, xp, atCap, maxed: level >= CONFIG.LEVELS.MAX, into: xp - this.levelXpTotal(level), need: level < CONFIG.LEVELS.MAX ? CONFIG.LEVELS.XP_STEP * level : 0, banked: atCap && lvlXp > level };
   },
