@@ -125,10 +125,10 @@ const TIP_LIBRARY = [
   { icon: '🥚', label: 'Œufs', tips: [['incubator'], ['mana'], ['incubation'], ['pity', s => s.unlocked.producer], ['overcharge', s => s.unlocked.producer]] },
   { icon: '🏝️', label: 'Enclos', tips: [['enclosures', s => s.unlocked.enclosures], ['reservoir', s => s.unlocked.enclosures], ['instability', s => s.unlocked.enclosures]] },
   { icon: '🧬', label: 'Fusion et ManaDex', tips: [['fusion', s => s.unlocked.fusion], ['manadex', s => s.unlocked.manadex]] },
-  { icon: '🏟️', label: 'Arène et combats', tips: [['arena', s => s.unlocked.arena], ['arenaStats', s => s.unlocked.arena], ['fightStats'], ['techs'], ['special'], ['foeSpecial'], ['xp']] },
+  { icon: '🏟️', label: 'Arène et combats', tips: [['arena', s => s.unlocked.arena], ['arenaStats', s => s.unlocked.arena], ['fightStats', s => s.unlocked.arena], ['techs', s => s.unlocked.arena], ['special', s => s.unlocked.arena], ['foeSpecial', s => s.unlocked.arena], ['xp', s => s.unlocked.arena]] },
   { icon: '🍳', label: 'Cuisine', tips: [['kitchen', s => s.unlocked.market]] },
-  { icon: '🧭', label: 'Expéditions', tips: [['expedition', s => s.unlocked.market]] },
-  { icon: '⚒️', label: 'Forge', tips: [['forge', s => s.unlocked.market]] },
+  { icon: '🧭', label: 'Expéditions', tips: [['expedition', s => s.unlocked.market && s.bosses.lagoon]] },
+  { icon: '⚒️', label: 'Forge', tips: [['forge', s => s.unlocked.market && s.bosses.forest]] },
   { icon: '👑', label: 'Boss et zones', tips: [['guardian', s => s.unlocked.guardian], ['bossPlan', s => s.unlocked.guardian], ['biome']] }
 ];
 
