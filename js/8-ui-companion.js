@@ -138,7 +138,7 @@ Object.assign(UI, {
       const q = GameEngine.companionQuest();
       ic = Art.companionEgg(q.egg); title = '💞 Œuf de départ'; sub = q.ready ? 'Prêt à éclore !' : 'À chauffer, nourrir et réveiller';
     } else { ic = '🥚'; title = '💞 Pas encore de compagnon'; sub = 'Choisis ton œuf'; }
-    if (mini) return `<button class="comp-chip comp-mini" data-action="comp-open" aria-label="Compagnon : ${title.replace(/"/g, '')}"><span class="comp-chip-ic">${ic}</span>${badge}</button>`;
+    if (mini) return `<button class="comp-chip comp-mini${sp ? '' : ' comp-wait'}" data-action="comp-open" aria-label="Compagnon : ${title.replace(/"/g, '')}"><span class="comp-chip-ic">${ic}</span>${badge}</button>`;
     return `<button class="comp-chip" data-action="comp-open" aria-label="Ouvrir la fiche du compagnon"><span class="comp-chip-ic">${ic}</span><span class="comp-chip-txt"><strong>${title}</strong><small>${sub}</small></span>${badge}</button>`;
   },
 

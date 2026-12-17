@@ -591,3 +591,10 @@ html[data-arena-page="hub"] .arena-go, html[data-arena-page="terrain"] .arena-go
 .boss-mode .arena-atks.techs { grid-template-columns: 1fr 1fr; }
 .boss-mode .arena-atks.techs .arena-atk .atk-ic { display: block; font-size: 1.3rem; }
 .boss-mode .arena-atks.techs .arena-atk small:not(.atk-exp) { display: block; font-size: 0.7rem; line-height: 1.2; }
+
+/* Compagnon pas encore éclos : pastille plus visible (halo qui pulse) pour ne pas passer à côté */
+.comp-mini.comp-wait { border-width: 2px; border-color: #f9a8d4; box-shadow: 0 0 0 0 rgba(244, 114, 182, 0.7), 0 0 14px rgba(244, 114, 182, 0.55); animation: comp-pulse 1.8s ease-out infinite; }
+.comp-mini.comp-wait .comp-chip-ic { transform: scale(1.15); }
+.comp-mini.comp-wait::after { content: '💞'; position: absolute; left: -5px; bottom: -4px; font-size: 0.8rem; line-height: 1; }
+@keyframes comp-pulse { 0% { box-shadow: 0 0 0 0 rgba(244, 114, 182, 0.7), 0 0 14px rgba(244, 114, 182, 0.55); } 70% { box-shadow: 0 0 0 10px rgba(244, 114, 182, 0), 0 0 14px rgba(244, 114, 182, 0.55); } 100% { box-shadow: 0 0 0 0 rgba(244, 114, 182, 0), 0 0 14px rgba(244, 114, 182, 0.55); } }
+@media (prefers-reduced-motion: reduce) { .comp-mini.comp-wait { animation: none; } }

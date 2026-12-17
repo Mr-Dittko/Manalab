@@ -169,8 +169,15 @@ Object.assign(UI, {
           <div class="moffer-hook">${hook()}</div>
           <div class="moffer-ans">❌ Bonne réponse : <strong>${question.choices[question.answerIndex]}</strong><small>${question.explain}</small></div>
           <button type="button" class="btn btn-lg btn-primary" id="moffer-yes" data-lock>🔍 Montre-moi !</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="moffer-q" aria-expanded="false">👁️ Revoir la question</button>
+          <div class="moffer-q" id="moffer-qbox" hidden><div class="moffer-qtxt">${question.prompt}</div>
+            <ul>${question.choices.map((c, i) => `<li class="${i === question.answerIndex ? 'good' : ''}">${i === question.answerIndex ? '✅ ' : ''}${c}</li>`).join('')}</ul></div>
           <button type="button" class="btn btn-sm btn-ghost" id="moffer-no" data-lock>Passer</button>
         </div>`);
+      document.getElementById('moffer-q').addEventListener('click', e => {   // revoir l'énoncé pour comprendre la correction
+        const box = document.getElementById('moffer-qbox'); box.hidden = !box.hidden;
+        e.currentTarget.setAttribute('aria-expanded', String(!box.hidden)); e.currentTarget.textContent = box.hidden ? '👁️ Revoir la question' : '🙈 Masquer la question';
+      });
       document.getElementById('moffer-yes').addEventListener('click', () => { GameEngine.methodOfferAnswer(id, true); lesson(); });
       document.getElementById('moffer-no').addEventListener('click', () => { GameEngine.methodOfferAnswer(id, false); proceed(); });
       return;
