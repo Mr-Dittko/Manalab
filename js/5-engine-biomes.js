@@ -12,6 +12,8 @@ Object.assign(GameEngine, {
     if (id === 'lagoon' || state.teacherMode) return true;
     return this.biomeUnlocked(id) && !!state.travel.done[id];
   },
+  // Vigie du biome (phare, canopée, moulin) : récompense, ouverte quand le boss du biome est apaisé (mode enseignant : toujours)
+  vigieOpen(id) { return !!state.teacherMode || !!state.bosses[id]; },
   biomeUnlocked(id) { return id === 'lagoon' || (id === 'forest' ? !!state.bosses.lagoon : !!state.bosses.forest); },
 
   // Traversée : lieu dont la route est à tracer (ouvert, pas encore atteint), sinon prochaine destination fermée (Forêt, Plaine, puis Volcan). Aucun DOM.

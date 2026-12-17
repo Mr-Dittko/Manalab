@@ -59,7 +59,7 @@ Object.assign(UI, {
 
   forestHtml() {
     const A = BiomeArt, boss = GameEngine.canChallengeBoss('forest') && !state.bosses.forest, campNew = GameEngine.campOpen() && !GameEngine.campDone();
-    const info = { banian: { pulse: boss, badge: boss ? 1 : 0, sub: boss ? '⚔️ Boss prêt' : state.bosses.forest ? '🌰 Graine' : '' }, nests: {}, camp: { pulse: campNew, badge: campNew ? 1 : 0, sub: campNew ? '📐 Plan du jour' : '' }, ladder: {} };
+    const info = { banian: { pulse: boss, badge: boss ? 1 : 0, sub: boss ? '⚔️ Boss prêt' : state.bosses.forest ? '🌰 Graine' : '' }, nests: {}, camp: { pulse: campNew, badge: campNew ? 1 : 0, sub: campNew ? '📐 Plan du jour' : '' }, ladder: { sub: GameEngine.vigieOpen('forest') ? '' : '🔒 Fermée' } };
     const spots = Object.keys(A.FOREST).map(id => {
       const h = A.FOREST[id], i = info[id];
       return `<button class="vil-house ${i.pulse ? 'pulse' : ''}" data-action="forest" data-do="${id}" data-house="${id}" aria-label="${h.label}" style="left:${h.left}%;top:${h.top}%;width:${h.w}%;">
@@ -80,7 +80,7 @@ Object.assign(UI, {
 
   plainHtml() {
     const A = BiomeArt, boss = GameEngine.canChallengeBoss('plain') && !state.bosses.plain, farmNew = GameEngine.farmOpen() && !GameEngine.farmDone();
-    const info = { torea: { pulse: boss, badge: boss ? 1 : 0, sub: boss ? '⚔️ Boss prêt' : state.bosses.plain ? '🌾 Graine' : '' }, grass: {}, farm: { pulse: farmNew, badge: farmNew ? 1 : 0, sub: farmNew ? '📐 Champ du jour' : '' }, mill: {} };
+    const info = { torea: { pulse: boss, badge: boss ? 1 : 0, sub: boss ? '⚔️ Boss prêt' : state.bosses.plain ? '🌾 Graine' : '' }, grass: {}, farm: { pulse: farmNew, badge: farmNew ? 1 : 0, sub: farmNew ? '📐 Champ du jour' : '' }, mill: { sub: GameEngine.vigieOpen('plain') ? '' : '🔒 Fermé' } };
     const spots = Object.keys(A.PLAIN).map(id => {
       const h = A.PLAIN[id], i = info[id];
       return `<button class="vil-house ${i.pulse ? 'pulse' : ''}" data-action="plain" data-do="${id}" data-house="${id}" aria-label="${h.label}" style="left:${h.left}%;top:${h.top}%;width:${h.w}%;">
@@ -109,6 +109,7 @@ Object.assign(UI, {
     if (d.do === 'dq-pick') return this._dqPick('farm', +d.i);
     if (d.do === 'dq-next') return this._dqNext('farm');
     const view = { torea: 'boss', grass: 'nests', farm: 'farm', mill: 'vigie' }[d.do] || 'scene';
+    if (!this._vigieGuard(view, 'plain')) return;
     if (view === 'farm') { if (!GameEngine.farmOpen()) return; this._farmStart(); }
     this._zv.plain = view;
     this.markDirty(['biome']);
@@ -118,7 +119,7 @@ Object.assign(UI, {
 
   lagoonHtml() {
     const A = BiomeArt, boss = GameEngine.canChallengeBoss('lagoon') && !state.bosses.lagoon, fishNew = !GameEngine.fishDone();
-    const info = { tohora: { pulse: boss, badge: boss ? 1 : 0, sub: boss ? '⚔️ Boss prêt' : state.bosses.lagoon ? '🪸 Germe' : '' }, reef: {}, port: { pulse: fishNew, badge: fishNew ? 1 : 0, sub: fishNew ? '🎣 Pêche du jour' : '' }, light: {} };
+    const info = { tohora: { pulse: boss, badge: boss ? 1 : 0, sub: boss ? '⚔️ Boss prêt' : state.bosses.lagoon ? '🪸 Germe' : '' }, reef: {}, port: { pulse: fishNew, badge: fishNew ? 1 : 0, sub: fishNew ? '🎣 Pêche du jour' : '' }, light: { sub: GameEngine.vigieOpen('lagoon') ? '' : '🔒 Éteint' } };
     const spots = Object.keys(A.LAGOON).map(id => {
       const h = A.LAGOON[id], i = info[id];
       return `<button class="vil-house ${i.pulse ? 'pulse' : ''}" data-action="lagoon" data-do="${id}" data-house="${id}" aria-label="${h.label}" style="left:${h.left}%;top:${h.top}%;width:${h.w}%;">
@@ -143,10 +144,19 @@ Object.assign(UI, {
     else c.innerHTML = this.lagoonHtml();
   },
 
+  // Vigie fermée tant que le boss du biome n'est pas apaisé : message de Tiki, on reste sur la scène
+  _vigieGuard(view, biome) {
+    if (view !== 'vigie' || GameEngine.vigieOpen(biome)) return true;
+    const boss = BIOMES[biome].boss.short, msg = { lagoon: `🗼 Le phare est éteint. Apaise ${boss} pour le rallumer !`, forest: `🪜 La plateforme est fermée. Apaise ${boss} pour y monter !`, plain: `🌬️ Le moulin est à l’arrêt. Apaise ${boss} pour monter sur la butte !` }[biome];
+    this.showToast(msg, 'cyan');
+    return false;
+  },
+
   lagoonAction(d) {
     if (d.do === 'dq-pick') return this._dqPick('fish', +d.i);
     if (d.do === 'dq-next') return this._dqNext('fish');
     const view = { tohora: 'boss', reef: 'nests', port: 'fish', light: 'vigie' }[d.do] || 'scene';
+    if (!this._vigieGuard(view, 'lagoon')) return;
     if (view === 'fish') this._fishStart();
     this._zv.lagoon = view;
     this.markDirty(['biome']);
@@ -164,6 +174,7 @@ Object.assign(UI, {
     if (d.do === 'dq-pick') return this._dqPick('camp', +d.i);
     if (d.do === 'dq-next') return this._dqNext('camp');
     const view = { banian: 'boss', nests: 'nests', camp: 'camp', ladder: 'vigie' }[d.do] || 'scene';
+    if (!this._vigieGuard(view, 'forest')) return;
     if (view === 'camp') this._campStart();
     if (view === 'camp' && !GameEngine.campOpen()) return;
     this._zv.forest = view;

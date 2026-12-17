@@ -2427,6 +2427,14 @@ pending.push((async () => {
     && !G.forgeCraft('shell', 6, { coral: 1, sap: 1 }).ok && st.expedition.mats.sap === 20 && G.forgeCraft('shell', 6, need).ok && G.itemOwned('shell:1') === 6);
   check('Forge : niveau IV conservé par la migration', T.Storage._migrateMarket({ inv: { 'amulet:4': 1, 'amulet:5': 1 } }).inv['amulet:4'] === 1 && !T.Storage._migrateMarket({ inv: { 'amulet:5': 1 } }).inv['amulet:5']);
 }
+check('Vigies : fermées tant que le boss du biome n’est pas apaisé (ouvertes en mode enseignant)', (() => {
+  const st = T.state(), save = { b: { ...st.bosses }, t: st.teacherMode };
+  st.teacherMode = false; st.bosses.lagoon = false; st.bosses.forest = false; st.bosses.plain = false;
+  const closed = !T.GameEngine.vigieOpen('lagoon') && !T.GameEngine.vigieOpen('forest') && !T.GameEngine.vigieOpen('plain');
+  st.bosses.lagoon = true; const one = T.GameEngine.vigieOpen('lagoon') && !T.GameEngine.vigieOpen('forest');
+  st.bosses.lagoon = false; st.teacherMode = true; const teach = T.GameEngine.vigieOpen('plain');
+  Object.assign(st.bosses, save.b); st.teacherMode = save.t; return closed && one && teach;
+})());
 // --- Expéditions ---
 {
   const G = T.GameEngine, E = T.CONFIG.EXPEDITION;
