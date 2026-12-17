@@ -15,6 +15,7 @@ const ExerciseGenerators = {
   _recentList() { return (typeof state !== 'undefined' && state && Array.isArray(state.recentQ)) ? state.recentQ : this._mem; },
   _remember(q) { const r = this._recentList(); r.push(q.key); while (r.length > CONFIG.RECENT_MEMORY) r.shift(); return q; },
   _isRecent(key) { return this._recentList().includes(key); },
+  _cooled(h) { return !h.lastSeen || Date.now() - h.lastSeen > CONFIG.REVIEW_GAP_SEC * 1000; },   // pas revue depuis assez longtemps
   // « Sac » de variantes : toutes les variantes d'une question passent avant qu'une revienne, jamais la même deux fois de suite
   _bags: {}, _lastKind: {},
   nextVariant(scope, kinds) {
@@ -190,7 +191,7 @@ const ExerciseGenerators = {
   // Génère une question ; peut rejouer une question déjà ratée du même niveau (répétition espacée)
   generate(diff, history) {
     if (history && Math.random() < this.REVIEW_CHANCE) {
-      const missed = history.filter(h => h.wrongCount > 0 && h.question && h.question.difficulty === diff && !this._isRecent(h.key));
+      const missed = history.filter(h => h.wrongCount > 0 && h.question && h.question.difficulty === diff && !this._isRecent(h.key) && this._cooled(h));
       if (missed.length > 0) {
         return this._remember({ ...this._pick(missed).question, isReview: true });
       }
@@ -245,7 +246,7 @@ const ExerciseGenerators = {
     const mr = typeof GameEngine !== 'undefined' && GameEngine.methodReviewQuestion ? GameEngine.methodReviewQuestion() : null;   // rappel espacé d'une méthode du Carnet (dosé)
     if (mr) return mr;
     if (history && history.length > 0 && Math.random() < CONFIG.FLASH_REVIEW_CHANCE) {
-      const due = history.filter(h => h.question && h.question.auto && !this._isRecent(h.key))   // seulement des automatismes : jamais une question de réflexion sous chrono
+      const due = history.filter(h => h.question && h.question.auto && !this._isRecent(h.key) && this._cooled(h))   // seulement des automatismes : jamais une question de réflexion sous chrono
         .sort((a, b) => ((b.wrongCount - b.correctCount) - (a.wrongCount - a.correctCount)) || (a.lastSeen - b.lastSeen));
       if (due.length > 0) return this._remember({ ...this._pick(due.slice(0, 4)).question, isReview: true });
     }

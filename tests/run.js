@@ -2449,6 +2449,14 @@ check('Objets : équipement fermé tant que le Marché et le 1er boss ne sont pa
   const closed = !T.GameEngine.itemsOpen(); st.unlocked.market = true; st.bosses.lagoon = true; const open = T.GameEngine.itemsOpen();
   st.unlocked.market = sv.m; st.bosses.lagoon = sv.b; st.teacherMode = sv.t; return closed && open;
 })());
+check('Flash-quiz : une question déjà revue ne revient pas avant le délai (sinon la même à chaque récolte)', (() => {
+  Object.assign(T.state(), T.createDefaultState()); const st = T.state(), EG = T.ExerciseGenerators;
+  const q = { key: 'A:99 + 1 ?', difficulty: 'easy', cat: 'calcul', prompt: '99 + 1 ?', choices: ['100', '101', '99', '98'], answerIndex: 0, explain: '', isReview: false, auto: true };
+  st.questionHistory = [{ key: q.key, question: q, correctCount: 0, wrongCount: 5, lastSeen: Date.now() }]; st.recentQ = [];
+  let again = 0; for (let i = 0; i < 80; i++) { st.recentQ = []; if (EG.flashcard(st.questionHistory).key === q.key) again++; }
+  st.questionHistory[0].lastSeen = Date.now() - (T.CONFIG.REVIEW_GAP_SEC + 5) * 1000;
+  let later = 0; for (let i = 0; i < 80; i++) { st.recentQ = []; if (EG.flashcard(st.questionHistory).key === q.key) later++; }
+  return again === 0 && later > 0; })());
 // --- Expéditions ---
 {
   const G = T.GameEngine, E = T.CONFIG.EXPEDITION;

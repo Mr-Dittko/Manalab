@@ -1477,6 +1477,9 @@ html[data-place="map"] #chip-streak, html[data-place="map"] #chip-dex, html[data
   box-shadow: 0 0 14px rgba(46, 242, 224, 0.55);
 }
 .map-wrap.no-img .map-spot { left: var(--fx); top: var(--fy); }
+/* Un lieu fermé est une classe « locked » sur un <button> : la règle générique button.locked (position relative, opacité, curseur d'attente) le déplaçait et le faisait chevaucher ses voisins (Arène bloquée par le Volcan). On garde la carte telle que dessinée. */
+.map-spot.locked, .map-spot.soon { position: absolute; overflow: visible; opacity: 1; cursor: pointer; }
+.map-spot.locked::after, .map-spot.soon::after, .vil-house.locked::after { display: none; }   /* pas la jauge d'anti-clic sur un lieu fermé */
 /* Repère « touche-moi » : contour blanc fin (effet autocollant) + halo doux qui respire, sans disque */
 .map-ic.img { width: clamp(52px, 17cqw, 64px); height: clamp(52px, 17cqw, 64px); background: none; border: 0; box-shadow: none; }
 .map-ic.img img { position: absolute; left: 50%; top: 46%; width: 132%; height: 132%; transform: translate(-50%, -50%); object-fit: contain; pointer-events: none;
