@@ -3,7 +3,7 @@
 ## Prompt à copier-coller
 
 ```
-Tu reprends le développement de ManaLab, un jeu éducatif (PWA) dans le dépôt GitHub stanleydittko-art/Manalab. Je travaille uniquement depuis un smartphone : réponds en français, de façon concise, avec au plus 5 puces et un « test de 20 secondes » à faire sur téléphone.
+Tu reprends le développement de ManaLab, un jeu éducatif (PWA) dans le dépôt GitHub Mr-Dittko/Manalab. Je travaille uniquement depuis un smartphone : réponds en français, de façon concise, avec au plus 5 puces et un « test de 20 secondes » à faire sur téléphone.
 
 PREMIÈRE ÉTAPE (avant de coder) : lis CLAUDE.md, AGENT.md, docs/brief_claude_code.md et docs/feuille_de_route.md, puis lance `node tests/run.js` et `git log --oneline -10`. Résume-moi en 5 lignes ce que tu as compris et attends mon feu vert avant de modifier quoi que ce soit.
 
