@@ -2482,14 +2482,15 @@ check('Niveaux : le plafond d\'un compagnon suit son stade (5 / 8 / 10), les aut
     && T.CONFIG.LAGOON_BOSS.minWins === 50 && T.CONFIG.LAGOON_BOSS.minWins - T.CONFIG.ARENA.PREP_CAP.lagoon >= 30; })());
 
 check('Guide : « Tohorā t\'attend » (boss du Lagon prêt) = dialogue + 3 astuces (entraînement, techniques, spéciale) avant le Chapitre 2, seulement quand les conditions sont remplies', (() => {
-  const ids = T.GUIDE_STEPS.map(g => g.id), want = ['c4_prep', 'c4_prep_train', 'c4_prep_tech', 'c4_prep_special'], i = ids.indexOf('c4_prep');
+  const ids = T.GUIDE_STEPS.map(g => g.id), want = ['c4_prep', 'c4_tip_train', 'c4_tip_tech', 'c4_tip_special'], i = ids.indexOf('c4_prep');
   const prev = T.state(), ready = T.TestLab.build('lagoon_ready'), notReady = T.TestLab.build('arena_eve'); let a, b;
   T.__swap(ready); try { a = T.GameEngine.canChallengeBoss('lagoon'); } finally { T.__swap(prev); }
   T.__swap(notReady); try { b = T.GameEngine.canChallengeBoss('lagoon'); } finally { T.__swap(prev); }
   const st = T.GUIDE_STEPS[i];
   T.__swap(ready); let w1; try { ready.guide.done = {}; w1 = !!st.when(ready); } finally { T.__swap(prev); }
   T.__swap(notReady); let w2; try { w2 = !!st.when(notReady); } finally { T.__swap(prev); }
-  return i > 0 && want.every((id, k) => ids[i + k] === id) && ids.indexOf('c5_meteor') > i + 3 && a && !b && w1 && !w2; })());
+  return i > 0 && want.every((id, k) => ids[i + k] === id) && ids.indexOf('c5_meteor') > i + 3 && a && !b && w1 && !w2
+    && ['c4_tip_train', 'c4_tip_tech', 'c4_tip_special'].every(id => { const g = T.GUIDE_STEPS.find(x => x.id === id); T.__swap(ready); try { ready.guide.done = {}; const before = !!g.when(ready); ready.guide.done.c4_prep = true; return !before && !!g.when(ready); } finally { T.__swap(prev); } }); })());
 
 // --- Expéditions ---
 {
