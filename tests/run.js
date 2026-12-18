@@ -1987,7 +1987,7 @@ check('Lagon : pêche du jour (filet valide, réponses justes, 1 essai/jour, com
     const mk = () => ({ boss: null, team: [mkF('a', { hp: 100, hpMax: 400 })], foes: [mkF('e', { techs: [], level: 1 })], front: 0, foeFront: 0, fought: [], diff: 'easy', bonus: 0, crit: 0, boostActive: false, boosts: 0, tries: 0, hits: 0, expHits: 0, dmgDealt: 0, turns: 0, over: false, won: null, biome: 'lagoon', result: null });
     const old = G._arenaRng; G._arenaRng = () => 0; let ok = true;
     let f = mk(); let ev = G.arenaTurn(f, { type: 'tech', id: 'burn' });
-    ok = ok && ev.some(e => e.t === 'tech' && e.hit) && ev.some(e => e.t === 'dot' && e.side === 'foe' && e.amount === 40) && f.foes[0].fx[0].turns === 2;
+    ok = ok && ev.some(e => e.t === 'tech' && e.hit) && ev.some(e => e.t === 'dot' && e.side === 'foe' && e.amount === Math.round(400 * T.CONFIG.ARENA.TECH.burn.pct)) && f.foes[0].fx[0].turns === 2;
     ok = ok && G.arenaTechInfo(f, f.team[0], 'burn').ok === false; // déjà actif
     const n0 = f.turns; G.arenaTurn(f, { type: 'tech', id: 'burn' }); ok = ok && f.turns === n0; // refusé : tour non consommé
     f = mk(); G.arenaTurn(f, { type: 'tech', id: 'poison' }); const d1 = 400 - f.foes[0].hp; G.arenaTurn(f, { type: 'attack', id: 'sure' }); ok = ok && d1 > 0;

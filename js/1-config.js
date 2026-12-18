@@ -5,7 +5,7 @@
 const CONFIG = {
   SAVE_KEY: 'manalab_lagon_v1',
   SAVE_VERSION: 2,
-  BUILD: 296, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
+  BUILD: 297, // doit égaler le numéro de CACHE_NAME dans sw.js (affiché dans les Réglages)
   EGG_CRACK_PCT: 70, // % d’incubation à partir duquel l’œuf montre ses premières fissures
   MODE: 'PEDAGO', // 'PEDAGO' | 'COMMERCIAL' (futur pont SDK Pub / Gemmes)
   TICK_MS: 1000,
@@ -147,8 +147,8 @@ const CONFIG = {
     // Techniques (statuts) : probabilité de réussite `hit`, durée en tours. Brûlure : % des PV max par tour ; poison : % qui grimpe
     // de `step` à chaque tour ; givre : vitesse × speed ; bouclier : + def de défense ; rage : + dmg de dégâts ; soin : 100 %, % des PV max, 1 fois par créature.
     TECH: {
-      burn: { hit: 0.6, pct: 0.10, turns: 3 },
-      poison: { hit: 0.6, pct: 0.05, step: 0.05, turns: 3 },
+      burn: { hit: 0.6, pct: 0.15, turns: 3 },
+      poison: { hit: 0.6, pct: 0.07, step: 0.07, turns: 3 },
       frost: { hit: 0.6, speed: 0.6, turns: 3 },
       stun: { hit: 0.5, turns: 1, immune: 3 }, // immune: 3 = 2 tours d'immunité pleins après le tour perdu (le tour en cours compte)
       shield: { hit: 0.75, def: 80, turns: 3 },
