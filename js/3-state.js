@@ -33,7 +33,7 @@ function createDefaultState() {
     travel: { done: {} }, // Traversée de la carte : lieux atteints { forest, plain, volcano }
     ending: { planted: false, choice: null, secret: false },
     story: { introSeen: false, hero: null, name: '', known: {}, read: {} }, // histoire : intro vue, ancien héros (anciennes parties), pseudo du joueur, pages du Journal
-    arena: { fights: 0, wins: 0, prep: { lagoon: 0, forest: 0, plain: 0 }, cleared: { lagoon: {}, forest: {}, plain: {} } }, // Arène : combats, victoires, points de préparation des boss
+    arena: { fights: 0, wins: 0, prep: { lagoon: 0, forest: 0, plain: 0 }, bossLosses: { lagoon: 0, forest: 0, plain: 0 }, cleared: { lagoon: {}, forest: {}, plain: {} } }, // Arène : combats, victoires, points de préparation des boss
     companion: { uid: null, nick: '', changed: false, quest: null, owned: [] }, // compagnon actif, (nick : ancien champ, le surnom est sur le spécimen), déjà changé ?, quête de l'œuf { egg, base, fed }, autres compagnons (uids)
     fish: { day: -1, done: false, score: 0 },   // Pêche du jour du Lagon
     farm: { day: -1, done: false, score: 0 },   // Champ du jour de la Plaine
@@ -234,7 +234,7 @@ const Storage = {
         ? { ...def.story, ...saved.story, known: { ...(saved.story.known || {}) }, read: { ...(saved.story.read || {}) } }
         : { ...def.story, introSeen: ((saved.stats && saved.stats.eggsHatched) || 0) > 0 },
       meteor: { trials: { ...((saved.meteor && saved.meteor.trials) || {}) }, done: !!(saved.meteor && saved.meteor.done) },
-      arena: { ...def.arena, ...(saved.arena || {}), prep: { ...def.arena.prep, ...((saved.arena && saved.arena.prep) || {}) }, cleared: { lagoon: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.lagoon) || {}) }, forest: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.forest) || {}) }, plain: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.plain) || {}) } } },
+      arena: { ...def.arena, ...(saved.arena || {}), prep: { ...def.arena.prep, ...((saved.arena && saved.arena.prep) || {}) }, bossLosses: { ...def.arena.bossLosses, ...((saved.arena && saved.arena.bossLosses) || {}) }, cleared: { lagoon: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.lagoon) || {}) }, forest: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.forest) || {}) }, plain: { ...((saved.arena && saved.arena.cleared && saved.arena.cleared.plain) || {}) } } },
       backup: Storage._migrateBackup(saved.backup),
       training: { day: Number.isFinite(saved.training && saved.training.day) ? saved.training.day : -1, used: Math.max(0, (saved.training && saved.training.used) | 0) },
       market: Storage._migrateMarket(saved.market),

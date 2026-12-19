@@ -159,10 +159,10 @@ check('unlockAll débloque tout', Object.values(T.state().unlocked).every(Boolea
   const fill = (n, okN, hardOkN) => { st.recentAnswers = []; for (let i = 0; i < n; i++) st.recentAnswers.push({ ok: i < okN, d: i < hardOkN ? 'hard' : 'easy' }); };
   fill(20, 20, 0);
   check('Boss du Lagon fermé sans question Difficile', eng.canChallengeBoss('lagoon') === false);
+  fill(20, 12, 3);
+  check('Boss du Lagon fermé sous 65 % de réussite', eng.canChallengeBoss('lagoon') === false);
   fill(20, 13, 3);
-  check('Boss du Lagon fermé sous 70 % de réussite', eng.canChallengeBoss('lagoon') === false);
-  fill(20, 14, 3);
-  check('Boss du Lagon ouvert : 7 espèces, 70 %, 3 Difficiles', eng.canChallengeBoss('lagoon') === true);
+  check('Boss du Lagon ouvert : 7 espèces, 65 %, 3 Difficiles', eng.canChallengeBoss('lagoon') === true);
   fill(19, 19, 3);
   check('Boss du Lagon fermé : moins de 20 réponses', eng.canChallengeBoss('lagoon') === false);
   check('Le Gardien Alpha (boss final) reste fermé sans les germes', eng.canChallengeGuardian() === false);
@@ -2474,12 +2474,12 @@ check('Guide Arène : Terrain → Adversaires → Équipe → Plan → Combattre
   return inOrder && aims && ['c3_ar_terrain', 'c3_ar_foes', 'c3_ar_team', 'c3_ar_plan', 'c3_ar_go'].every(id => st(id).skipIf(vet) && !st(id).skipIf(fresh)); })());
 
 // --- Compagnons : plafond de niveau selon le stade ; boss du Lagon à 50 bonnes réponses ---
-check('Niveaux : le plafond d\'un compagnon suit son stade (5 / 8 / 10), les autres créatures suivent leurs étoiles ; boss du Lagon : 50 bonnes réponses dont ≥ 30 réelles', (() => {
+check('Niveaux : le plafond d\'un compagnon suit son stade (5 / 8 / 10), les autres créatures suivent leurs étoiles ; boss du Lagon : 40 bonnes réponses dont ≥ 20 réelles', (() => {
   const G = T.GameEngine, mk = id => ({ speciesId: id, stars: 1, xp: G.levelXpTotal(10) });
   const lv = id => G.levelOf(mk(id));
   const std = { speciesId: Object.values(T.SPECIES).find(d => !d.companionOnly && d.rarity === 'common').id, stars: 1, xp: G.levelXpTotal(10) };
   return lv('veri_braise') === 5 && lv('veri_brasier') === 8 && lv('veri_magma') === 10 && G.levelOf(std) === 5
-    && T.CONFIG.LAGOON_BOSS.minWins === 50 && T.CONFIG.LAGOON_BOSS.minWins - T.CONFIG.ARENA.PREP_CAP.lagoon >= 30; })());
+    && T.CONFIG.LAGOON_BOSS.minWins === 40 && T.CONFIG.LAGOON_BOSS.minWins - T.CONFIG.ARENA.PREP_CAP.lagoon >= 20; })());
 
 check('Guide : « Tohorā t\'attend » (boss du Lagon prêt) = dialogue + 3 astuces (entraînement, techniques, spéciale) avant le Chapitre 2, seulement quand les conditions sont remplies', (() => {
   const ids = T.GUIDE_STEPS.map(g => g.id), want = ['c4_prep', 'c4_tip_train', 'c4_tip_tech', 'c4_tip_special'], i = ids.indexOf('c4_prep');
@@ -2492,6 +2492,11 @@ check('Guide : « Tohorā t\'attend » (boss du Lagon prêt) = dialogue + 3 astu
   return i > 0 && want.every((id, k) => ids[i + k] === id) && ids.indexOf('c5_meteor') > i + 3 && a && !b && w1 && !w2
     && ['c4_tip_train', 'c4_tip_tech', 'c4_tip_special'].every(id => { const g = T.GUIDE_STEPS.find(x => x.id === id); T.__swap(ready); try { ready.guide.done = {}; const before = !!g.when(ready); ready.guide.done.c4_prep = true; return !before && !!g.when(ready); } finally { T.__swap(prev); } }); })());
 
+// --- Boss du Lagon : défaites comptées, aide du guide après la 1re défaite ---
+check('Boss : une défaite est comptée par boss et déclenche l\'aide « c4_lost » (une fois le boss vaincu : plus rien)', (() => {
+  const g = T.GUIDE_STEPS.find(x => x.id === 'c4_lost'), ids = T.GUIDE_STEPS.map(x => x.id);
+  const s0 = { bosses: { lagoon: false }, arena: { bossLosses: { lagoon: 0 } } }, s1 = { bosses: { lagoon: false }, arena: { bossLosses: { lagoon: 1 } } }, s2 = { bosses: { lagoon: true }, arena: { bossLosses: { lagoon: 1 } } };
+  return !!g && g.kind === 'dialog' && !g.when(s0) && !!g.when(s1) && !!g.skipIf(s2) && ids.indexOf('c4_lost') > ids.indexOf('c4_tip_special') && ids.indexOf('c4_lost') < ids.indexOf('c5_meteor') && T.CONFIG.ARENA && true; })());
 // --- Expéditions ---
 {
   const G = T.GameEngine, E = T.CONFIG.EXPEDITION;

@@ -236,6 +236,7 @@ Object.assign(GameEngine, {
       const g = fight.boss.id === 'final' ? this.grantGuardianVictory() : this.grantBossVictory(fight.boss.id);
       r.first = g.firstTime; r.shards = g.reward.shards; r.prismatic = g.reward.prismatic; r.opened = g.opened;
     }
+    if (!fight.won && state.arena.bossLosses && fight.boss.id in state.arena.bossLosses) state.arena.bossLosses[fight.boss.id]++;   // défaites par boss : déclenche l'aide du guide
     // XP : toutes les créatures qui ont combattu (première victoire sur ce boss = le plus gros gain)
     const XB = CONFIG.LEVELS.XP_BOSS; r.xp = fight.won ? (r.first ? XB.first : XB.win) : XB.lose;
     for (const u of fight.fought) {

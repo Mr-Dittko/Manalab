@@ -266,6 +266,12 @@ const GUIDE_STEPS = [
       { sel: '.arena-slots', ok: true, text: '🌟 Spéciale : dès le niveau 5, une fois par combat. La jauge se charge en combat, puis une question de maths : juste = effet complet.' }),
     onDone: AR_HOME },
 
+  // Après une défaite contre Tohorā : comment faire mieux (une seule fois, de retour sur l'accueil de l'Arène)
+  { id: 'c4_lost', kind: 'dialog', when: s => !s.bosses.lagoon && !!s.arena && s.arena.bossLosses && s.arena.bossLosses.lagoon >= 1 && (!UI._ar || UI._ar.view === 'prep'), skipIf: s => s.bosses.lagoon,
+    title: 'Pas de panique, Tohorā est costaud',
+    text: 'Pour le battre : 📐 fais le Plan de bataille avant (+10 % de dégâts), réponds au ⚡ point faible (ton coup suivant est critique), et face à sa grosse attaque compare : Parer = moitié des dégâts, Esquiver = 0 mais avec une chance annoncée. Entraîne aussi tes créatures : chaque niveau compte !',
+    button: 'Compris' },
+
   // ---------- Chapitres 5 à 7 : Forêt, Plaine, Volcan ----------
   { id: 'c5_meteor', kind: 'dialog', chapter: 'Chapitre 2 · La Forêt des Murmures', when: s => s.bosses && s.bosses.lagoon,
     title: 'Une nouvelle destination !',

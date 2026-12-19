@@ -207,7 +207,7 @@ function run(profKey, seed, opts = {}) {
     }
   }
   R.ended = ended; R.finalActive = R.active / 60; R.calDays = (clock.t - day0) / 86400000;
-  R.final = { eggs: S().stats.eggsHatched, species: G.getDiscoveredCount(), won: S().stats.exercisesWon, shards: Math.floor(S().shards), bosses: { ...S().bosses }, guardian: !!S().guardianDefeated };
+  R.final = { eggs: S().stats.eggsHatched, species: G.getDiscoveredCount(), won: S().stats.exercisesWon, shards: Math.floor(S().shards), bosses: { ...S().bosses }, guardian: !!S().guardianDefeated, bossLosses: { ...S().arena.bossLosses } };
   return R;
 }
 module.exports = { run, PROFILS };
