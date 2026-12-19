@@ -1227,17 +1227,19 @@ html, body {
 .quiz-choice-btn.wrong { animation: shake 0.3s; }
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
-/* Doigt qui montre l'onglet à ouvrir (mission du moment) */
+/* Doigt qui montre l'onglet à ouvrir (mission du moment) : centré au-dessus du bouton, il pointe vers le bas, sur le bouton */
 .nav-tab.pulse::after {
-  content: '👆';
+  content: '👇';
   position: absolute;
-  right: 6px;
-  top: -20px;
-  font-size: 1.1rem;
+  left: 0; right: 0;
+  top: -30px;
+  text-align: center;
+  font-size: 1.4rem;
+  line-height: 1;
   animation: fingerBob 1s ease-in-out infinite;
   pointer-events: none;
 }
-@keyframes fingerBob { 50% { transform: translateY(-5px); } }
+@keyframes fingerBob { 50% { transform: translateY(5px); } }
 
 /* Accessibilité */
 html.big-font { font-size: 118%; }
